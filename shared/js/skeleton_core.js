@@ -24,9 +24,30 @@ let filesetP = null;
 const delegateUsed = {};                                  // 시험 기록용: runningMode → 'GPU' | 'CPU'
 const fileset = () => (filesetP ||= FilesetResolver.forVisionTasks(WASM_ROOT));
 
+// 12-11 모델 = github.io 에서 먼저 (한국 = 서울 Fastly, 도메인 경로는 Cloudflare 무료 = 미국 LA 경유로 9 MB 1.7 s vs 0.15 s)
+//   안 되면 우리 도메인 /shared/models. 받은 바이트는 한 번만 받아 모든 인스턴스가 같이 씀
+//   (github.io = 운영 Pages 빌드 → dev 에서 모델 파일을 바꿔 시험할 땐 MODEL_V 바꿔도 운영 반영 전까지 옛 파일일 수 있음)
+const MODEL_HOSTS = ['https://jhsmotionlab.github.io', ''];
+const modelBytesP = {};
+function modelBytes(path) {
+  return (modelBytesP[path] ||= (async () => {
+    let last = null;
+    for (const host of (path.startsWith('/') ? MODEL_HOSTS : [''])) {
+      try {
+        const r = await fetch(host + path);
+        if (r.ok) return new Uint8Array(await r.arrayBuffer());
+        last = new Error('HTTP ' + r.status + ' ' + host + path);
+      } catch (e) { last = e; console.warn('model fetch failed:', host + path, e); }
+    }
+    delete modelBytesP[path];
+    throw last;
+  })());
+}
+
 async function makeLandmarker(runningMode, cpuOnly = false, url = null) {   // url = 다른 모델 (11-04: 구간 찾기만 lite 시험)
   const fs = await fileset();
-  const make = (delegate) => PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: url || MODEL_URL, delegate }, runningMode, numPoses: 1 });
+  const bytes = await modelBytes(url || MODEL_URL);
+  const make = (delegate) => PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: bytes.slice(), delegate }, runningMode, numPoses: 1 });
   if (!cpuOnly) {
     try { const r = await make('GPU'); delegateUsed[runningMode] = 'GPU'; return r; }
     catch (e) { console.warn('GPU delegate failed, CPU:', e); }
@@ -382,7 +403,7 @@ const toFrame = (r) => {
 //               check: { noun, fps, motion, side?, portrait? } (문구), onFile?(file) → Promise<{...}> (골프 임팩트 소리 등, 결과에 합침) }
 export function createExtractor(P) {
   // 11-08 모델 한 곳 (/shared/models) · 11-26 추적·구간 찾기 = full 하나 (heavy·lite 뺌 — 3D 회전은 유형 사전이 보완)
-  // 11-08 효율: ?v= = 모델 판 → 서버가 1 년 저장 허용 (모델 파일을 바꾸면 MODEL_V 도 바꿀 것)
+  // 11-08 효율: ?v= = 모델 판 → 서버가 1 년 저장 허용 (모델 파일을 바꾸면 MODEL_V 도 바꿀 것) · 12-11 받는 곳 = modelBytes (github.io 먼저)
   const MODEL_V = '?v=mp0.10.14';
   const MODEL_URLS = { full: '/shared/models/pose_landmarker_full.task' + MODEL_V };   // 11-25 한 곳 · 11-26 heavy·lite 뺌 (세 종목 추적·구간 찾기 = full)
   // file → { fps, lmIdx, width, height, clipStart, clipEnd, clip, frames: [{ landmarks: [[x, y, visibility] × sendIdx] 또는 [], w? }], ... }
