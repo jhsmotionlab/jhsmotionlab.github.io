@@ -502,7 +502,14 @@
       function toolAt(s, f) {                     // 채·배트 [손잡이 끝, 헤드] (m) 또는 null
         if (!s.tool) return null;
         const n = s.n, i = Math.max(0, Math.min(n - 1, Math.floor(f))), j = Math.min(n - 1, i + 1), a = Math.min(1, Math.max(0, f - i)), A = s.tool[i], B = s.tool[j];
-        return [0, 1].map((k) => [0, 1, 2].map((c) => (A[k * 3 + c] * (1 - a) + B[k * 3 + c] * a) / 100));
+        // 12-11 장 사이 = 손잡이 끝은 직선, 방향은 돌려서 (길이 그대로) — 두 끝을 직선으로 섞으면 빠른 다운스윙에서 채가 짧아지고 헤드가 궤적 곡선을 벗어남
+        const g = [0, 1, 2].map((c) => (A[c] * (1 - a) + B[c] * a) / 100);
+        const ua = [0, 1, 2].map((c) => A[3 + c] - A[c]), ub = [0, 1, 2].map((c) => B[3 + c] - B[c]);
+        const la = Math.hypot(...ua), lb = Math.hypot(...ub), L = (la * (1 - a) + lb * a) / 100;
+        const na = ua.map((v) => v / la), nb = ub.map((v) => v / lb), dot = Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1] + na[2] * nb[2])), th = Math.acos(dot);
+        const wa = th > 1e-4 ? Math.sin((1 - a) * th) / Math.sin(th) : 1 - a, wb = th > 1e-4 ? Math.sin(a * th) / Math.sin(th) : a;
+        const u = [0, 1, 2].map((c) => na[c] * wa + nb[c] * wb);
+        return [g, [0, 1, 2].map((c) => g[c] + u[c] * L)];
       }
       function trailPt(s, f) {                    // 궤적 점 = 채 헤드·배트 끝 (있으면) · 아니면 손
         if (s.trail === 'tool') return toolAt(s, f)[1];
@@ -538,7 +545,8 @@
         g.fillStyle = 'rgba(148,163,184,.10)'; g.beginPath(); g.ellipse(hip[0], hip[1], sc * 0.45, sc * 0.45 * Math.max(0.12, Math.abs(Math.sin(el))), 0, 0, Math.PI * 2); g.fill();
         const drawTrail = () => {                                                        // 손 궤적 (최근 TRAIL_S 초, 끝으로 갈수록 진하게)
           const k0 = Math.max(0, Math.floor(f - TRAIL_S * s.fps * (big ? 1 : 0.5))), raw = [], pts = [];
-          for (let k = k0; k <= f; k++) raw.push(pj(trailPt(s, k)));
+          const st = s.trail === 'tool' ? 0.5 : 1;                                        // 12-11 채 헤드 = 반 장마다 (장 사이 채 회전과 같은 길)
+          for (let k = k0; k <= f; k += st) raw.push(pj(trailPt(s, k)));
           raw.push(pj(trailPt(s, f)));
           for (let i = 0; i + 1 < raw.length; i++) {                                    // 장 사이 = Catmull-Rom 곡선 (꺾임 없이)
             const p0 = raw[Math.max(i - 1, 0)], p1 = raw[i], p2 = raw[i + 1], p3 = raw[Math.min(i + 2, raw.length - 1)];
@@ -622,7 +630,7 @@
         }
         if (!reduce) requestAnimationFrame(frame);
       }
-      fetch('/assets/hub_loops.json?v=20261209a').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
+      fetch('/assets/hub_loops.json?v=20261211a').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
         .catch(() => { if (hero) hero.hidden = true; });
     })();
   </script>
