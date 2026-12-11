@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>점검 중 · JHSmotionlab</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f6f7f9; color: #1d2330;
+         font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Malgun Gothic', sans-serif; }
+  main { max-width: 420px; padding: 32px 24px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  p { font-size: 15px; line-height: 1.6; color: #4a5263; margin: 0 0 8px; }
+  .links { margin-top: 24px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .links a { padding: 9px 16px; border-radius: 999px; background: #1d2330; color: #fff; text-decoration: none; font-size: 14px; }
+  .links a.sub { background: #e3e6ec; color: #1d2330; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-ko="분석 서버 점검 중입니다" data-en="Analysis server under maintenance">분석 서버 점검 중입니다</h1>
+  <p data-ko="잠시 뒤 다시 열어 주세요. 영상은 폰 안에서만 쓰여 서버에 남지 않습니다." data-en="Please try again in a little while. Videos stay on your phone and are never stored on the server.">잠시 뒤 다시 열어 주세요. 영상은 폰 안에서만 쓰여 서버에 남지 않습니다.</p>
+  <p data-ko="랩(프로 동작 3D·템포 게임)은 지금도 볼 수 있습니다." data-en="The labs (pro motion 3D, tempo game) are still available.">랩(프로 동작 3D·템포 게임)은 지금도 볼 수 있습니다.</p>
+  <div class="links">
+    <a href="/pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a>
+    <a href="/batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a>
+    <a href="/golf/" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a>
+    <a class="sub" href="/" data-ko="처음으로" data-en="Home">처음으로</a>
+  </div>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get('lang');
+    var en = q ? q === 'en' : !/^ko/i.test(navigator.language || 'ko');
+    if (!en) return;
+    document.documentElement.lang = 'en'; document.title = 'Maintenance · JHSmotionlab';
+    document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en'); });
+  })();
+</script>
+</body>
+</html>

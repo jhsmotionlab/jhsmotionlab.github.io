@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>랩 | JHSmotionlab</title>
+  <meta name="description" content="거울 방 시뮬레이션: 폰 한 대와 거울로 만든 3D 범용 모델">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=f09668a72663">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <script>
+  /* 11-28 랩 = 세 종목 한 화면 (주소 /pitching/lab · /batting/lab · /golf/lab 로 종목 정함) */
+  window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [, 'pitching'])[1];
+  document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
+  </script>
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=8402ca466c12">
+  <style>
+    .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; }
+    .v3-card h2.lab-title { font-size: 16.5px; font-weight: 700; color: var(--v3-tx); margin: 2px 0 6px; text-wrap: balance; }
+    .lab-lead { font-size: 13.5px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 12px; }
+    .lab-stage canvas { width: 100%; aspect-ratio: 4 / 5; max-height: 62vh; display: block; touch-action: none; cursor: grab; }
+    .lab-hud { position: absolute; left: 10px; top: 8px; right: 10px; font-size: 12px; color: #9fb2d6; pointer-events: none; font-variant-numeric: tabular-nums; }
+    .lab-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+    .lab-bar input[type=range] { flex: 1 1 160px; min-width: 0; accent-color: var(--v3-acc); }
+    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
+    .lab-seg button, .lab-play { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
+    .lab-play { background: var(--v3-acc2); color: #fff; font-weight: 600; min-width: 64px; }
+    .lab-seg button:focus-visible, .lab-play:focus-visible { outline: 2px solid var(--v3-acc); outline-offset: 2px; }
+    .lab-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--v3-mut); margin: 12px 2px 0; }
+    .lab-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+    .lab-how { margin: 0; padding-left: 18px; color: var(--v3-tx); font-size: 14px; line-height: 1.6; }
+    .lab-how li { margin: 0 0 6px; }
+    .lab-how b { color: var(--v3-acc); font-weight: 600; }
+    .lab-note { font-size: 12.5px; color: var(--v3-mut); line-height: 1.55; margin: 10px 2px 0; }
+    /* 12-02 피칭 랩 탭 (/pitching/lab/self 로 열렸을 때만 — 첫 탭 = 템포 게임) */
+    html { scrollbar-gutter: stable; }   /* 12-04 템포 게임 탭과 가운데 위치 같게 (스크롤바 자리 늘 비워 둠) */
+    .v3-main { width: 100%; min-width: 0; }   /* 12-04 본문 폭 = 템포 게임과 같게 고정 */
+    .lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; }   /* 12-09 좁은 폰 = 옆으로 밀기 */
+    .lab-tabs::-webkit-scrollbar { display: none; }
+    .lab-tabs a { flex: none; white-space: nowrap; }
+    .lab-tabs a { padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--v3-mut); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .lab-tabs a[aria-current="page"] { color: var(--v3-tx); border-bottom-color: var(--v3-acc); }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img id="labBadge" src="/shared/img/badge_pitching.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" id="labClose" data-jhs-close="/pitching"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="lab-tabs" id="labTabs" aria-label="랩" hidden><a href="/golf/" data-jhs-same-tab id="tabPro2L" hidden>프로 스윙 2</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabProL" hidden>프로 스윙</a><a href="/pitching" data-jhs-same-tab id="tabTempoL">동작</a><a href="/pitching/analysis" data-jhs-same-tab id="tabAnaL">분석</a><a href="/pitching/types" data-jhs-same-tab id="tabTypeL">유형</a><a href="/pitching/lab/self" aria-current="page" id="tabSelfL">셀프 3D</a></nav>
+    <script>(function () { const m = location.pathname.match(/^\/(pitching|batting|golf)\/lab\/self\/?$/); if (!m) return;   // 12-03 세 종목 첫 탭 = 템포 게임
+      document.getElementById('labTabs').hidden = false; document.getElementById('tabTempoL').href = '/' + m[1] + (m[1] === 'golf' ? '/lab/tempo' : ''); document.getElementById('tabSelfL').href = '/' + m[1] + '/lab/self'; document.getElementById('tabAnaL').href = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[m[1]];
+      document.getElementById('tabProL').hidden = document.getElementById('tabPro2L').hidden = m[1] !== 'golf'; document.getElementById('tabTypeL').href = '/' + m[1] + '/types';
+      let en = false; try { en = localStorage.getItem('jhs_lang') === 'en'; } catch (e) {}   // 12-09 탭 이름
+      const nm = { tabPro2L: ['프로 스윙 2', 'Pro swing 2'], tabProL: ['프로 스윙', 'Pro swing'], tabTempoL: ['동작', 'Motion'], tabAnaL: ['분석', 'Analysis'], tabTypeL: ['유형', 'Types'], tabSelfL: ['셀프 3D', 'Self 3D'] };
+      for (const k in nm) document.getElementById(k).textContent = nm[k][en ? 1 : 0]; })();   // 12-05 골프 첫 탭 = 프로 스윙</script>
+    <section class="v3-card">
+      <h2 id="tSim" class="lab-title"></h2>   <!-- 11-28 사용자: 제목 = 카드 맨 위, 크고 밝게 -->
+      <p class="lab-lead" id="tLead"></p>
+      <div class="lab-stage"><canvas id="cv"></canvas><div class="lab-hud" id="hud"></div></div>
+      <div class="lab-bar">
+        <button type="button" class="lab-play" id="play"></button>
+        <input id="sl" type="range" min="0" value="0">
+      </div>
+      <div class="lab-bar">
+        <div class="lab-seg" id="segView" role="group"></div>
+        <div class="lab-seg" id="segSpeed" role="group"></div>
+      </div>
+      <div class="lab-bar">
+        <div class="lab-seg" id="segMirror" role="group"></div>
+        <div class="lab-seg" id="segEv" role="group"></div>
+      </div>
+      <div class="lab-legend" id="legend"></div>
+    </section>
+    <section class="v3-card">
+      <h2 id="tHowT"></h2>
+      <ol class="lab-how" id="tHow"></ol>
+      <p class="lab-note" id="tNote"></p>
+    </section>
+    <div class="v3-links" style="margin-top:18px"><a id="tBack" data-jhs-same-tab href="/pitching/analysis"></a></div>
+    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a></nav>
+    <style>.lab-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 22px 0 18px; font-size: 13px; } .lab-foot a { color: var(--v3-mut); text-decoration: none; font-weight: 600; } .lab-foot a:hover { color: var(--v3-acc); } .lab-foot a[aria-current] { color: var(--v3-tx); } .lab-foot span { color: var(--v3-line); }</style>
+    <script>(function () {   // 12-09 랩 맨 아래 = 랩 허브 · 세 종목 랩 (지금 종목 = 밝게) · 글자 = 화면 언어 (KR/EN 버튼 누르면 따라감)
+      const sp = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [])[1];
+      const foot = document.getElementById('labFoot');
+      foot.querySelectorAll('a[data-sp]').forEach(a => { if (a.dataset.sp === sp) a.setAttribute('aria-current', 'page'); });
+      const set = () => { let en = document.documentElement.lang === 'en'; foot.querySelectorAll('a').forEach(a => a.textContent = en ? a.dataset.en : a.dataset.ko); };
+      set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    })();</script>
+  </main>
+
+  <script src="/shared/js/nav.js?v=8052650e310a"></script>
+  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script>
+  (function () {
+    const SP = window.LAB_SPORT;
+    const HOME = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[SP];   // 12-09 분석 = /<종목>/analysis (종목 첫 페이지 = 랩)
+    const $ = id => document.getElementById(id);
+    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    const NAME = { pitching: ['피칭', 'Pitching'], batting: ['배팅', 'Hitting'], golf: ['골프', 'Golf'] }[SP];
+    const EVN = { SET: ['세트', 'Set'], PKH: ['다리 최고점', 'Leg lift'], FP: ['착지', 'Foot plant'], BR: ['릴리스', 'Release'], FIN: ['피니시', 'Finish'] };
+    const T = {
+      ko: { title: NAME[0] + ' 랩', close: '닫기', back: NAME[0] + ' 분석으로', sim: '셀프 ' + NAME[0] + ' 3D 모델 생성',   // 11-28 사용자
+        lead: '폰 한 대와 거울 하나로 찍은 ' + NAME[0] + ' 동작을 3D 로 만든 결과입니다.',
+        play: '▶ 재생', pause: '❚❚ 멈춤', view: { cam: '폰 시점', side: '옆', front: '거울 쪽', top: '위' },
+        mirror: ['거울 속 모습', '끔'], real: '실제',
+        legend: [['#2c4a86', '바닥 격자 50 cm'], ['#3fa9c4', '벽 격자 50 cm'], ['#ff5ad2', '거울 56 × 166 cm'], ['#ff5050', '폰']].concat(SP === 'pitching' ? [['#ffd23f', '던지는 팔']] : []),
+        hud: (f, s, e) => `${(f).toFixed(2)} s${e ? ' · ' + e : ''}`,
+        howT: '어떻게 만들었나',
+        how: ['<b>두 시점</b> — 폰 한 대로 몸 앞모습은 거울에, 옆모습은 화면에 같이 찍힙니다. 거울 속 모습은 거울 뒤에 있는 가상의 폰이 찍은 것과 같습니다.',
+              '<b>공간 재기</b> — 거울 크기 (56 × 166 cm), 거울에서 문틀까지 275 cm, 문 높이로 폰의 위치·기울기·화각을 계산하고 바닥·벽 격자를 그렸습니다.',
+              '<b>3D 맞춤</b> — 두 시점의 관절을 같이 맞추되 뼈 길이 고정, 무릎·고관절 가동 범위, 디딤발 고정, 몸 전체 회전이 매끄럽게 (물리 조건) 를 함께 겁니다.',
+              '<b>범용 모델</b> — 이렇게 만든 3D 는 한 시점 영상만으로는 알기 어려운 깊이를 담고 있어, 앱의 기준 동작을 다듬는 데 씁니다.'],
+        note: SP === 'pitching' ? '촬영 60 fps · 실제 속도. 거울이 작아 피니시 쪽 다리는 거울 밖으로 나가는 장면이 있어, 그 구간은 옆모습과 공간 정보로 채웠습니다.'
+          : '촬영 30 fps · 일부러 천천히 움직인 동작 (범용 모델 촬영용). 벽 위치는 같은 방 다른 날 잰 값을 거울 기준으로 옮겨 그린 것입니다.' },
+      en: { title: NAME[1] + ' Lab', close: 'Close', back: 'Back to ' + NAME[1].toLowerCase() + ' analysis', sim: 'Self-made ' + NAME[1].toLowerCase() + ' 3D model',
+        lead: NAME[1] + ' motion filmed with one phone and one mirror, turned into 3D.',
+        play: '▶ Play', pause: '❚❚ Pause', view: { cam: 'Phone view', side: 'Side', front: 'Mirror side', top: 'Top' },
+        mirror: ['In the mirror', 'Off'], real: 'Real',
+        legend: [['#2c4a86', 'Floor grid 50 cm'], ['#3fa9c4', 'Wall grid 50 cm'], ['#ff5ad2', 'Mirror 56 × 166 cm'], ['#ff5050', 'Phone']].concat(SP === 'pitching' ? [['#ffd23f', 'Throwing arm']] : []),
+        hud: (f, s, e) => `${(f).toFixed(2)} s${e ? ' · ' + e : ''}`,
+        howT: 'How it was made',
+        how: ['<b>Two views</b> — one phone sees the side of the body directly and the front in the mirror. The mirror image is the same as a virtual phone standing behind the mirror.',
+              '<b>Measuring the room</b> — the mirror size (56 × 166 cm), 275 cm from mirror to door frame and the door height give the phone position, tilt and lens; then the floor and wall grids.',
+              '<b>3D fit</b> — joints from both views are fitted together with fixed bone lengths, knee and hip ranges, a planted foot and smooth whole-body rotation (a physics condition).',
+              '<b>Generic model</b> — this 3D carries depth that a single video cannot show, and is used to refine the reference motions in the app.'],
+        note: SP === 'pitching' ? 'Filmed at 60 fps, shown at real speed. The mirror is small, so near the finish the leg leaves the mirror; that part is filled from the side view and the room model.'
+          : 'Filmed at 30 fps, moving slowly on purpose (for the generic model). Wall positions were measured on another day in the same room and placed relative to the mirror.' },
+    };
+    const t = () => T[lang];
+    $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
+    $('labClose').setAttribute('data-jhs-close', SP === 'golf' ? '/golf/' : '/' + SP); $('tBack').href = HOME;
+
+    // ---------- 3D (x = 던지는/거울 쪽, y = 옆, z = 위 · 원점 = 거울 아래 가운데) ----------
+    const cv = $('cv'), ctx = cv.getContext('2d');
+    const C = { body: '#f3f7ff', arm: '#ffd23f', torso: '#d3ddf1', grid: '#2c4a86', axis: '#ffb000', w1: '#3fa9c4', w2: '#4f7dff', mir: '#ff5ad2', tape: '#3dff7a', cam: '#ff5050' };
+    let D = null, R = null, N = 0;
+    let yaw = 1.57, pitch = .12, dist = 5.2, target = [-1.9, 0, .85], BODY = target, FK = 1.3;
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    function size() { const d = devicePixelRatio || 1; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    function camPos() { const cp = Math.cos(pitch); return [target[0] + dist * cp * Math.cos(yaw + Math.PI), target[1] + dist * cp * Math.sin(yaw + Math.PI), target[2] + dist * Math.sin(pitch)]; }
+    let CAM = null;
+    function setCam() {
+      const cam = camPos(), fwd = sub(target, cam), fl = Math.hypot(...fwd); fwd[0] /= fl; fwd[1] /= fl; fwd[2] /= fl;
+      let right = [fwd[1], -fwd[0], 0]; const rl = Math.hypot(...right); right = rl < 1e-6 ? [0, -1, 0] : right.map(v => v / rl);
+      const up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
+      CAM = { cam, fwd, right, up, w: cv.clientWidth, h: cv.clientHeight, f: Math.min(cv.clientWidth, cv.clientHeight) * FK };
+    }
+    function proj(p) {
+      const v = sub(p, CAM.cam), z = dot(v, CAM.fwd);
+      return [CAM.w / 2 + CAM.f * dot(v, CAM.right) / z, CAM.h * .5 - CAM.f * dot(v, CAM.up) / z, z, CAM.f / z];
+    }
+    function line(a, b) {
+      let p = proj(a), q = proj(b); if (p[2] <= .1 && q[2] <= .1) return;
+      if (p[2] <= .1 || q[2] <= .1) { const s = (.12 - p[2]) / (q[2] - p[2]), m = proj(a.map((v, c) => v + (b[c] - v) * s)); if (p[2] <= .1) p = m; else q = m; }
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+    function wall(a, b, col) {
+      ctx.strokeStyle = col; ctx.globalAlpha = .35; ctx.lineWidth = 1; const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / .5);
+      for (let hh = 0; hh <= 2.501; hh += .5) line([a[0], a[1], hh], [b[0], b[1], hh]);
+      for (let i = 0; i <= n; i++) { const s = i / n, p = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; line([p[0], p[1], 0], [p[0], p[1], 2.5]); }
+      ctx.globalAlpha = 1;
+    }
+    function mirrorQuad() { const m0 = R.mirror[0], m1 = R.mirror[1], H = D.mirror_wh[1]; return [[m0[0], m0[1], 0], [m1[0], m1[1], 0], [m1[0], m1[1], H], [m0[0], m0[1], H]]; }
+    function reflect(F) {                                    // 거울 면 (세로, 거울 선 지남) 에 비친 몸
+      const m0 = R.mirror[0], m1 = R.mirror[1]; let n = [-(m1[1] - m0[1]), m1[0] - m0[0], 0]; const l = Math.hypot(...n); n = n.map(v => v / l);
+      return F.map(p => { const d = dot(sub(p, m0), n); return sub(p, mul(n, 2 * d)); });
+    }
+    function sameSide(a, b) { const m0 = R.mirror[0], m1 = R.mirror[1], n = [-(m1[1] - m0[1]), m1[0] - m0[0], 0]; return dot(sub(a, m0), n) * dot(sub(b, m0), n) > 0; }
+    function drawRoom(F) {
+      for (let k = -4; k <= 1.001; k += .5) { ctx.strokeStyle = Math.abs(k) < 1e-6 ? C.axis : C.grid; ctx.lineWidth = Math.abs(k) < 1e-6 ? 2 : 1; line([k, -1.5, 0], [k, 1.5, 0]); }
+      for (let k = -1.5; k <= 1.501; k += .5) { ctx.strokeStyle = Math.abs(k) < 1e-6 ? C.axis : C.grid; ctx.lineWidth = Math.abs(k) < 1e-6 ? 2 : 1; line([-4, k, 0], [1, k, 0]); }
+      if (R.far) wall(R.far[0], R.far[1], C.w1); if (R.right) wall(R.right[0], R.right[1], C.w2);
+      const q = mirrorQuad().map(proj);
+      if (q.every(p => p[2] > .1)) {
+        ctx.fillStyle = 'rgba(170,200,255,.10)'; ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+        if (showMirror && sameSide(CAM.cam, mul(add(F[2], F[3]), .5))) {   // 거울 속 모습 = 거울 틀 안에만
+          ctx.save(); ctx.clip(); ctx.globalAlpha = .55; drawBody(reflect(F), true); ctx.restore();
+        }
+        ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.strokeStyle = C.mir; ctx.lineWidth = 2; ctx.stroke();
+      }
+      const c = proj(R.cam); if (c[2] > .1) { ctx.fillStyle = C.cam; const s = Math.max(4, .08 * c[3]); ctx.fillRect(c[0] - s / 2, c[1] - s, s, s * 2); }
+    }
+    // 몸 = 앱 3D 뷰어와 같은 모양 (shared/js/body_style.js). 관절: 0 뒤발목 1 뒤무릎 2·3 엉덩이 4 앞무릎 5 앞발목 6–9 던지는 팔 10–13 반대팔 14 허리
+    const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 14], [3, 14], [14, 6], [14, 10], [6, 10], [10, 11], [11, 12], [6, 7], [7, 8]];
+    const TORSO_BONES = new Set(['2-3', '2-14', '3-14', '14-6', '14-10', '6-10']), THIGH = new Set(['1-2', '3-4']);
+    const BW = { '1-2': .15, '3-4': .15, '0-1': .15, '4-5': .15, '6-7': .10, '10-11': .10, '7-8': .10, '11-12': .10 };
+    const ARM = SP === 'pitching' ? new Set(['6-7', '7-8']) : new Set();
+    let SC = 1;
+    function limbFront(F, a, b) {
+      const hm = mul(add(F[2], F[3]), .5), sm = mul(add(F[6], F[10]), .5), sp = F[14] || mul(add(hm, sm), .5);
+      const near = p => { let bd = 1e9; for (const [u, v] of [[hm, sp], [sp, sm]]) { const uv = sub(v, u), s = Math.min(1, Math.max(0, dot(sub(p, u), uv) / dot(uv, uv))); bd = Math.min(bd, Math.hypot(...sub(p, add(u, mul(uv, s))))); } return bd; };
+      const [pa, pb] = near(F[a]) < near(F[b]) ? [F[a], F[b]] : [F[b], F[a]], m = add(pa, mul(sub(pb, pa), .75));
+      let q = hm, bd = 1e9; for (const [u, v] of [[hm, sp], [sp, sm]]) { const uv = sub(v, u), s = Math.min(1, Math.max(0, dot(sub(m, u), uv) / dot(uv, uv))), c = add(u, mul(uv, s)), d = Math.hypot(...sub(m, c)); if (d < bd) { bd = d; q = c; } }
+      return proj(m)[2] < proj(q)[2];
+    }
+    function drawBody(F, ghost) {
+      const sc = proj(mul(add(F[2], F[3]), .5))[3]; SC = sc;
+      ctx.lineCap = 'round';
+      const segs = BONES.filter(([a, b]) => !TORSO_BONES.has(a + '-' + b)).map(([a, b]) => { const pa = proj(F[a]), pb = proj(F[b]); return { a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: limbFront(F, a, b) }; });
+      const limb = s => { const key = s.a + '-' + s.b; ctx.strokeStyle = ARM.has(key) ? C.arm : C.body;
+        ctx.lineWidth = Math.max(2, (BW[key] || (BodyStyle.LIMB_W[s.a] + BodyStyle.LIMB_W[s.b]) / 2 * BodyStyle.LIMB_K) * SC);
+        ctx.beginPath(); ctx.moveTo(s.pa[0], s.pa[1]); ctx.lineTo(s.pb[0], s.pb[1]); ctx.stroke(); };
+      const far = (u, v) => v.z - u.z;
+      const back = segs.filter(s => !s.front || THIGH.has(s.a + '-' + s.b));
+      back.sort(far).forEach(limb);
+      const TP = BodyStyle.torsoPolys(F, proj, { ps: () => SC });
+      ctx.beginPath(); for (const P of TP.polys) { P.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+      ctx.lineJoin = 'round'; ctx.fillStyle = C.torso; ctx.fill('nonzero');
+      segs.filter(s => s.front && !back.includes(s)).sort(far).forEach(limb);
+      for (const s of segs.filter(s => s.front && THIGH.has(s.a + '-' + s.b))) { const [hp, kn] = s.a === 2 || s.a === 3 ? [F[s.a], F[s.b]] : [F[s.b], F[s.a]];
+        const m = proj(add(hp, mul(sub(kn, hp), .35))), q = proj(kn); ctx.strokeStyle = C.body; ctx.lineWidth = Math.max(2, BW['1-2'] * SC); ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      const h = proj(BodyStyle.headPos(F)); ctx.fillStyle = C.body; ctx.beginPath(); ctx.arc(h[0], h[1], BodyStyle.HEAD_R * SC, 0, 7); ctx.fill();
+    }
+
+    // ---------- 재생·조작 ----------
+    let fi = 0, playing = false, sp = SP === 'pitching' ? .5 : 1, acc = 0, showMirror = true, vk = 'cam';
+    const sl = $('sl');
+    function evAt(f) { for (const k in D.ev) if (Math.abs(D.ev[k] - f) <= 1) return EVN[k] ? EVN[k][lang === 'en' ? 1 : 0] : k; return ''; }
+    function draw() {
+      if (!D) return; setCam(); ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+      const F = D.X[fi]; drawRoom(F); drawBody(F, false);
+      sl.value = fi; $('hud').textContent = t().hud(fi / D.fps, 0, evAt(fi));
+    }
+    function view(k) {
+      vk = k; FK = 1.3; target = BODY.slice();
+      if (k === 'cam') {                                     // 폰 시점 = 실제 폰 자리에서 몸과 거울 사이를 봄 (거울 속 모습이 같이 보이게)
+        const mc = mul(add(R.mirror[0], R.mirror[1]), .5); target = [(BODY[0] + mc[0]) / 2, (BODY[1] + mc[1]) / 2, .85]; FK = .85;
+        const d = sub(R.cam, target); dist = Math.hypot(...d); yaw = Math.atan2(d[1], d[0]) - Math.PI; pitch = Math.asin(d[2] / dist);
+      }
+      else { const V = { side: [Math.PI / 2, .10, 5.2], front: [Math.PI, .12, 5.0], top: [Math.PI / 2, 1.5, 6.5] }[k]; yaw = V[0]; pitch = V[1]; dist = V[2]; }
+      seg('segView'); draw();
+    }
+    function seg(id) {
+      const S = {
+        segView: [['cam', 'side', 'front', 'top'].map(k => [t().view[k], vk === k, () => view(k)])],
+        segSpeed: [(SP === 'pitching' ? [.25, .5, 1] : [.5, 1, 2]).map(v => [v === 1 ? t().real : v + '×', sp === v, () => { sp = v; seg('segSpeed'); }])],
+        segMirror: [[[t().mirror[0], showMirror, () => { showMirror = true; seg('segMirror'); draw(); }], [t().mirror[1], !showMirror, () => { showMirror = false; seg('segMirror'); draw(); }]]],
+        segEv: [Object.keys(D.ev).map(k => [EVN[k] ? EVN[k][lang === 'en' ? 1 : 0] : k, false, () => { fi = D.ev[k]; setPlay(false); draw(); }])],
+      }[id][0];
+      const el = $(id); el.hidden = !S.length; el.innerHTML = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+    }
+    function setPlay(v) { playing = v; $('play').textContent = playing ? t().pause : t().play; }
+    $('play').onclick = () => setPlay(!playing);
+    sl.oninput = () => { fi = +sl.value; setPlay(false); draw(); };
+    const ptr = new Map(); let pd0 = 0;
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pd0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    cv.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; const o = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      if (ptr.size === 1) { yaw -= (e.clientX - o[0]) * .008; pitch = Math.max(-.2, Math.min(1.55, pitch + (e.clientY - o[1]) * .006)); vk = ''; seg('segView'); draw(); }
+      else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd0) { dist = Math.max(1.5, Math.min(12, dist * pd0 / d)); draw(); } pd0 = d; } });
+    const up = e => { ptr.delete(e.pointerId); pd0 = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.5, Math.min(12, dist * Math.exp(e.deltaY * .001))); draw(); }, { passive: false });
+    addEventListener('resize', () => { size(); draw(); });
+    let last = performance.now();
+    function loop(now) { const dt = (now - last) / 1000; last = now; if (playing && D) { acc += dt * sp * D.fps; let moved = false; while (acc >= 1) { acc -= 1; fi = (fi + 1) % N; moved = true; } if (moved) draw(); } requestAnimationFrame(loop); }
+
+    function texts() {
+      document.documentElement.lang = lang;
+      document.title = t().title + ' | JHSmotionlab';
+      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tBack').textContent = t().back;
+      $('tLead').textContent = t().lead; $('tSim').textContent = t().sim; $('tHowT').textContent = t().howT; $('tNote').textContent = t().note;
+      $('tHow').innerHTML = t().how.map(s => `<li>${s}</li>`).join('');
+      $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="background:${c}"></i>${s}</span>`).join('');
+      cv.setAttribute('aria-label', lang === 'en' ? '3D mirror room. Drag to rotate, pinch or wheel to zoom' : '거울 방 3D. 끌어서 돌리고 두 손가락·휠로 확대');
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      setPlay(playing);
+      if (D) { ['segView', 'segSpeed', 'segMirror', 'segEv'].forEach(seg); draw(); }
+    }
+    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    texts();
+    fetch(`/shared/lab/mirror_${SP}.json?v=20261128a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+      D = d; R = d.room; N = d.X.length; sl.max = N - 1;
+      const hip = d.X.map(F => mul(add(F[2], F[3]), .5)), mx = hip.reduce((a, p) => add(a, p), [0, 0, 0]);
+      BODY = [mx[0] / N, mx[1] / N, .85];
+      if (d.ev.SET != null) fi = d.ev.SET;
+      size(); ['segView', 'segSpeed', 'segMirror', 'segEv'].forEach(seg); view('cam'); requestAnimationFrame(loop);
+    }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the lab data: ' : '랩 자료를 못 불러왔습니다: ') + e.message; });
+  })();
+  </script>
+<script>/* 12-11 랩 방문 (Pages 에서도 셈) */try{fetch('/api/lab/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:(location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/)||[,'golf'])[1]}),keepalive:true}).catch(function(){});}catch(e){}</script>
+</body>
+</html>

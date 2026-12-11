@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=f09668a72663">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>개인정보 처리방침 · Privacy Policy — JHSmotionlab</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261112">
+  <link rel="shortcut icon" href="/favicon.ico?v=20261112">
+  <style>
+    body { margin: 0; background: #0b1120; color: #cbd5e1; font-family: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; line-height: 1.75; font-size: 15px; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+    a { color: #7dd3fc; }
+    h1 { color: #f8fafc; font-size: 1.6rem; margin: 0 0 4px; }
+    h2 { color: #38bdf8; font-size: 1.1rem; margin: 32px 0 8px; border-top: 1px solid #1e293b; padding-top: 20px; }
+    .meta { color: #94a3b8; font-size: 0.9rem; }
+    .lang { float: right; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #1e293b; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #111827; color: #e2e8f0; }
+    .box { background: rgba(56, 189, 248, .08); border: 1px solid rgba(56, 189, 248, .3); border-radius: 8px; padding: 12px 14px; }
+    ul { padding-left: 1.2em; }
+    footer { margin-top: 48px; color: #64748b; font-size: 0.85rem; }
+    /* 폰: 표 → 카드 (줄마다 한 상자, 칸 이름을 앞에) */
+    @media (max-width: 640px) {
+      table, tbody, tr, td { display: block; width: auto !important; }
+      tr:first-child { display: none; }
+      tr { border: 1px solid #1e293b; border-radius: 8px; margin-bottom: 10px; padding: 8px 12px; }
+      td { border: none; padding: 3px 0; }
+      td:first-child { color: #e2e8f0; font-weight: 700; }
+      #ko .t4 td:nth-child(2)::before { content: "항목 · "; color: #64748b; }
+      #ko .t4 td:nth-child(3)::before { content: "목적 · "; color: #64748b; }
+      #ko .t4 td:nth-child(4)::before { content: "보관 · "; color: #64748b; }
+      #en .t4 td:nth-child(2)::before { content: "Items · "; color: #64748b; }
+      #en .t4 td:nth-child(3)::before { content: "Purpose · "; color: #64748b; }
+      #en .t4 td:nth-child(4)::before { content: "Retention · "; color: #64748b; }
+    }
+    .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: rgba(11, 17, 32, .94); border-bottom: 1px solid #1e293b; }
+    .topbar a.home { color: #e2e8f0; font-weight: 700; text-decoration: none; font-size: .95rem; }
+    .topbar button { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); color: #e2e8f0; border-radius: 8px; padding: 6px 14px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div class="topbar"><a class="home" href="/">JHSmotionlab</a><button type="button" data-jhs-close="/">닫기 · Close</button></div>
+<script src="/shared/js/nav.js?v=8052650e310a"></script>
+<div class="wrap">
+
+<!-- ================================================================ 한국어 -->
+<section id="ko">
+  <a class="lang" href="#en">English</a>
+  <h1>개인정보 처리방침</h1>
+  <div class="meta">JHSmotionlab (피칭·배팅·골프 AI 스튜디오, www.jhsmotionlab.com) · 시행일 2026-11-07</div>
+
+  <div class="box" style="margin-top:20px;">
+    <b>요약</b>
+    <ul style="margin:6px 0 0;">
+      <li>촬영한 <b>동영상과 소리는 서버로 보내지 않습니다.</b> 영상은 사용자 기기 안에서 분석하고, 서버에는 관절 위치(점 좌표)와 입력한 키·투타 정보만 보냅니다.</li>
+      <li>회원 가입이 없고 <b>이름·연락처·계정을 받지 않습니다.</b></li>
+      <li>'내 기록'은 <b>직접 동의해 켠 경우에만</b> 저장하고, 끄면 즉시 모두 지웁니다.</li>
+    </ul>
+  </div>
+
+  <h2>1. 처리하는 정보와 목적·보관 기간</h2>
+  <table class="t4">
+    <tr><th style="width:22%">구분</th><th>처리하는 항목</th><th style="width:22%">목적</th><th style="width:20%">보관 기간</th></tr>
+    <tr>
+      <td>분석 요청 (모든 사용자)</td>
+      <td>관절 위치(화면 비율 점 좌표), 영상 크기·초당 프레임 수, 입력한 키·투구 손·타석·클럽·촬영 방향</td>
+      <td>동작 분석 결과 계산</td>
+      <td>분석이 끝나면 지움. 3D 결과는 불러갈 수 있도록 서버 메모리에 <b>최대 1시간</b></td>
+    </tr>
+    <tr>
+      <td>분석 품질 점검 기록 (모든 사용자)</td>
+      <td>분석에 쓴 관절 위치(점 좌표)·키·투타·동작 시점. 식별 번호·IP 없음</td>
+      <td>분석 오류 확인과 정확도 개선</td>
+      <td><b>7일</b> 뒤 자동 삭제</td>
+    </tr>
+    <tr>
+      <td>판정 기록 (모든 사용자)</td>
+      <td>분석 판정(좋음/주의/다시 찍기), 분석 수치, 처리 시간, 오류 문구. 좌표·IP·식별 번호 없음</td>
+      <td>서비스 품질 통계</td>
+      <td>익명 통계로 보관</td>
+    </tr>
+    <tr>
+      <td><b>내 기록</b> (동의한 사용자만)</td>
+      <td>기기가 만든 무작위 번호, 동의 시각과 안내문 버전, 날짜·시각(분 단위), 손(투구·타석·스윙), 키, 촬영 방향·클럽(골프), 동작 시점, 분석 수치, 관절 위치(점 좌표)</td>
+      <td>'평소의 나'와 비교 (자세 변화·컨디션 점검)</td>
+      <td><b>1년</b> 지난 기록 자동 삭제 · 종목마다 최대 200회 · <b>철회하면 즉시 전부 삭제</b></td>
+    </tr>
+    <tr>
+      <td>방문 통계 (모든 방문자)</td>
+      <td>무작위 기기 번호, IP 주소를 복원할 수 없게 바꾼 값(비밀 키 해시), 방문·분석 횟수, 최근 분석 30건의 시각·추정 구속·점수</td>
+      <td>방문자 수·이용량 집계</td>
+      <td>최근 방문자 1,000명분만 유지 (넘으면 오래된 것부터 지움)</td>
+    </tr>
+    <tr>
+      <td>접속 기록 (모든 방문자)</td>
+      <td>IP 주소, 요청 주소, 요청 시각, 응답 결과</td>
+      <td>보안(공격 차단)·장애 확인</td>
+      <td><b>90일</b> 뒤 자동 삭제</td>
+    </tr>
+  </table>
+  <p><b>처리하지 않는 것</b>: 동영상, 소리, 얼굴 사진, 이름, 연락처, 생년월일, 위치 정보, 광고 식별자. 사이트는 광고·방문 분석 추적 도구를 쓰지 않습니다.</p>
+  <p>'내 기록'은 계정 없이 <b>그 기기에만 저장된 무작위 번호</b>로 구분합니다. 브라우저 데이터를 지우거나 다른 기기를 쓰면 이전 기록을 볼 수 없으며, 운영자도 그 번호가 누구인지 알 수 없습니다.</p>
+
+  <h2>2. 기기에 저장하는 정보 (쿠키·브라우저 저장소)</h2>
+  <ul>
+    <li><b>방문자 수 세기용 무작위 기기 번호</b>: 쿠키(jhs_cid, 1년)와 브라우저 저장소. 같은 와이파이(학원·팀)에서 여러 명이 써도 사람 수를 바르게 세기 위한 것으로, 이름 등과 연결되지 않습니다.</li>
+    <li><b>화면 설정</b>: 언어 같은 설정 (브라우저 저장소).</li>
+    <li><b>'내 기록'을 켠 경우</b>: 기록용 무작위 번호·동의 버전·동의 시각 (브라우저 저장소).</li>
+  </ul>
+  <p>광고·추적 쿠키는 쓰지 않습니다. 브라우저 설정에서 사이트 데이터를 지우면 함께 지워집니다.</p>
+
+  <h2>3. 동의와 철회 ('내 기록')</h2>
+  <ul>
+    <li>'내 기록'은 기본으로 꺼져 있으며, 각 스튜디오의 <b>내 피칭 기록 · 내 배팅 기록 · 내 스윙 기록</b> 켜기에서 안내를 읽고 <b>동의하고 켜기</b>를 눌러야 저장됩니다. 동의하지 않아도 모든 분석 기능을 쓸 수 있습니다.</li>
+    <li>철회: 같은 자리의 켜기를 끄거나 <b>기록 관리 → 기록 모두 지우기</b>를 누르면 서버에 저장된 그 기기의 기록이 즉시 모두 삭제됩니다.</li>
+    <li>열람: <b>기록 관리</b>에서 저장된 횟수와 기간을 볼 수 있습니다.</li>
+    <li>만 14세 미만은 보호자가 이 방침을 읽고 동의한 뒤 '내 기록'을 켜 주세요.</li>
+  </ul>
+
+  <h2>4. 제3자 제공과 외부 서비스</h2>
+  <p>위 정보를 다른 회사나 사람에게 팔거나 제공하지 않습니다. 법령에 따른 요청이 있는 경우는 예외입니다. 사이트 동작에 다음 외부 서비스가 쓰이며, 이 과정에서 접속한 기기의 IP 주소 등이 각 회사에 전달될 수 있습니다.</p>
+  <table>
+    <tr><th style="width:30%">서비스</th><th>쓰임</th></tr>
+    <tr><td>Cloudflare, Inc. (미국)</td><td>사이트 연결 경로·보안 (모든 요청이 Cloudflare 네트워크를 거쳐 전달됨)</td></tr>
+    <tr><td>jsDelivr (CDN)</td><td>화면 구성·관절 추출 프로그램 파일 내려받기</td></tr>
+    <tr><td>Google Fonts</td><td>글꼴 내려받기</td></tr>
+  </table>
+  <p>분석 데이터와 '내 기록'은 운영자가 관리하는 국내 서버(한국)에 저장됩니다.</p>
+
+  <h2>5. 파기 절차와 방법</h2>
+  <p>보관 기간이 지나거나 철회한 기록은 서버가 자동으로 파일을 삭제합니다. '내 기록'과 분석 품질 점검 기록은 서버 백업에 넣지 않으므로, 지우면 사본도 남지 않습니다.</p>
+
+  <h2>6. 안전 조치</h2>
+  <ul>
+    <li>암호화 연결(HTTPS)로만 전송합니다.</li>
+    <li>영상을 서버로 보내지 않도록 설계했고, 서버의 동영상 업로드 분석 기능은 꺼 두었습니다.</li>
+    <li>관리 화면은 운영자 기기에서만 열리도록 막아 두었습니다.</li>
+    <li>'내 기록'은 무작위 번호를 아는 기기만 읽고 지울 수 있습니다.</li>
+  </ul>
+
+  <h2>7. 문의와 권리 행사</h2>
+  <p>개인정보 보호 책임자: JHSmotionlab 운영자 · 이메일 <a href="mailto:jhsmotionlab@gmail.com">jhsmotionlab@gmail.com</a></p>
+  <p>열람·삭제 요청이나 문의는 위 이메일로 보내 주세요. '내 기록'은 운영자도 누구의 기록인지 알 수 없으므로, 기기의 <b>기록 관리</b>에서 직접 지우는 방법이 가장 확실합니다.</p>
+  <p>개인정보 침해에 대한 상담은 개인정보침해신고센터(국번 없이 118, privacy.kisa.or.kr) 또는 개인정보 분쟁조정위원회(1833-6972, www.kopico.go.kr)에 할 수 있습니다.</p>
+
+  <h2>8. 방침의 변경</h2>
+  <p>이 방침을 바꿀 때는 이 페이지에 시행일과 함께 알립니다. '내 기록'에 저장하는 항목이 늘어나면 다시 동의를 받습니다.</p>
+</section>
+
+<!-- ================================================================ English -->
+<section id="en" style="margin-top:72px;">
+  <a class="lang" href="#ko">한국어</a>
+  <h1>Privacy Policy</h1>
+  <div class="meta">JHSmotionlab (Pitching · Batting · Golf AI Studio, www.jhsmotionlab.com) · Effective 2026-11-07 · The Korean version prevails.</div>
+
+  <div class="box" style="margin-top:20px;">
+    <b>Summary</b>
+    <ul style="margin:6px 0 0;">
+      <li><b>Your video and audio are never sent to our server.</b> The video is analyzed on your device; only joint positions (point coordinates) and the height/handedness you enter are sent.</li>
+      <li>No sign-up. <b>We do not collect names, contact details or accounts.</b></li>
+      <li>"My history" is stored <b>only if you turn it on and agree</b>, and is deleted immediately when you turn it off.</li>
+    </ul>
+  </div>
+
+  <h2>1. What we process, why, and for how long</h2>
+  <table class="t4">
+    <tr><th style="width:22%">Category</th><th>Items</th><th style="width:22%">Purpose</th><th style="width:20%">Retention</th></tr>
+    <tr><td>Analysis request (all users)</td><td>Joint positions (screen-relative points), frame size and rate, height, throwing/batting hand, club and camera view you choose</td><td>Computing your analysis</td><td>Discarded after analysis; 3D result kept in memory for <b>up to 1 hour</b></td></tr>
+    <tr><td>Analysis quality check (all users)</td><td>Joint positions used for the analysis, height, handedness, motion timing. No ID, no IP</td><td>Finding analysis errors, improving accuracy</td><td>Deleted after <b>7 days</b></td></tr>
+    <tr><td>Result log (all users)</td><td>Quality grade, result values, processing time, error text. No coordinates, IP or ID</td><td>Service quality statistics</td><td>Kept as anonymous statistics</td></tr>
+    <tr><td><b>My history</b> (opt-in only)</td><td>Random number created by your device, consent time and notice version, date/time (minutes), hand, height, view and club (golf), motion timing, result values, joint positions</td><td>Comparing with your usual motion</td><td>Records older than <b>1 year</b> deleted · up to 200 per sport · <b>all deleted immediately on withdrawal</b></td></tr>
+    <tr><td>Visit statistics (all visitors)</td><td>Random device number, IP address replaced by a one-way keyed hash, visit/analysis counts, time, estimated speed and score of the latest 30 analyses</td><td>Counting visitors and usage</td><td>Only the latest 1,000 visitors are kept</td></tr>
+    <tr><td>Access log (all visitors)</td><td>IP address, requested URL, time, response status</td><td>Security and troubleshooting</td><td>Deleted after <b>90 days</b></td></tr>
+  </table>
+  <p style="overflow-wrap:anywhere"><b>Not processed</b>: video, audio, face images, name, contact details, date of birth, location, advertising IDs. The site uses no advertising or analytics trackers.</p>
+
+  <h2>2. Data stored on your device</h2>
+  <p>A random device number for counting visitors (cookie <code>jhs_cid</code>, 1 year, plus browser storage), display settings such as language, and — if "My history" is on — its random number, consent version and consent time. No advertising or tracking cookies. "My history" and quality-check records are not included in server backups, so deleting them leaves no copy.</p>
+
+  <h2>3. Consent and withdrawal</h2>
+  <p>"My history" is off by default. Turn it on from <b>My pitching / batting / swing history</b> in each studio and press <b>Agree and turn on</b>. All analysis features work without it. Turning it off, or <b>Manage → Delete all</b>, immediately deletes that device's history from the server. Users under 14 should turn it on only with a parent's or guardian's consent.</p>
+
+  <h2>4. Third parties</h2>
+  <p>We do not sell or share this data, except where required by law. The site relies on Cloudflare (network routing and security; all requests pass through it), jsDelivr (script files) and Google Fonts (fonts), which may receive your IP address. Analysis data and history are stored on our server in Korea.</p>
+
+  <h2>5. Contact</h2>
+  <p>Privacy officer: JHSmotionlab operator · <a href="mailto:jhsmotionlab@gmail.com">jhsmotionlab@gmail.com</a>. Because we cannot tell whose "My history" is whose, deleting it from <b>Manage</b> on your device is the most reliable way.</p>
+
+  <h2>6. Changes</h2>
+  <p>Changes are posted on this page with a new effective date. If "My history" starts storing more items, we will ask for consent again.</p>
+</section>
+
+<footer>
+  <a href="/">JHSmotionlab</a> · <a href="/terms">이용 안내 · Terms</a> · © 2026 JHSmotionlab
+</footer>
+</div>
+</body>
+</html>

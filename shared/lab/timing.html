@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>템포 맞히기 | JHSmotionlab</title>
+  <meta name="description" content="3D 동작을 보며 순간마다 탭해서 박자(템포)를 익히는 연습">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=f09668a72663">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <script>
+  window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)\//) || [, 'pitching'])[1];
+  document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
+  </script>
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=8402ca466c12">
+  <style>
+    /* 12-02 랩 게임: 템포 맞히기 (세 종목 · 모델 = 셀프 거울 3D (순간 표시가 있을 때) 또는 유형)
+       템포 = 세 순간을 차례로 탭 → 구간 시간·비율 비교 · 한 순간 = 하나만 · 가리기 = 첫 순간 뒤 몸을 숨김 · 박자 듣기 = 순간마다 소리 */
+    .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+    .v3-card h2.lab-title { font-size: 16.5px; font-weight: 700; color: var(--v3-tx); margin: 2px 0 6px; }
+    .lab-lead { font-size: 13.5px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 12px; }
+    .lab-stage canvas { width: 100%; aspect-ratio: 4 / 5; max-height: 64vh; display: block; touch-action: none; cursor: pointer; }
+    .g-hud { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; justify-content: space-between; font-size: 13px; color: #9fb2d6; pointer-events: none; font-variant-numeric: tabular-nums; }
+    .g-target { position: absolute; left: 0; right: 0; top: 32px; text-align: center; font-size: 19px; font-weight: 800; color: #ffd23f; pointer-events: none; text-shadow: 0 2px 8px #000a; }
+    .g-target span { opacity: .35; } .g-target span.on { opacity: 1; } .g-target span.done { opacity: .6; color: #f3f7ff; }
+    .g-msg { position: absolute; left: 12px; right: 12px; top: 64px; text-align: center; font-size: 14px; color: #f3f7ff; pointer-events: none; line-height: 1.55; text-shadow: 0 2px 8px #000c; font-variant-numeric: tabular-nums; }
+    .g-msg b { font-size: 26px; display: block; }
+    .g-msg .late { color: #ff8a5a; } .g-msg .early { color: #5ac8ff; } .g-msg .hit { color: #3dff7a; }
+    .g-tip { position: absolute; left: 12px; right: 12px; bottom: 12px; text-align: center; font-size: 14px; color: #f3f7ff; pointer-events: none; text-shadow: 0 2px 8px #000c; }
+    .g-tip.up { bottom: 112px; }
+    .lab-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
+    .lab-seg button, .g-btn { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
+    .g-btn { background: var(--v3-acc2); color: #fff; font-weight: 600; }
+    .g-btn.sub { background: var(--v3-card2); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
+    .lab-seg button:focus-visible, .g-btn:focus-visible, .g-sel:focus-visible { outline: 2px solid var(--v3-acc); outline-offset: 2px; }
+    .g-sel { font: inherit; font-size: 13px; color: var(--v3-tx); background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 6px 12px; max-width: 100%; }
+    .g-sum { display: none; margin-top: 12px; }
+    .g-sum.on { display: block; }
+    .g-big { font-size: 30px; font-weight: 800; color: var(--v3-tx); font-variant-numeric: tabular-nums; }
+    .g-grade { font-size: 15px; color: var(--v3-acc); font-weight: 700; margin: 2px 0 10px; }
+    .g-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .g-table th, .g-table td { padding: 6px 4px; border-bottom: 1px solid var(--v3-line); text-align: right; }
+    .g-table th:first-child, .g-table td:first-child { text-align: left; color: var(--v3-mut); font-weight: 500; }
+    .g-table th { color: var(--v3-mut); font-weight: 500; }
+    .g-table td { color: var(--v3-tx); }
+    .lab-note { font-size: 12.5px; color: var(--v3-mut); line-height: 1.55; margin: 10px 2px 0; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <div class="brand-wrapper">
+      <div class="brand-badge-icon md-badge"><img id="labBadge" src="/shared/img/badge_pitching.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">랩</h1></div>
+    </div>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" id="labClose" data-jhs-close="/pitching/lab"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <section class="v3-card">
+      <h2 id="tGame" class="lab-title"></h2>
+      <p class="lab-lead" id="tLead"></p>
+      <div class="lab-bar" style="margin:0 0 10px">
+        <select class="g-sel" id="selModel"></select>
+        <div class="lab-seg" id="segMode" role="group"></div>
+      </div>
+      <div class="lab-bar" style="margin:0 0 10px">
+        <div class="lab-seg" id="segSpeed" role="group"></div>
+        <div class="lab-seg" id="segHide" role="group"></div>
+        <button type="button" class="g-btn sub" id="listen"></button>
+      </div>
+      <div class="lab-stage"><canvas id="cv"></canvas>
+        <div class="g-hud"><span id="hRound"></span><span id="hBest"></span></div>
+        <div class="g-target" id="hTarget"></div>
+        <div class="g-msg" id="hMsg" aria-live="polite"></div>
+        <div class="g-tip" id="hTip"></div>
+      </div>
+      <div class="g-sum" id="sum">
+        <div class="g-big" id="sAvg"></div>
+        <div class="g-grade" id="sGrade"></div>
+        <table class="g-table" id="sTable"></table>
+        <div class="lab-bar">
+          <button type="button" class="g-btn" id="again"></button>
+          <button type="button" class="g-btn sub" id="share"></button>
+        </div>
+      </div>
+      <p class="lab-note" id="tNote"></p>
+    </section>
+    <div class="v3-links" style="margin-top:18px"><a id="tBack" data-jhs-same-tab href="/pitching/lab"></a></div>
+  </main>
+
+  <script src="/shared/js/nav.js?v=8052650e310a"></script>
+  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script src="/shared/lab/lab3d.js?v=3fc762dd5247"></script>
+  <script>
+  (function () {
+    const SP = window.LAB_SPORT, LAB = '/' + SP + '/lab';
+    const $ = id => document.getElementById(id);
+    const ROUNDS = 5, MISS = .3;   // 놓친 탭 = 300 ms 로 셈
+    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    const L = () => lang === 'en' ? 1 : 0;
+    const EVN = { PKH: ['다리 최고점', 'Leg lift'], FP: ['착지', 'Foot plant'], BR: ['릴리스', 'Release'],
+      LD: ['로드', 'Load'], HP: ['힐 플랜트', 'Heel plant'], CT: ['콘택트', 'Contact'],
+      TA: ['P2 (채 수평)', 'P2 (club parallel)'], TOP: ['백스윙 탑', 'Top'], IMP: ['임팩트', 'Impact'] };
+    const SEQ = { pitching: ['PKH', 'FP', 'BR'], batting: ['LD', 'HP', 'CT'], golf: ['TA', 'TOP', 'IMP'] }[SP];   // 템포 = 세 순간
+    const NOUN = { pitching: ['투구', 'pitch'], batting: ['스윙', 'swing'], golf: ['스윙', 'swing'] }[SP];
+    const T = {
+      ko: { title: '랩', close: '닫기', back: '랩으로', game: '템포 맞히기',
+        lead: `3D ${NOUN[0]}를 보며 순간마다 화면을 탭하세요 (키보드는 스페이스). 템포 = 세 순간을 차례로 탭해서 구간 시간과 비율을 실제와 비교합니다. 유형마다 박자가 다릅니다.`,
+        mode: { tempo: '템포 (세 번)', one: (k) => k },
+        speed: { 1: '실제 속도', .5: '0.5×' }, hide: ['다 보기', '첫 순간 뒤 가리기'], listen: '♪ 박자 듣기',
+        round: (i) => `${i} / ${ROUNDS}`, best: (v) => v == null ? '' : `최고 ±${v} ms`,
+        tapStart: '탭해서 시작', wait: '준비…', tapNow: '순간마다 탭!', hidden: '느낌으로 탭!', listening: '소리 = 실제 순간',
+        next: '탭해서 다음', result: '탭해서 결과 보기',
+        late: '늦음', early: '빠름', exact: '딱 맞음', miss: '놓침',
+        avgErr: (v) => `평균 ±${v} ms`, mine: '나', real: '실제',
+        seg: (a, b) => `${a} → ${b}`, ratio: '구간 비율',
+        sumAvg: (v) => `평균 ±${v} ms 차이`,
+        grade: (v) => v <= 20 ? '프로 박자 — 한 장면 (17 ms) 안쪽' : v <= 40 ? '코치 박자' : v <= 80 ? '좋은 박자' : '박자 듣기로 먼저 익혀 보세요',
+        th: ['', '실제 (ms)', '나 (평균)', '차이'],
+        again: '다시 하기', share: '결과 공유', copied: '복사했습니다',
+        shareText: (m, v) => `JHSmotionlab 템포 맞히기 (${m}) — 평균 ±${v} ms.`,
+        note: (s) => `이 모델의 박자: ${s} (한 장면 = 17 ms). 화면·터치 지연이 있어 대부분 조금 늦게 나옵니다.` },
+      en: { title: 'Lab', close: 'Close', back: 'Back to Lab', game: 'Tempo trainer',
+        lead: `Watch the 3D ${NOUN[1]} and tap at each moment (space bar works too). Tempo = tap three moments in order and compare phase times and ratio with the real motion. Each type has its own tempo.`,
+        mode: { tempo: 'Tempo (3 taps)', one: (k) => k },
+        speed: { 1: 'Real speed', .5: '0.5×' }, hide: ['Show all', 'Hide after first'], listen: '♪ Hear the tempo',
+        round: (i) => `${i} / ${ROUNDS}`, best: (v) => v == null ? '' : `Best ±${v} ms`,
+        tapStart: 'Tap to start', wait: 'Get ready…', tapNow: 'Tap at each moment!', hidden: 'Tap by feel!', listening: 'Beep = real moment',
+        next: 'Tap for next', result: 'Tap for result',
+        late: 'late', early: 'early', exact: 'Spot on', miss: 'Missed',
+        avgErr: (v) => `Average ±${v} ms`, mine: 'You', real: 'Real',
+        seg: (a, b) => `${a} → ${b}`, ratio: 'Phase ratio',
+        sumAvg: (v) => `Average ±${v} ms off`,
+        grade: (v) => v <= 20 ? 'Pro tempo — within one frame (17 ms)' : v <= 40 ? 'Coach tempo' : v <= 80 ? 'Good tempo' : 'Try "Hear the tempo" first',
+        th: ['', 'Real (ms)', 'You (avg)', 'Diff'],
+        again: 'Play again', share: 'Share result', copied: 'Copied',
+        shareText: (m, v) => `JHSmotionlab Tempo trainer (${m}) — average ±${v} ms.`,
+        note: (s) => `Tempo of this model: ${s} (one frame = 17 ms). Screen and touch delay make most taps a little late.` },
+    };
+    const t = () => T[lang];
+    $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
+    $('labClose').setAttribute('data-jhs-close', LAB); $('tBack').href = LAB;
+
+    const cv = $('cv'), G = Lab3D.create(cv, { arm: SP === 'pitching' }), { ctx, V } = G;
+    let D = null, N = 0, BODY = [0, 0, .85], MODELS = [], mkey = '';
+    let mode = 'tempo', sp = 1, hide = false, best = {};
+    try { best = JSON.parse(localStorage.getItem('jhs_lab_tempo') || '{}') || {}; } catch (e) {}
+    // 상태: idle → hold (잠깐 멈춤, 매번 길이 다름) → play → shown → … → done · listen = 박자 듣기 (점수 없음)
+    let st = 'idle', round = 0, rounds = [], taps = [], t0 = 0, wall0 = 0, tm = 0, holdUntil = 0, beeped = 0;
+    const need = () => mode === 'tempo' ? SEQ : [mode];
+    const evS = k => D.ev[k] / D.fps;
+    const endS = () => (N - 1) / D.fps;
+    const frameAt = s => Math.max(0, Math.min(N - 1, s * D.fps));
+    function poseAt(s) { const f = frameAt(s), a = Math.floor(f), b = Math.min(N - 1, a + 1), w = f - a; return D.X[a].map((p, j) => p.map((v, c) => v + (D.X[b][j][c] - v) * w)); }
+    const ms = s => Math.round(s * 1000);
+    const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+
+    // ---- 소리 (박자 듣기 · 탭 소리) ----
+    let AC = null;
+    function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+    function beep(f, d, g) { if (!AC) return; const o = AC.createOscillator(), a = AC.createGain(); o.frequency.value = f; a.gain.setValueAtTime(g || .25, AC.currentTime); a.gain.exponentialRampToValueAtTime(.001, AC.currentTime + (d || .08)); o.connect(a); a.connect(AC.destination); o.start(); o.stop(AC.currentTime + (d || .08)); }
+
+    function randomView() {   // 매 판 시점을 조금씩 바꿈 (외우기 방지) · 폰 시점은 거울 방 모델만
+      const ks = D.room ? ['cam', 'side', 'front'] : ['side', 'front', 'side'], k = ks[Math.floor(Math.random() * 3)];
+      V.target = BODY.slice(); V.FK = 1.3;
+      if (k === 'cam') { const mc = Lab3D.mul(Lab3D.add(D.room.mirror[0], D.room.mirror[1]), .5); V.target = [(BODY[0] + mc[0]) / 2, (BODY[1] + mc[1]) / 2, .85]; V.FK = .85; G.lookFrom(D.room.cam); V.yaw += (Math.random() - .5) * .3; }
+      else { const P = { side: [Math.PI / 2, .10, 5.2], front: [Math.PI, .12, 5.0] }[k]; V.yaw = P[0] + (Math.random() - .5) * .7; V.pitch = P[1] + Math.random() * .2; V.dist = P[2]; }
+    }
+    const hiddenNow = () => hide && mode === 'tempo' && st === 'play' && tm > evS(SEQ[0]) + .05;
+    function draw() {
+      if (!D) return; G.setCam(); ctx.clearRect(0, 0, V.W, V.H);
+      const ks = need(), F = poseAt(st === 'shown' ? evS(ks[ks.length - 1]) : tm), hid = hiddenNow();
+      if (D.room) G.drawRoom(hid ? null : F, true); else G.drawFloor(BODY, 2.5);
+      if (!hid) G.drawBody(F);
+      if (st === 'shown') timeline(rounds[rounds.length - 1]);
+    }
+    function timeline(r) {   // 아래 띠: 실제 순간 (초록, 위) · 내 탭 (흰색, 아래)
+      const ks = need(), real = ks.map(evS), mine = r.taps.filter(v => v != null);
+      const lo = Math.min(...real, ...mine) - .08, hi = Math.max(...real, ...mine) + .08;
+      const x0 = 30, x1 = V.W - 30, y = V.H - 52, X = s => x0 + (s - lo) / (hi - lo) * (x1 - x0);
+      ctx.fillStyle = 'rgba(10,14,30,.82)'; ctx.fillRect(0, y - 46, V.W, 98);
+      ctx.strokeStyle = '#4a5a80'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.font = '600 11.5px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      ks.forEach((k, i) => {
+        ctx.strokeStyle = '#3dff7a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(real[i]), y - 14); ctx.lineTo(X(real[i]), y); ctx.stroke();
+        ctx.fillStyle = '#3dff7a'; ctx.fillText(EVN[k][L()], X(real[i]), y - 20 - (i % 2) * 13);
+        const v = r.taps[i]; if (v == null) return;
+        ctx.strokeStyle = '#f3f7ff'; ctx.beginPath(); ctx.moveTo(X(v), y); ctx.lineTo(X(v), y + 14); ctx.stroke();
+        ctx.fillStyle = '#f3f7ff'; ctx.fillText(sgn(ms(v - real[i])), X(v), y + 28 + (i % 2) * 13);
+      });
+    }
+    function hud() {
+      $('hRound').textContent = st === 'idle' || st === 'listen' ? '' : t().round(Math.min(round + 1, ROUNDS));
+      $('hBest').textContent = t().best(best[bestKey()]);
+      const ks = need(), on = st === 'hold' || st === 'play' || st === 'listen';
+      $('hTarget').innerHTML = on ? ks.map((k, i) => `<span class="${st === 'listen' ? (i < beeped ? 'done' : 'on') : i < taps.length ? 'done' : i === taps.length ? 'on' : ''}">${EVN[k][L()]}</span>`).join(' · ') : '';
+      const m = $('hMsg'), tip = $('hTip'); m.innerHTML = ''; tip.textContent = ''; tip.classList.toggle('up', st === 'shown');
+      if (st === 'idle') tip.textContent = t().tapStart;
+      else if (st === 'hold') tip.textContent = t().wait;
+      else if (st === 'play') tip.textContent = hiddenNow() ? t().hidden : t().tapNow;
+      else if (st === 'listen') tip.textContent = t().listening;
+      else if (st === 'shown') {
+        const r = rounds[rounds.length - 1];
+        if (mode === 'tempo') {
+          const lines = [0, 1].map(i => { const a = ms(evS(ks[i + 1]) - evS(ks[i])), b = r.taps[i] != null && r.taps[i + 1] != null ? ms(r.taps[i + 1] - r.taps[i]) : null;
+            return `${t().seg(EVN[ks[i]][L()], EVN[ks[i + 1]][L()])}: ${t().real} ${a} · ${t().mine} ${b == null ? '—' : b} ms`; });
+          m.innerHTML = `<b class="${r.avg <= .017 ? 'hit' : r.avg <= .06 ? '' : 'late'}">${t().avgErr(ms(r.avg))}</b>${lines.join('<br>')}`;
+        } else {
+          const e = r.taps[0] == null ? null : ms(r.taps[0] - evS(ks[0]));
+          m.innerHTML = e == null ? `<b class="late">${t().miss}</b>` : `<b class="${Math.abs(e) <= 17 ? 'hit' : e > 0 ? 'late' : 'early'}">${Math.abs(e) <= 8 ? t().exact : sgn(e) + ' ms ' + (e > 0 ? t().late : t().early)}</b>`;
+        }
+        tip.textContent = round + 1 >= ROUNDS ? t().result : t().next;
+      }
+    }
+    function startRound() {
+      randomView(); taps = [];
+      t0 = D.ev.SET != null ? Math.max(0, D.ev.SET / D.fps - Math.random() * .3) : Math.random() * .1;   // 시작 장면도 조금씩 다르게
+      tm = t0; st = 'hold'; holdUntil = performance.now() + 700 + Math.random() * 1300; hud(); draw();
+    }
+    function endRound() {
+      const ks = need(); while (taps.length < ks.length) taps.push(null);
+      const errs = ks.map((k, i) => taps[i] == null ? MISS : Math.abs(taps[i] - evS(k)));
+      rounds.push({ taps: taps.slice(), avg: errs.reduce((a, b) => a + b, 0) / errs.length });
+      st = 'shown'; hud(); draw();
+    }
+    function finish() {
+      st = 'done';
+      const avg = ms(rounds.reduce((a, r) => a + r.avg, 0) / rounds.length), key = bestKey();
+      if (best[key] == null || avg < best[key]) { best[key] = avg; try { localStorage.setItem('jhs_lab_tempo', JSON.stringify(best)); } catch (e) {} }
+      $('sAvg').textContent = t().sumAvg(avg); $('sGrade').textContent = t().grade(avg);
+      const ks = need(), mean = arr => { const v = arr.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const row = (lab, a, b) => `<tr><td>${lab}</td><td>${a}</td><td>${b == null ? '—' : b}</td><td>${b == null ? '—' : sgn(b - a)}</td></tr>`;
+      let rows = `<tr>${t().th.map(s => `<th>${s}</th>`).join('')}</tr>`;
+      if (mode === 'tempo') {
+        const seg = i => mean(rounds.map(r => r.taps[i] != null && r.taps[i + 1] != null ? r.taps[i + 1] - r.taps[i] : null));
+        const a0 = evS(ks[1]) - evS(ks[0]), a1 = evS(ks[2]) - evS(ks[1]), m0 = seg(0), m1 = seg(1), rr = (x, y) => (x / y).toFixed(1) + ' : 1';
+        rows += row(t().seg(EVN[ks[0]][L()], EVN[ks[1]][L()]), ms(a0), m0 == null ? null : ms(m0)) + row(t().seg(EVN[ks[1]][L()], EVN[ks[2]][L()]), ms(a1), m1 == null ? null : ms(m1));
+        rows += `<tr><td>${t().ratio}</td><td>${rr(a0, a1)}</td><td>${m0 && m1 ? rr(m0, m1) : '—'}</td><td></td></tr>`;
+      }
+      ks.forEach((k, i) => { const e = mean(rounds.map(r => r.taps[i] == null ? null : r.taps[i] - evS(k))); rows += row(EVN[k][L()], 0, e == null ? null : ms(e)); });
+      $('sTable').innerHTML = rows;
+      $('sum').dataset.avg = avg; $('sum').classList.add('on'); hud(); draw();
+    }
+    function tap(stamp) {
+      if (!D) return; audio();
+      if (st === 'idle' || st === 'done' || st === 'listen') { round = 0; rounds = []; $('sum').classList.remove('on'); startRound(); return; }
+      if (st === 'play') { beep(440, .04, .12); taps.push(t0 + (stamp - wall0) / 1000 * sp); if (taps.length >= need().length) endRound(); else hud(); return; }
+      if (st === 'shown') { round++; if (round >= ROUNDS) finish(); else startRound(); }
+    }
+    function listen() {   // 박자 듣기: 처음부터 재생, 순간마다 소리 (마지막은 높게)
+      if (!D) return; audio(); randomView(); taps = []; beeped = 0;
+      t0 = D.ev.SET != null ? D.ev.SET / D.fps : 0; tm = t0; wall0 = performance.now(); st = 'listen'; $('sum').classList.remove('on'); hud();
+    }
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeStamp); });
+    addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && !['BUTTON', 'SELECT'].includes(document.activeElement.tagName)) { e.preventDefault(); tap(e.timeStamp); } });
+    function loop(now) {
+      if (st === 'hold' && now >= holdUntil) { st = 'play'; wall0 = now; hud(); }
+      if (st === 'play') {
+        const was = hiddenNow(); tm = t0 + (now - wall0) / 1000 * sp;
+        if (hiddenNow() !== was) hud();
+        if (tm >= endS() + .4) endRound();   // 끝나고 0.4 s 까지 기다림 (가리기에서 늦은 탭)
+        else draw();
+      }
+      if (st === 'listen') {
+        tm = t0 + (now - wall0) / 1000 * sp; const ks = need();
+        while (beeped < ks.length && tm >= evS(ks[beeped])) { beep(beeped === ks.length - 1 ? 1320 : 880, .09); beeped++; hud(); }
+        if (tm >= endS() + .3) { st = 'idle'; tm = t0; hud(); }
+        draw();
+      }
+      requestAnimationFrame(loop);
+    }
+    const bestKey = () => [SP, mkey, mode, sp, hide ? 1 : 0].join('|');
+    function seg(id) {
+      const S = {
+        segMode: [['tempo', t().mode.tempo]].concat(SEQ.map(k => [k, t().mode.one(EVN[k][L()])])).map(([k, lab]) => [lab, mode === k, () => { mode = k; reset(); }]),
+        segSpeed: [1, .5].map(v => [t().speed[v], sp === v, () => { sp = v; reset(); }]),
+        segHide: [false, true].map(v => [t().hide[v ? 1 : 0], hide === v, () => { hide = v; reset(); }]),
+      }[id];
+      const el = $(id); el.innerHTML = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+      if (id === 'segHide') el.hidden = mode !== 'tempo';
+    }
+    function useModel(k) {
+      const m = MODELS.find(x => x.key === k) || MODELS[0]; mkey = m.key; D = m; N = m.X.length;
+      if (m.room) G.setRoom(m.room, m.mirror_wh);
+      const hip = m.X.map(F => Lab3D.mul(Lab3D.add(F[2], F[3]), .5)), mx = hip.reduce((a, p) => Lab3D.add(a, p), [0, 0, 0]);
+      BODY = [mx[0] / N, mx[1] / N, .85];
+      try { localStorage.setItem('jhs_lab_model_' + SP, mkey); } catch (e) {}
+      $('selModel').value = mkey; noteText(); reset();
+    }
+    function noteText() {
+      if (!D) return;
+      const s = [0, 1].map(i => `${t().seg(EVN[SEQ[i]][L()], EVN[SEQ[i + 1]][L()])} ${ms(evS(SEQ[i + 1]) - evS(SEQ[i]))} ms`).join(' · ');
+      $('tNote').textContent = t().note(s);
+    }
+    const modelName = m => { const nm = m.name[L()]; return m.key === 'self' || /^(유형|Type)/.test(nm) ? nm : (lang === 'en' ? 'Type: ' : '유형: ') + nm; };
+    function modelList() {
+      const el = $('selModel'); el.innerHTML = '';
+      MODELS.forEach(m => { const o = document.createElement('option'); o.value = m.key; o.textContent = modelName(m); el.appendChild(o); });
+      el.value = mkey; el.setAttribute('aria-label', lang === 'en' ? 'Model' : '모델');
+    }
+    $('selModel').onchange = e => useModel(e.target.value);
+    function reset() { st = 'idle'; round = 0; rounds = []; taps = []; tm = D.ev.SET != null ? D.ev.SET / D.fps : 0; $('sum').classList.remove('on'); ['segMode', 'segSpeed', 'segHide'].forEach(seg); randomView(); hud(); draw(); }
+    $('again').onclick = () => tap(0);
+    $('listen').onclick = listen;
+    $('share').onclick = async () => {
+      const m = MODELS.find(x => x.key === mkey), txt = t().shareText(modelName(m), $('sum').dataset.avg) + ' ' + location.origin + location.pathname + '?model=' + encodeURIComponent(mkey);
+      try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(txt); $('share').textContent = t().copied; setTimeout(() => $('share').textContent = t().share, 1500); } catch (e) {}
+    };
+    function texts() {
+      document.documentElement.lang = lang; document.title = t().game + ' | JHSmotionlab';
+      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tBack').textContent = t().back;
+      $('tGame').textContent = t().game; $('tLead').textContent = t().lead; $('again').textContent = t().again; $('share').textContent = t().share; $('listen').textContent = t().listen;
+      cv.setAttribute('aria-label', lang === 'en' ? `3D ${NOUN[1]}. Tap at each moment` : `3D ${NOUN[0]}. 순간마다 탭`);
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      if (D) { noteText(); modelList(); ['segMode', 'segSpeed', 'segHide'].forEach(seg); hud(); }
+    }
+    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    addEventListener('resize', () => { G.size(); draw(); });
+    texts();
+    Lab3D.loadModels(SP).then(list => {
+      MODELS = list.filter(m => SEQ.every(k => m.ev[k] != null));   // 세 순간이 표시된 모델만
+      if (!MODELS.length) throw new Error('no model');
+      let k0 = new URLSearchParams(location.search).get('model') || ''; try { k0 = k0 || localStorage.getItem('jhs_lab_model_' + SP) || ''; } catch (e) {}   // ?model=유형키 로 바로 열기
+      G.size(); mkey = (MODELS.find(m => m.key === k0) || MODELS[0]).key; modelList(); useModel(mkey); requestAnimationFrame(loop);
+    }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /status
+Disallow: /api/
+Disallow: /pitching/api/
+Disallow: /batting/api/
+Disallow: /golf/api/
+Allow: /
+
+Sitemap: https://www.jhsmotionlab.com/sitemap.xml

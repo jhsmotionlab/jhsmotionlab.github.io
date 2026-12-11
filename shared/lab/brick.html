@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>거울 방 블럭 깨기 | JHSmotionlab</title>
+  <meta name="description" content="격자 방 안에서 공을 벽에 튕겨 블럭을 깨는 3D 게임">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=f09668a72663">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <script>
+  window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)\//) || [, 'pitching'])[1];
+  document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
+  </script>
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=8402ca466c12">
+  <style>
+    /* 12-02 랩 게임 2: 거울 방 블럭 깨기 (3D) */
+    .lab-stage { position: relative; background: #0f1529; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+    .v3-card h2.lab-title { font-size: 16.5px; font-weight: 700; color: var(--v3-tx); margin: 2px 0 6px; }
+    .lab-lead { font-size: 13.5px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 12px; }
+    .lab-stage canvas { width: 100%; aspect-ratio: 4 / 5; max-height: 70vh; display: block; touch-action: none; cursor: none; }
+    .g-hud { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; justify-content: space-between; font-size: 13px; color: #9fb2d6; pointer-events: none; font-variant-numeric: tabular-nums; }
+    .g-hud b { color: #f3f7ff; }
+    .g-msg { position: absolute; left: 12px; right: 12px; top: 42%; text-align: center; font-size: 15px; color: #f3f7ff; pointer-events: none; line-height: 1.5; text-shadow: 0 2px 10px #000; }
+    .g-msg b { font-size: 26px; display: block; }
+    .lab-note { font-size: 12.5px; color: var(--v3-mut); line-height: 1.55; margin: 10px 2px 0; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <div class="brand-wrapper">
+      <div class="brand-badge-icon md-badge"><img id="labBadge" src="/shared/img/badge_pitching.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">랩</h1></div>
+    </div>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" id="labClose" data-jhs-close="/pitching/lab"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <section class="v3-card">
+      <h2 id="tGame" class="lab-title"></h2>
+      <p class="lab-lead" id="tLead"></p>
+      <div class="lab-stage"><canvas id="cv"></canvas>
+        <div class="g-hud"><span id="hL"></span><span id="hR"></span></div>
+        <div class="g-msg" id="hMsg" aria-live="polite"></div>
+      </div>
+      <p class="lab-note" id="tNote"></p>
+    </section>
+    <div class="v3-links" style="margin-top:18px"><a id="tBack" data-jhs-same-tab href="/pitching/lab"></a></div>
+  </main>
+
+  <script src="/shared/js/nav.js?v=8052650e310a"></script>
+  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script src="/shared/lab/lab3d.js?v=3fc762dd5247"></script>
+  <script>
+  (function () {
+    const SP = window.LAB_SPORT, LAB = '/' + SP + '/lab';
+    const $ = id => document.getElementById(id);
+    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    const T = {
+      ko: { title: '랩', close: '닫기', back: '랩으로', game: '거울 방 블럭 깨기',
+        lead: '공을 앞 판으로 받아 안쪽 벽의 블럭을 깨세요. 벽·바닥·천장은 모두 공을 튕깁니다. 화면을 끌면 (마우스는 움직이면) 판이 따라옵니다.',
+        start: '탭해서 시작', lvl: (n) => `${n} 단계`, clear: '단계 통과!', over: '게임 끝', again: '탭해서 다시',
+        hudL: (s, l) => `점수 <b>${s}</b> · 공 ${'●'.repeat(Math.max(0, l))}`, hudR: (lv, b) => `${lv} 단계 · 최고 ${b}`,
+        twin: '거울 공!',
+        note: '분홍 거울 (56 × 166 cm) 에 공이 맞으면 거울 속 공이 하나 더 나옵니다. 공 둘레의 테두리와 바닥 그림자로 공이 얼마나 깊이 있는지 보세요.' },
+      en: { title: 'Lab', close: 'Close', back: 'Back to Lab', game: 'Mirror room breakout',
+        lead: 'Catch the ball with the front paddle and break the blocks on the far wall. Walls, floor and ceiling all bounce. Drag (or move the mouse) to move the paddle.',
+        start: 'Tap to start', lvl: (n) => `Level ${n}`, clear: 'Level clear!', over: 'Game over', again: 'Tap to play again',
+        hudL: (s, l) => `Score <b>${s}</b> · Balls ${'●'.repeat(Math.max(0, l))}`, hudR: (lv, b) => `Level ${lv} · Best ${b}`,
+        twin: 'Mirror ball!',
+        note: 'Hit the pink mirror (56 × 166 cm) and a ball from inside the mirror joins. The frame around the ball and its floor shadow show how deep it is.' },
+    };
+    const t = () => T[lang];
+    $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
+    $('labClose').setAttribute('data-jhs-close', LAB); $('tBack').href = LAB;
+
+    // ---------- 방: x = 좌우 (−W..W), y = 깊이 (0 = 판 · L = 안쪽 벽), z = 위 (0..H) · 격자 50 cm ----------
+    const W = 1.25, H = 2.5, L = 5, R = .11, PW = .8, PH = .6;   // 판 = 80 × 60 cm
+    const BD = .25;   // 블럭 깊이
+    const cv = $('cv'), G = Lab3D.create(cv), { ctx, V } = G;
+    const MIR = { y0: 2.0, y1: 2.56, z0: .3, z1: 1.96 };   // 왼쪽 벽 거울 (56 × 166 cm)
+    const COLS = ['#ff5a6e', '#ffb000', '#ffd23f', '#3dff7a', '#3fa9c4', '#4f7dff', '#b57bff'];
+    function setView() { V.target = [0, L * .55, H / 2]; V.FK = 1.05; G.lookFrom([0, -2.3, H / 2 + .35]); }
+
+    let st = 'idle', score = 0, lives = 3, level = 1, balls = [], bricks = [], flash = 0, msgT = 0, msg = '';
+    let best = 0; try { best = +(localStorage.getItem('jhs_lab_brick') || 0); } catch (e) {}
+    const pad = { x: 0, z: H / 2, tx: 0, tz: H / 2, vx: 0, vz: 0 };
+
+    function makeLevel(n) {   // 칸 = 벽 격자 50 cm. 단계마다 줄·층이 늘어남
+      bricks = [];
+      const rows = Math.min(5, 2 + n), layers = n >= 3 ? 2 : 1;
+      for (let ly = 0; ly < layers; ly++) for (let r = 0; r < rows; r++) for (let c = 0; c < 5; c++) {
+        if (n === 2 && (r + c) % 2) continue;
+        if (n >= 4 && ly === 1 && (c === 0 || c === 4)) continue;
+        const x0 = -W + c * .5, z0 = H - .5 - r * .45 - .05, y1 = L - ly * (BD + .45);
+        bricks.push({ x0: x0 + .02, x1: x0 + .48, z0: z0, z1: z0 + .4, y0: y1 - BD, y1, col: COLS[(r + ly * 2) % COLS.length], hp: (ly === 1 || (n >= 4 && r === 0)) ? 2 : 1 });
+      }
+    }
+    function speed() { return 3.2 + level * .35; }
+    function serve() {
+      balls = [{ p: [pad.x, .35, pad.z], v: [0, 0, 0], held: true, twin: false }];
+    }
+    function launch() {
+      for (const b of balls) if (b.held) { b.held = false; const s = speed(); b.v = [(Math.random() - .5) * 1.2, s, (Math.random() - .3) * 1.0]; norm(b, s); }
+    }
+    function norm(b, s) { const l = Math.hypot(...b.v); b.v = b.v.map(v => v * s / l); }
+    function newGame() { pad.tx = 0; pad.tz = H / 2; score = 0; lives = 3; level = 1; makeLevel(1); serve(); st = 'play'; say(t().lvl(1)); }
+    function say(s) { msg = s; msgT = 1.4; }
+
+    // ---------- 물리 ----------
+    function autopilot() {   // 시작 전 데모: 다가오는 공을 판이 따라감
+      const b = balls.filter(b => !b.held && b.v[1] < 0).sort((a, c) => a.p[1] - c.p[1])[0] || balls[0];
+      if (!b) return; pad.tx = b.p[0] + Math.sin(performance.now() / 700) * .15; pad.tz = b.p[2];
+      if (balls.some(b => b.held)) launch();
+    }
+    function step(dt) {
+      const demo = st === 'idle'; if (demo) autopilot();
+      // 판: 손가락 위치를 부드럽게 따라감 (속도 = 공에 주는 회전)
+      const ox = pad.x, oz = pad.z, k = 1 - Math.exp(-dt * 25);
+      pad.x += (pad.tx - pad.x) * k; pad.z += (pad.tz - pad.z) * k;
+      pad.x = Math.max(-W + PW / 2, Math.min(W - PW / 2, pad.x)); pad.z = Math.max(PH / 2, Math.min(H - PH / 2, pad.z));
+      pad.vx = (pad.x - ox) / dt; pad.vz = (pad.z - oz) / dt;
+      for (const b of balls) {
+        if (b.held) { b.p = [pad.x, .35, pad.z]; continue; }
+        const n = Math.ceil(Math.hypot(...b.v) * dt / (R * .5));
+        for (let i = 0; i < n && !b.dead; i++) sub(b, dt / n);
+      }
+      const before = balls.length; balls = balls.filter(b => !b.dead);
+      if (!balls.length && before && demo) serve();
+      else if (!balls.length && before) { lives--; if (lives <= 0) { st = 'over'; if (score > best) { best = score; try { localStorage.setItem('jhs_lab_brick', best); } catch (e) {} } } else { serve(); } }
+      if (demo && !bricks.length) makeLevel(1);
+      if (st === 'play' && !bricks.length) { level++; makeLevel(level); serve(); score += 100 * level; say(t().clear + ' ' + t().lvl(level)); }
+      if (msgT > 0) msgT -= dt; if (flash > 0) flash -= dt;
+    }
+    function sub(b, h) {
+      const p = b.p, v = b.v;
+      p[0] += v[0] * h; p[1] += v[1] * h; p[2] += v[2] * h;
+      // 벽·바닥·천장·안쪽 벽 = 반사
+      if (p[0] < -W + R) { p[0] = -W + R; v[0] = Math.abs(v[0]); hitMirror(b); }
+      if (p[0] > W - R) { p[0] = W - R; v[0] = -Math.abs(v[0]); }
+      if (p[2] < R) { p[2] = R; v[2] = Math.abs(v[2]); }
+      if (p[2] > H - R) { p[2] = H - R; v[2] = -Math.abs(v[2]); }
+      if (p[1] > L - R) { p[1] = L - R; v[1] = -Math.abs(v[1]); }
+      // 판 (y = 0 면)
+      if (v[1] < 0 && p[1] < R) {
+        const dx = p[0] - pad.x, dz = p[2] - pad.z;
+        if (Math.abs(dx) <= PW / 2 + R * .6 && Math.abs(dz) <= PH / 2 + R * .6) {
+          p[1] = R; const s = speed();
+          v[1] = Math.abs(v[1]); v[0] += dx / (PW / 2) * 1.6 + pad.vx * .15; v[2] += dz / (PH / 2) * 1.3 + pad.vz * .15;
+          if (Math.abs(v[1]) < s * .55) v[1] = s * .55;   // 너무 옆으로만 가지 않게
+          norm(b, s); flash = .12;
+        } else if (p[1] < -R * 3) b.dead = true;
+      }
+      // 블럭 (상자와 공: 가장 가까운 점 → 가장 얕게 박힌 축으로 반사)
+      for (let i = 0; i < bricks.length; i++) {
+        const k = bricks[i], cx = Math.max(k.x0, Math.min(k.x1, p[0])), cy = Math.max(k.y0, Math.min(k.y1, p[1])), cz = Math.max(k.z0, Math.min(k.z1, p[2]));
+        const d = [p[0] - cx, p[1] - cy, p[2] - cz], dd = Math.hypot(...d);
+        if (dd >= R) continue;
+        let ax;
+        if (dd > 1e-6) { const a = d.map(Math.abs); ax = a[0] >= a[1] && a[0] >= a[2] ? 0 : a[1] >= a[2] ? 1 : 2; }
+        else { const pen = [Math.min(p[0] - k.x0, k.x1 - p[0]), Math.min(p[1] - k.y0, k.y1 - p[1]), Math.min(p[2] - k.z0, k.z1 - p[2])]; ax = pen.indexOf(Math.min(...pen)); }
+        const lo = [k.x0, k.y0, k.z0][ax], hi = [k.x1, k.y1, k.z1][ax], side = (p[ax] - (lo + hi) / 2) > 0 ? 1 : -1;
+        v[ax] = Math.abs(v[ax]) * side; p[ax] = side > 0 ? hi + R : lo - R;
+        if (--k.hp <= 0) { bricks.splice(i, 1); score += 10 * level; } else score += 2;
+        break;
+      }
+    }
+    function hitMirror(b) {   // 왼쪽 벽 거울에 맞으면 거울 속 공이 나옴 (최대 3 개)
+      const p = b.p; if (p[1] < MIR.y0 || p[1] > MIR.y1 || p[2] < MIR.z0 || p[2] > MIR.z1) return;
+      if (balls.length >= 3 || b.twin) return;
+      const v = b.v.slice(); v[2] = -v[2];   // 위아래만 뒤집어 다른 길로
+      balls.push({ p: [p[0] + .02, p[1], p[2]], v, held: false, twin: true }); say(t().twin);
+    }
+
+    // ---------- 그리기 ----------
+    function draw() {
+      G.setCam(); ctx.clearRect(0, 0, V.W, V.H); ctx.lineCap = 'round';
+      // 방 격자
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#2c4a86'; for (let x = -W; x <= W + 1e-6; x += .5) { G.line([x, 0, 0], [x, L, 0]); } for (let y = 0; y <= L + 1e-6; y += .5) G.line([-W, y, 0], [W, y, 0]);
+      ctx.globalAlpha = .5; ctx.strokeStyle = '#4f7dff';
+      for (const x of [-W, W]) { for (let y = 0; y <= L + 1e-6; y += .5) G.line([x, y, 0], [x, y, H]); for (let z = 0; z <= H + 1e-6; z += .5) G.line([x, 0, z], [x, L, z]); }
+      for (let x = -W; x <= W + 1e-6; x += .5) G.line([x, 0, H], [x, L, H]); for (let y = 0; y <= L + 1e-6; y += .5) G.line([-W, y, H], [W, y, H]);
+      ctx.strokeStyle = '#3fa9c4'; for (let x = -W; x <= W + 1e-6; x += .5) G.line([x, L, 0], [x, L, H]); for (let z = 0; z <= H + 1e-6; z += .5) G.line([-W, L, z], [W, L, z]);
+      ctx.globalAlpha = 1;
+      // 거울 (왼쪽 벽) + 거울 속 공
+      G.poly([[-W, MIR.y0, MIR.z0], [-W, MIR.y1, MIR.z0], [-W, MIR.y1, MIR.z1], [-W, MIR.y0, MIR.z1]], 'rgba(170,200,255,.12)', '#ff5ad2', 2);
+      // 공 깊이 테두리 (공이 있는 깊이의 방 단면)
+      for (const b of balls) { const y = b.p[1]; ctx.globalAlpha = .55; G.poly([[-W, y, 0], [W, y, 0], [W, y, H], [-W, y, H]], null, b.twin ? '#ff5ad2' : '#ffd23f', 1.5); ctx.globalAlpha = 1; }
+      // 블럭 + 공 = 먼 것부터
+      const items = bricks.map(k => ({ d: k.y0, f: () => drawBrick(k) })).concat(balls.map(b => ({ d: b.p[1], f: () => drawBall(b) })));
+      items.sort((a, b) => b.d - a.d).forEach(it => it.f());
+      // 판 (반투명 — 뒤의 공이 보이게)
+      const P = [[pad.x - PW / 2, 0, pad.z - PH / 2], [pad.x + PW / 2, 0, pad.z - PH / 2], [pad.x + PW / 2, 0, pad.z + PH / 2], [pad.x - PW / 2, 0, pad.z + PH / 2]];
+      G.poly(P, flash > 0 ? 'rgba(255,255,255,.35)' : 'rgba(255,80,80,.16)', '#ff5050', 3);
+      ctx.strokeStyle = 'rgba(255,80,80,.6)'; ctx.lineWidth = 1; G.line([pad.x - .08, 0, pad.z], [pad.x + .08, 0, pad.z]); G.line([pad.x, 0, pad.z - .08], [pad.x, 0, pad.z + .08]);
+    }
+    function shade(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`; }
+    function drawBrick(k) {
+      const c = V.CAM.cam, col = k.col, x = [k.x0, k.x1], y = [k.y0, k.y1], z = [k.z0, k.z1];
+      // 보이는 옆면 (카메라 쪽) 먼저, 앞면 마지막
+      if (c[0] < k.x0) G.poly([[x[0], y[0], z[0]], [x[0], y[1], z[0]], [x[0], y[1], z[1]], [x[0], y[0], z[1]]], shade(col, .45), null);
+      if (c[0] > k.x1) G.poly([[x[1], y[0], z[0]], [x[1], y[1], z[0]], [x[1], y[1], z[1]], [x[1], y[0], z[1]]], shade(col, .45), null);
+      if (c[2] < k.z0) G.poly([[x[0], y[0], z[0]], [x[1], y[0], z[0]], [x[1], y[1], z[0]], [x[0], y[1], z[0]]], shade(col, .35), null);
+      if (c[2] > k.z1) G.poly([[x[0], y[0], z[1]], [x[1], y[0], z[1]], [x[1], y[1], z[1]], [x[0], y[1], z[1]]], shade(col, .65), null);
+      G.poly([[x[0], y[0], z[0]], [x[1], y[0], z[0]], [x[1], y[0], z[1]], [x[0], y[0], z[1]]], k.hp > 1 ? shade(col, .6) : col, k.hp > 1 ? '#f3f7ff' : shade(col, .5), k.hp > 1 ? 2 : 1);
+    }
+    function drawBall(b) {
+      const s = G.proj([b.p[0], b.p[1], 0]); if (s[2] > .1) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(s[0], s[1], R * s[3], R * s[3] * .35, 0, 0, 7); ctx.fill(); }
+      const q = G.proj(b.p); if (q[2] <= .1) return;
+      const r = R * q[3], g = ctx.createRadialGradient(q[0] - r * .35, q[1] - r * .35, r * .1, q[0], q[1], r);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, b.twin ? '#ff5ad2' : '#c9d3e8');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fill();
+      if (SP === 'pitching' || SP === 'batting') { ctx.strokeStyle = '#e0403f'; ctx.lineWidth = Math.max(1, r * .12); ctx.beginPath(); ctx.arc(q[0] - r * .9, q[1], r * .75, -.9, .9); ctx.stroke(); ctx.beginPath(); ctx.arc(q[0] + r * .9, q[1], r * .75, Math.PI - .9, Math.PI + .9); ctx.stroke(); }
+    }
+    function hud() {
+      if (st === 'idle') score = 0;
+      $('hL').innerHTML = t().hudL(score, lives); $('hR').textContent = t().hudR(level, Math.max(best, score));
+      const m = $('hMsg');
+      if (st === 'idle') m.innerHTML = `<b>${t().game}</b>${t().start}`;
+      else if (st === 'over') m.innerHTML = `<b>${t().over} · ${score}</b>${t().again}`;
+      else if (msgT > 0) m.innerHTML = `<b>${msg}</b>`;
+      else m.innerHTML = '';
+    }
+
+    // ---------- 조작: 끌기/마우스 → 판 위치 (y = 0 면에 비친 점) ----------
+    function aim(e) {
+      const r = cv.getBoundingClientRect(), d = G.ray(e.clientX - r.left, e.clientY - r.top), c = V.CAM.cam;
+      if (d[1] <= 1e-6) return; const s = (0 - c[1]) / d[1]; if (s < 0) return;
+      pad.tx = c[0] + d[0] * s; pad.tz = c[2] + d[2] * s;
+    }
+    let down = null;
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); down = [e.clientX, e.clientY, performance.now()];
+      if (st === 'idle' || st === 'over') { newGame(); return; } aim(e); });
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || down) aim(e); });
+    cv.addEventListener('pointerup', e => { if (down && st === 'play' && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 12 && performance.now() - down[2] < 400) launch(); else if (st === 'play' && balls.some(b => b.held) && e.pointerType !== 'mouse') launch(); down = null; });
+    cv.addEventListener('pointercancel', () => { down = null; });
+    addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (st !== 'play') newGame(); else launch(); } });
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if ((st === 'play' || st === 'idle') && !document.hidden) step(dt);
+      draw(); hud(); requestAnimationFrame(loop);
+    }
+    function texts() {
+      document.documentElement.lang = lang; document.title = t().game + ' | JHSmotionlab';
+      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tBack').textContent = t().back;
+      $('tGame').textContent = t().game; $('tLead').textContent = t().lead; $('tNote').textContent = t().note;
+      cv.setAttribute('aria-label', t().game);
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    }
+    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    addEventListener('resize', () => G.size());
+    texts(); G.size(); setView(); makeLevel(1); serve(); requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
