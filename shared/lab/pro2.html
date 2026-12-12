@@ -148,7 +148,7 @@
 
     const OR = { ortho: true };   // 12-09 사용자: 원근 없이 (궤적 모양 그대로) · 위 = 딱 90°
     const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
-    const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [12, 13], [6, 7], [7, 8], [8, 9]];
+    const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8]];   // 12-12 사용자: 손목에서 끝 (튜브와 같게, 손 칸 빼기)
     let showTrail = true, showStrobe = false;
     $('btnTrail').onclick = () => { showTrail = !showTrail; $('btnTrail').setAttribute('aria-pressed', showTrail); $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; draw(); };
     let persp = false;   // 12-09 원근 켜고 끄기 (기본 = 원근 없이)

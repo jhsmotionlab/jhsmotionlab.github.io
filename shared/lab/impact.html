@@ -159,7 +159,7 @@
 
     const OR = { ortho: true };
     const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
-    const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [12, 13], [6, 7], [7, 8], [8, 9]];
+    const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8]];   // 12-12 사용자: 손목에서 끝 (튜브와 같게, 손 칸 빼기)
     let showGhost = true, persp = false, showNb = false, showSpine = false;   // 12-12 사용자: 허리축 원 = 기본 숨김, 버튼으로   // showNb = 녹화용: 앞뒤 한 장 (±1/60 s) 골반·어깨 선 흐리게
     $('btnGhost').onclick = () => { showGhost = !showGhost; $('btnGhost').setAttribute('aria-pressed', showGhost); $('btnGhost').textContent = t().ghost[showGhost ? 0 : 1]; draw(); };
     $('btnSpine').onclick = () => { showSpine = !showSpine; $('btnSpine').setAttribute('aria-pressed', showSpine); $('btnSpine').textContent = t().spine[showSpine ? 0 : 1]; draw(); };

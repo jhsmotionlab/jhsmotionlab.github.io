@@ -145,7 +145,7 @@
     let persp = false;
     $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); $('btnPersp').textContent = t().persp[persp ? 0 : 1]; draw(); };
     const AXP = '#3fc4a8', AXS = '#9af5e2', TC = TypeColors.of('golf', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .25) };
-    const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [12, 13], [6, 7], [7, 8], [8, 9]];   // 12-05 몸통 사선 뺌 → 허리 축 (골반 가운데 → 허리 → 어깨 가운데)
+    const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8]];   // 12-12 사용자: 손목에서 끝 (튜브와 같게) ·   // 12-05 몸통 사선 뺌 → 허리 축 (골반 가운데 → 허리 → 어깨 가운데)
     let showTrail = true;   // 12-05 궤적 켜고 끄기
     $('btnTrail').onclick = () => { showTrail = !showTrail; $('btnTrail').setAttribute('aria-pressed', showTrail); $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; draw(); };
     function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
