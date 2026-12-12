@@ -60,12 +60,12 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" id="labTabs" aria-label="랩" hidden><a href="/golf/" data-jhs-same-tab id="tabPro2L" hidden>프로 스윙 2</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabProL" hidden>프로 스윙</a><a href="/pitching" data-jhs-same-tab id="tabTempoL">동작</a><a href="/pitching/analysis" data-jhs-same-tab id="tabAnaL">분석</a><a href="/pitching/types" data-jhs-same-tab id="tabTypeL">유형</a><a href="/pitching/lab/self" aria-current="page" id="tabSelfL">셀프 3D</a></nav>
+    <nav class="lab-tabs" id="labTabs" aria-label="랩" hidden><a href="/golf/" data-jhs-same-tab id="tabImpL" hidden>프로 2</a><a href="/golf/lab/pro1" data-jhs-same-tab id="tabPro2L" hidden>프로 1</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabProL" hidden>프로</a><a href="/pitching" data-jhs-same-tab id="tabTempoL">동작</a><a href="/pitching/analysis" data-jhs-same-tab id="tabAnaL">분석</a><a href="/pitching/types" data-jhs-same-tab id="tabTypeL">유형</a><a href="/pitching/lab/self" aria-current="page" id="tabSelfL">셀프 3D</a></nav>
     <script>(function () { const m = location.pathname.match(/^\/(pitching|batting|golf)\/lab\/self\/?$/); if (!m) return;   // 12-03 세 종목 첫 탭 = 템포 게임
       document.getElementById('labTabs').hidden = false; document.getElementById('tabTempoL').href = '/' + m[1] + (m[1] === 'golf' ? '/lab/tempo' : ''); document.getElementById('tabSelfL').href = '/' + m[1] + '/lab/self'; document.getElementById('tabAnaL').href = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[m[1]];
-      document.getElementById('tabProL').hidden = document.getElementById('tabPro2L').hidden = m[1] !== 'golf'; document.getElementById('tabTypeL').href = '/' + m[1] + '/types';
+      document.getElementById('tabProL').hidden = document.getElementById('tabPro2L').hidden = document.getElementById('tabImpL').hidden = m[1] !== 'golf'; document.getElementById('tabTypeL').href = '/' + m[1] + '/types';
       let en = false; try { en = localStorage.getItem('jhs_lang') === 'en'; } catch (e) {}   // 12-09 탭 이름
-      const nm = { tabPro2L: ['프로 스윙 2', 'Pro swing 2'], tabProL: ['프로 스윙', 'Pro swing'], tabTempoL: ['동작', 'Motion'], tabAnaL: ['분석', 'Analysis'], tabTypeL: ['유형', 'Types'], tabSelfL: ['셀프 3D', 'Self 3D'] };
+      const nm = { tabImpL: ['프로 2', 'Pro 2'], tabPro2L: ['프로 1', 'Pro 1'], tabProL: ['프로', 'Pro'], tabTempoL: ['동작', 'Motion'], tabAnaL: ['분석', 'Analysis'], tabTypeL: ['유형', 'Types'], tabSelfL: ['셀프 3D', 'Self 3D'] };
       for (const k in nm) document.getElementById(k).textContent = nm[k][en ? 1 : 0]; })();   // 12-05 골프 첫 탭 = 프로 스윙</script>
     <section class="v3-card">
       <h2 id="tSim" class="lab-title"></h2>   <!-- 11-28 사용자: 제목 = 카드 맨 위, 크고 밝게 -->
@@ -91,7 +91,7 @@
       <p class="lab-note" id="tNote"></p>
     </section>
     <div class="v3-links" style="margin-top:18px"><a id="tBack" data-jhs-same-tab href="/pitching/analysis"></a></div>
-    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a></nav>
+    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/lab/pro1" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a></nav>
     <style>.lab-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 22px 0 18px; font-size: 13px; } .lab-foot a { color: var(--v3-mut); text-decoration: none; font-weight: 600; } .lab-foot a:hover { color: var(--v3-acc); } .lab-foot a[aria-current] { color: var(--v3-tx); } .lab-foot span { color: var(--v3-line); }</style>
     <script>(function () {   // 12-09 랩 맨 아래 = 랩 허브 · 세 종목 랩 (지금 종목 = 밝게) · 글자 = 화면 언어 (KR/EN 버튼 누르면 따라감)
       const sp = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [])[1];

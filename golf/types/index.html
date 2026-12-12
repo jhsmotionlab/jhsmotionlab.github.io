@@ -31,7 +31,7 @@
   </header>
 
   <main class="v3-main tp-wide">
-    <nav class="lab-tabs" id="labTabsT" aria-label="랩"><a href="/golf/" data-jhs-same-tab data-ko="프로 스윙 2" data-en="Pro swing 2">프로 스윙 2</a><a href="/golf/lab/pro" data-jhs-same-tab data-ko="프로 스윙" data-en="Pro swing">프로 스윙</a><a href="/golf/lab/tempo" data-jhs-same-tab data-ko="동작" data-en="Motion">동작</a><a href="/golf/analysis" data-jhs-same-tab data-ko="분석" data-en="Analysis">분석</a><a href="/golf/types" aria-current="page" data-ko="유형" data-en="Types">유형</a><a href="/golf/lab/self" data-jhs-same-tab data-ko="셀프 3D" data-en="Self 3D">셀프 3D</a></nav>
+    <nav class="lab-tabs" id="labTabsT" aria-label="랩"><a href="/golf/" data-jhs-same-tab data-ko="프로 2" data-en="Pro 2">프로 2</a><a href="/golf/lab/pro1" data-jhs-same-tab data-ko="프로 1" data-en="Pro 1">프로 1</a><a href="/golf/lab/pro" data-jhs-same-tab data-ko="프로" data-en="Pro">프로</a><a href="/golf/lab/tempo" data-jhs-same-tab data-ko="동작" data-en="Motion">동작</a><a href="/golf/analysis" data-jhs-same-tab data-ko="분석" data-en="Analysis">분석</a><a href="/golf/types" aria-current="page" data-ko="유형" data-en="Types">유형</a><a href="/golf/lab/self" data-jhs-same-tab data-ko="셀프 3D" data-en="Self 3D">셀프 3D</a></nav>
     <script>(function () { const n = document.getElementById('labTabsT'); const set = () => { const en = document.documentElement.lang === 'en'; n.querySelectorAll('a').forEach(a => a.textContent = en ? a.dataset.en : a.dataset.ko); };   // 12-09 유형 화면도 랩 탭 줄
       set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); })();</script>
 
@@ -39,7 +39,7 @@
     <nav class="tp-strip" id="tpStrip"></nav>
     <div id="tpBody"></div>
     <p class="tp-hint" id="tHint"></p>
-    <div class="v3-links" style="margin-top:18px"><a href="/golf/" data-jhs-same-tab id="tBack">골프 랩으로</a></div>
+    <div class="v3-links" style="margin-top:18px"><a href="/golf/lab/pro1" data-jhs-same-tab id="tBack">골프 랩으로</a></div>
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>

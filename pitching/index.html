@@ -75,7 +75,7 @@
 
   <main class="v3-main">
     <nav class="lab-tabs" aria-label="랩">
-      <a href="/golf/" data-jhs-same-tab id="tabPro2" hidden>프로 스윙 2</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabPro" hidden>프로 스윙</a>
+      <a href="/golf/" data-jhs-same-tab id="tabImp" hidden>프로 2</a><a href="/golf/lab/pro1" data-jhs-same-tab id="tabPro2" hidden>프로 1</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabPro" hidden>프로</a>
       <a href="/pitching" aria-current="page" id="tabTempo">동작</a>
       <a href="/pitching/analysis" data-jhs-same-tab id="tabAna">분석</a>
       <a href="/pitching/types" data-jhs-same-tab id="tabType">유형</a>
@@ -97,7 +97,7 @@
       <div class="g-desc" id="desc"></div>
       <p class="lab-note" id="tNote"></p>
     </section>
-    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a></nav>
+    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/lab/pro1" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a></nav>
     <style>.lab-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 22px 0 18px; font-size: 13px; } .lab-foot a { color: var(--v3-mut); text-decoration: none; font-weight: 600; } .lab-foot a:hover { color: var(--v3-acc); } .lab-foot a[aria-current] { color: var(--v3-tx); } .lab-foot span { color: var(--v3-line); }</style>
     <script>(function () {   // 12-09 랩 맨 아래 = 랩 허브 · 세 종목 랩 (지금 종목 = 밝게) · 글자 = 화면 언어 (KR/EN 버튼 누르면 따라감)
       const sp = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [])[1];
@@ -408,7 +408,7 @@
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().game + ' | JHSmotionlab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = CFG.intro[L()] + '<br>' + CFG.lead[L()];
-      $('tabPro2').textContent = lang === 'en' ? 'Pro swing 2' : '프로 스윙 2'; $('tabPro').textContent = lang === 'en' ? 'Pro swing' : '프로 스윙'; $('tabTempo').textContent = lang === 'en' ? 'Motion' : '동작';   // 12-09 골프도 동작 $('tabSelf').textContent = lang === 'en' ? 'Self 3D' : '셀프 3D'; $('tabAna').textContent = lang === 'en' ? 'Analysis' : '분석'; $('tabType').textContent = lang === 'en' ? 'Types' : '유형';
+      $('tabImp').textContent = lang === 'en' ? 'Pro 2' : '프로 2'; $('tabPro2').textContent = lang === 'en' ? 'Pro 1' : '프로 1'; $('tabPro').textContent = lang === 'en' ? 'Pro' : '프로'; $('tabTempo').textContent = lang === 'en' ? 'Motion' : '동작';   // 12-09 골프도 동작 $('tabSelf').textContent = lang === 'en' ? 'Self 3D' : '셀프 3D'; $('tabAna').textContent = lang === 'en' ? 'Analysis' : '분석'; $('tabType').textContent = lang === 'en' ? 'Types' : '유형';
       $('btnSound').textContent = t().sound[sound ? 0 : 1]; $('btnView').textContent = t().viewReset; $('tNote').textContent = CFG.note[L()];
       cv.setAttribute('aria-label', lang === 'en' ? `3D ${CFG.noun[1]}. Tap to step or play, drag to rotate` : `3D ${CFG.noun[0]}. 탭 = 넘기기·재생, 끌기 = 돌리기`);
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
@@ -419,7 +419,7 @@
     texts();
     $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
     $('tabTempo').href = SP === 'golf' ? '/golf/lab/tempo' : `/${SP}`; $('tabSelf').href = `/${SP}/lab/self`; $('tabAna').href = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[SP]; $('tabType').href = `/${SP}/types`;
-    $('tabPro').hidden = $('tabPro2').hidden = SP !== 'golf';   // 12-05 골프 랩 첫 탭 = 프로 스윙
+    $('tabPro').hidden = $('tabPro2').hidden = $('tabImp').hidden = SP !== 'golf';   // 12-05 골프 랩 첫 탭 = 프로 스윙
     const getJ = f => fetch(`/shared/lab/${f}?v=20261209a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([getJ(`tempo_${SP}.json`), BG ? getJ('tempo_pitching.json') : null]).then(([m, pt]) => {
       if (pt) { PT = pt; pitchSetup(); }
