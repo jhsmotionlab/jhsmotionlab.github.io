@@ -315,7 +315,7 @@
     document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
     addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
     texts();
-    fetch('/shared/lab/impact_golf.json?v=20261212b').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+    fetch('/shared/lab/impact_golf.json?v=20261212c').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
       ALL = m; const q = new URLSearchParams(location.search); if (ALL.types.some(x => x.key === q.get('pro'))) pro = q.get('pro');
       prep(); G.size(); GF.size(); GB.size(); legend(); table();
       if (['front', 'dtl', 'top'].includes(q.get('cam'))) { cam = q.get('cam'); if (cam === 'top') pitch = TOPP; }
