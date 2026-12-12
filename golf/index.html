@@ -34,7 +34,7 @@
     .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; margin-bottom: 10px; }
     .g-side .row { font-size: 12px; font-weight: 400; line-height: 1.45; margin-bottom: 4px; } .g-side .row b { font-weight: 600; color: #fff; }
     .g-side .big { font-size: 13px; margin-top: 6px; } .g-side .big b { font-size: 20px; color: #ffd23f; }
-    .g-side .n { display: inline-block; text-align: right; min-width: 3.6ch; }
+    .g-side .sp { font-size: 10.5px; color: #9fb2d6; margin-top: 8px; } .g-side .n { display: inline-block; text-align: right; min-width: 3.6ch; }
     .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12.5px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
     .lab-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0 0; }
     @media (max-width: 440px) { .g-side { width: auto; max-width: 50%; } .g-side .ttl { font-size: 12px; } .g-side .row { font-size: 11px; white-space: nowrap; } .g-side .big b { font-size: 17px; } .g-tip { font-size: 11px; } }
@@ -99,7 +99,7 @@
         <div class="g-tip" id="hTip"></div>
       </div>
       <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
-      <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div><div class="lab-seg" id="segRange" role="group"></div><button type="button" class="g-btn sub" id="btnGhost" aria-pressed="true"></button><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="false"></button>
+      <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div><div class="lab-seg" id="segRange" role="group"></div><button type="button" class="g-btn sub" id="btnGhost" aria-pressed="true"></button><button type="button" class="g-btn sub" id="btnSpine" aria-pressed="false"></button><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="false"></button>
         <label class="g-alpha"><span id="tAlpha">몸 진하기</span><input type="range" id="alpha" min="10" max="100" value="45"></label></div>
       <div class="lab-bar" style="margin-top:12px"><div class="g-keys" id="segKey" role="group"></div></div>
       <div class="g-legend" id="legend"></div>
@@ -129,39 +129,40 @@
     const nrm = a => mul(a, 1 / Math.hypot(...a)), crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     // 관절 (impact_golf.json): 0 뒤발목 1 뒤무릎 2 뒤엉덩이 3 앞엉덩이 4 앞무릎 5 앞발목 6–9 뒷팔 (어깨·팔꿈치·손목·손) 10–13 앞팔 (14 허리 = 여기서 채움)
     const RS = 6, LS = 10;
-    const AXS = '#9af5e2', AXP = '#3fc4a8', STAR = '#ffd23f', SPN = 'rgba(255,255,255,.55)';   // 골반 선 짙게 · 어깨 선 밝게 (프로 스윙과 같음)
+    const AXS = '#ff8a3d', AXP = '#34c98b', STAR = '#ffd23f', SPN = 'rgba(255,255,255,.55)';   // 골반 선 짙게 · 어깨 선 밝게 — 12-12 사용자: 두 선 더 구분 → 색 다르게 (골반 = 초록 굵게 · 어깨 = 주황)
     const T = {
       ko: { title: '골프 랩', close: '닫기', tab: ['프로 2', '프로 1', '프로', '동작', '분석', '유형', '셀프 3D'],
-        lead: '<b>탑</b>과 <b>임팩트</b>에서 골반과 어깨는 얼마나 돌아 있을까요? 투어 프로 네 명 (드라이버 2 · 아이언 2) 의 스윙을 3D 로 다시 만들고, <b>허리축</b> 둘레로 돈 각도를 쟀습니다. 왼쪽 위 원 = 허리축 위에서 내려다본 골반 선과 어깨 선.',
+        lead: '<b>탑</b>과 <b>임팩트</b>에서 골반과 어깨는 얼마나 돌아 있을까요? 투어 프로 네 명 (드라이버 2 · 아이언 2) 의 스윙을 3D 로 다시 만들었습니다. 왼쪽 위 원 = <b>위에서 내려다본</b> 골반 선·어깨 선 (타깃선 0°), ‘허리축 보기’ = 허리축 둘레로 잰 각 (왼쪽 아래 원).',
         pro: k => `${k}`, club: { drv: '드라이버', iron: '아이언' }, proName: k => `투어 프로 ${k}`,
         cam: { front: '정면', dtl: '측면 (뒤)', top: '위', drone: '드론' }, play: '▶ 재생', pause: '❚❚ 멈춤',
         speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, range: { all: '전체', down: '탑→임팩트' },
         keys: { ADDR: '어드레스', TOP: '백스윙 탑', IMP: '임팩트' },
-        kPel: '골반', kSh: '어깨', kSep: '골반-어깨',
+        kPel: '골반', kSh: '어깨', kSep: '골반-어깨', kSp: '허리축 둘레', cG: '위에서 · 타깃선 0°', cS: '허리축 · 어드레스 골반 0°',
         tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
         legend: [[AXP, '골반 선'], [AXS, '어깨 선'], ['SPN', '허리축'], ['GH', '탑 자리 (흐리게)']],
-        alpha: '몸 진하기', ghost: ['탑 겹치기 끄기', '탑 겹치기'], persp: ['원근 끄기', '원근 켜기'],
-        cmp: '탑 · 임팩트 비교 (°)', cols: ['', '탑', '임팩트'], sub: ['골반', '어깨', '골반-어깨'],
-        note: '허리축 = 그 순간 골반 가운데 → 어깨 가운데. 0° = 어드레스 골반 선, + = 타깃 쪽으로 열림, − = 닫힘 (백스윙 쪽). 골반-어깨 = 골반 각 − 어깨 각 (+ = 골반이 어깨보다 타깃 쪽으로 더 돎). 허리를 숙인 축 둘레로 재서 바닥 기준 (수직축) 숫자와 다르고, 탑 어깨는 90° 를 넘을 수 있습니다. 투어 프로 2 는 영상이 어드레스 끝 무렵에 시작해 그 장을 0° 로 둠. 공개 영상으로 다시 만든 3D 추정.' },
+        alpha: '몸 진하기', ghost: ['탑 겹치기 끄기', '탑 겹치기'], persp: ['원근 끄기', '원근 켜기'], spine: ['허리축 끄기', '허리축 보기'],
+        cmp: '탑 · 임팩트 비교 (°, 위에서 · 타깃선 0°)', cols: ['', '탑', '임팩트'], sub: ['골반', '어깨', '골반-어깨'],
+        note: '위에서 (허드 숫자·표) = 바로 위에서 내려다본 골반 선·어깨 선 방향, 0° = 타깃선 (실제 타깃을 몰라 두 발 선으로 대신). 허리축 둘레 (‘허리축 보기’ 버튼 → 왼쪽 아래 원) = 그 순간 골반 가운데 → 어깨 가운데 축 둘레, 0° = 어드레스 골반 선. + = 타깃 쪽으로 열림, − = 닫힘 (백스윙 쪽). 골반-어깨 = 골반 각 − 어깨 각. 임팩트 때 허리를 숙이고 앞 어깨가 높아 두 기준의 어깨 숫자가 많이 다릅니다 (위에서 = 거의 타깃선과 나란함). 투어 프로 2 는 영상이 어드레스 끝 무렵에 시작해 그 장을 허리축 0° 로 둠. 공개 영상으로 다시 만든 3D 추정.' },
       en: { title: 'Golf Lab', close: 'Close', tab: ['Pro 2', 'Pro 1', 'Pro', 'Motion', 'Analysis', 'Types', 'Self 3D'],
-        lead: 'How far are the hips and shoulders turned at the <b>top</b> and at <b>impact</b>? Four tour pros (2 driver · 2 iron) rebuilt in 3D, with the turn measured about the <b>spine axis</b>. Circle, top left = hip line and shoulder line seen from above along the spine axis.',
+        lead: 'How far are the hips and shoulders turned at the <b>top</b> and at <b>impact</b>? Four tour pros (2 driver · 2 iron) rebuilt in 3D. Circle, top left = hip and shoulder lines <b>seen from straight above</b> (target line 0°); ‘Show spine axis’ adds the turn about the spine (bottom left).',
         pro: k => `${k}`, club: { drv: 'Driver', iron: 'Iron' }, proName: k => `Tour pro ${k}`,
         cam: { front: 'Face-on', dtl: 'Down the line', top: 'Top', drone: 'Drone' }, play: '▶ Play', pause: '❚❚ Pause',
         speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, range: { all: 'Full', down: 'Top→impact' },
         keys: { ADDR: 'Address', TOP: 'Top', IMP: 'Impact' },
-        kPel: 'Hips', kSh: 'Shoulders', kSep: 'Hip–shoulder',
+        kPel: 'Hips', kSh: 'Shoulders', kSep: 'Hip–shoulder', kSp: 'About spine', cG: 'From above · target line 0°', cS: 'Spine · address hips 0°',
         tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
         legend: [[AXP, 'Hip line'], [AXS, 'Shoulder line'], ['SPN', 'Spine axis'], ['GH', 'Top position (faint)']],
-        alpha: 'Body opacity', ghost: ['Hide top overlay', 'Show top overlay'], persp: ['Perspective off', 'Perspective on'],
-        cmp: 'Top vs impact (°)', cols: ['', 'Top', 'Impact'], sub: ['Hips', 'Shoulders', 'Hip–shoulder'],
-        note: 'Spine axis = mid-hips → mid-shoulders at that moment. 0° = the hip line at address, + = open (toward the target), − = closed (backswing side). Hip–shoulder = hip angle − shoulder angle (+ = hips turned further toward the target than the shoulders). Measured about the tilted spine, so the numbers differ from a vertical-axis measure, and shoulders at the top can pass 90°. Tour pro 2\'s video starts near the end of address, so that frame is 0°. 3D estimate rebuilt from public video.' } };
+        alpha: 'Body opacity', ghost: ['Hide top overlay', 'Show top overlay'], persp: ['Perspective off', 'Perspective on'], spine: ['Hide spine axis', 'Show spine axis'],
+        cmp: 'Top vs impact (°, from above · target line 0°)', cols: ['', 'Top', 'Impact'], sub: ['Hips', 'Shoulders', 'Hip–shoulder'],
+        note: 'From above (HUD numbers · table) = hip and shoulder lines seen from straight above, 0° = the target line (the feet line stands in, as the real target is unknown). About spine (‘Show spine axis’ → bottom-left circle) = turn about the mid-hips → mid-shoulders axis, 0° = the hip line at address. + = open (toward the target), − = closed. Hip–shoulder = hip angle − shoulder angle. At impact the spine is bent and the lead shoulder is high, so the two shoulder numbers differ a lot (from above = nearly parallel to the target line). Tour pro 2\'s video starts near the end of address, so that frame is spine 0°. 3D estimate rebuilt from public video.' } };
     const t = () => T[lang];
 
     const OR = { ortho: true };
     const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
     const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [12, 13], [6, 7], [7, 8], [8, 9]];
-    let showGhost = true, persp = false;
+    let showGhost = true, persp = false, showNb = false, showSpine = false;   // 12-12 사용자: 허리축 원 = 기본 숨김, 버튼으로   // showNb = 녹화용: 앞뒤 한 장 (±1/60 s) 골반·어깨 선 흐리게
     $('btnGhost').onclick = () => { showGhost = !showGhost; $('btnGhost').setAttribute('aria-pressed', showGhost); $('btnGhost').textContent = t().ghost[showGhost ? 0 : 1]; draw(); };
+    $('btnSpine').onclick = () => { showSpine = !showSpine; $('btnSpine').setAttribute('aria-pressed', showSpine); $('btnSpine').textContent = t().spine[showSpine ? 0 : 1]; draw(); };
     $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); $('btnPersp').textContent = t().persp[persp ? 0 : 1]; draw(); };
     function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
     const TC = '#7fb4ff', TB = { color: TC, arm: TC, torso: '#a9cbff' };
@@ -192,7 +193,7 @@
       ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round';
       if (a < 1) ctx.setLineDash([5, 4]);
       ctx.lineWidth = a < 1 ? 1.6 : 1.4; ctx.strokeStyle = SPN; G.line(hipM(F), shM(F));
-      ctx.lineWidth = 2.4; ctx.strokeStyle = AXP; G.line(F[2], F[3]); ctx.strokeStyle = AXS; G.line(F[RS], F[LS]);
+      ctx.lineWidth = a < 1 ? 2.4 : 3.6; ctx.strokeStyle = AXP; G.line(F[2], F[3]); ctx.lineWidth = a < 1 ? 1.8 : 2.6; ctx.strokeStyle = AXS; G.line(F[RS], F[LS]);
       ctx.restore();
     }
     function draw() {
@@ -204,32 +205,49 @@
       for (const [a, b] of SK) G.line(F[a], F[b]);
       ctx.restore();
       if (showGhost && f > K.TOP + .5) axisLines(D.X[K.TOP], .45);
+      if (showNb) for (const d of [-1, 1]) axisLines(poseAt(Math.max(0, Math.min(N - 1, f + d))), .4);
       axisLines(F, 1);
+      if (recTgt) tgtArrow();
       inset();
       hud();
     }
-    // 왼쪽 위 원 = 허리축 위에서 내려다봄: 0° (어드레스 골반 선) = 오른쪽 (T = 타깃 쪽), 열림 (+) = 반시계 · 공 쪽 = 아래
+    // 12-12 원 두 개 (사용자): 왼쪽 위 = 땅 위 (수직 위에서 본 선, 0° = 두 발 선 = 타깃선 대신, T) · 왼쪽 아래 = 허리축 둘레 (0° = 어드레스 골반 선)
+    //   0° = 오른쪽, 열림 (+) = 반시계 · 공 쪽 = 아래 · 원 아래/위에 기준 작게
+    let recTgt = false, recNoLbl = false;   // 12-12 쇼츠 찍기만: 땅 위 타깃 화살표 · 원 아래 글 빼기
+    function tgtArrow() {
+      const y = -0.75, a = [0.05, y, 0], b = [0.45, y, 0], p = G.proj(b);
+      ctx.save(); ctx.strokeStyle = STAR; ctx.fillStyle = STAR; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; G.line(a, b);
+      G.line(b, [0.39, y + 0.045, 0]); G.line(b, [0.39, y - 0.045, 0]);
+      ctx.font = '500 10.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(lang === 'en' ? 'Target' : '타깃', p[0] + 5, p[1] + 4); ctx.restore();
+    }
     function inset() {
-      const R = 44, cx = 14 + R, cy = 14 + R, P = angAt(D.pel, f), S = angAt(D.sh, f), rad = a => a * Math.PI / 180;
+      const R = 40;
+      circ(14 + R, 14 + R, D.gpel, D.gsh, t().cG, true, 'below', R);
+      if (showSpine) { const r2 = 27; circ(14 + r2, V.H - 38 - r2, D.pel, D.sh, t().cS, false, 'above', r2); }   // 12-12 사용자: 아래 (허리축) 원 작게 · 버튼 눌러야 보임
+    }
+    function circ(cx, cy, PA, SA, label, tmark, lpos, R) {
+      const k = R / 40, P = angAt(PA, f), S = angAt(SA, f), rad = a => a * Math.PI / 180;
       const dir = a => [Math.cos(rad(a)), -Math.sin(rad(a))];
       ctx.save();
       ctx.fillStyle = 'rgba(12,18,36,.55)'; ctx.beginPath(); ctx.arc(cx, cy, R + 4, 0, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
       ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke(); ctx.setLineDash([]);
-      // 골반 → 어깨 사이 부채 (골반-어깨)
-      const a0 = -rad(P), a1 = -rad(S);
+      const a0 = -rad(P), a1 = -rad(S);   // 골반 → 어깨 사이 부채 (골반-어깨)
       ctx.fillStyle = 'rgba(255,210,63,.22)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R * .78, a0, a1, a1 < a0); ctx.closePath(); ctx.fill();
       const ln = (a, w, col, al) => { const [dx, dy] = dir(a); ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx - dx * R, cy - dy * R); ctx.lineTo(cx + dx * R, cy + dy * R); ctx.stroke();
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + dx * R, cy + dy * R, w + .6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; };   // 끝 점 = 앞 (타깃 쪽) 엉덩이·어깨
-      if (showGhost && f > K.TOP + .5) { ctx.setLineDash([4, 3]); ln(D.pel[K.TOP], 1.6, AXP, .5); ln(D.sh[K.TOP], 1.6, AXS, .5); ctx.setLineDash([]); }
-      ln(P, 2.6, AXP, 1); ln(S, 2.6, AXS, 1);
-      ctx.fillStyle = STAR; ctx.beginPath(); ctx.arc(cx + R + 4, cy, 2.5, 0, 7); ctx.fill();
-      ctx.font = '400 9.5px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,214,90,.9)'; ctx.fillText('T', cx + R + 4, cy - 6);
+      if (showGhost && f > K.TOP + .5) { ctx.setLineDash([4, 3]); ln(PA[K.TOP], 1.6 * k, AXP, .5); ln(SA[K.TOP], 1.6 * k, AXS, .5); ctx.setLineDash([]); }
+      if (showNb) for (const d of [-1, 1]) { const x = Math.max(0, Math.min(N - 1, f + d)); ln(angAt(PA, x), 1.4 * k, AXP, .4); ln(angAt(SA, x), 1.4 * k, AXS, .4); }
+      ln(P, 3.6 * k, AXP, 1); ln(S, 2.6 * k, AXS, 1);
+      if (tmark) { ctx.fillStyle = STAR; ctx.beginPath(); ctx.arc(cx + R + 4, cy, 2.5, 0, 7); ctx.fill();
+        ctx.font = '400 9.5px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,214,90,.9)'; ctx.fillText('T', cx + R + 4, cy - 6); }
+      ctx.font = '400 10px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(205,216,238,.85)';
+      if (!recNoLbl) ctx.fillText(label, 14, lpos === 'below' ? cy + R + 17 : cy - R - 9);
       ctx.restore();
     }
     const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v));
     function hud() {
-      const i = Math.round(f), P = angAt(D.pel, f), S = angAt(D.sh, f);
+      const i = Math.round(f), P = angAt(D.gpel, f), S = angAt(D.gsh, f);   // 12-12 사용자: 허드 숫자 = 타깃 기준 (위에서) 만
       let ph = ''; for (const k of ['ADDR', 'TOP', 'IMP']) if (i === K[k]) ph = t().keys[k];
       $('hPhase').textContent = ph;
       $('hPel').innerHTML = `<span style="color:${AXP}">${t().kPel}</span> <b class="n">${sg(P)}</b>°`;
@@ -240,7 +258,7 @@
     function table() {
       const c = t(), th = `<thead><tr><th class="grp"></th><th class="grp bl" colspan="3">${c.cols[1]}</th><th class="grp bl" colspan="3">${c.cols[2]}</th></tr>`
         + `<tr><th></th>${[0, 1].map(() => c.sub.map((s, j) => `<th${j ? '' : ' class="bl"'}>${s}</th>`).join('')).join('')}</tr></thead>`;
-      const rows = ALL.types.map(x => { const v = k => [x.pel[x.ev[k]], x.sh[x.ev[k]]];
+      const rows = ALL.types.map(x => { const v = k => [x.gpel[x.ev[k]], x.gsh[x.ev[k]]];   // 표 = 땅 위 기준
         const cell = k => { const [p, s] = v(k); return `<td class="bl">${sg(p)}</td><td>${sg(s)}</td><td class="sep">${sg(p - s)}</td>`; };
         return `<tr data-k="${x.key}" aria-selected="${x.key === pro}"><td>${c.proName(x.key)}<br><span style="font-size:11px">${c.club[x.club]}</span></td>${cell('TOP')}${cell('IMP')}</tr>`; }).join('');
       $('cmp').innerHTML = th + '<tbody>' + rows + '</tbody>';
@@ -282,13 +300,13 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2.2, Math.min(10, dist * (e.deltaY > 0 ? 1.1 : .9))); toDrone(); draw(); }, { passive: false });
     addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? stop() : play(); } });
     function legend() {
-      $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="border-color:${c === 'SPN' ? SPN : c === 'GH' ? 'rgba(154,245,226,.5)' : c}${c === 'GH' ? ';border-top-style:dashed' : ''}"></i>${s}</span>`).join('');
+      $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="border-color:${c === 'SPN' ? SPN : c === 'GH' ? 'rgba(255,138,61,.5)' : c}${c === 'GH' ? ';border-top-style:dashed' : ''}"></i>${s}</span>`).join('');
     }
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[0] + ' | JHSmotionlab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = t().lead;
       ['tabImp', 'tabPro2', 'tabPro', 'tabTempo', 'tabAna', 'tabType', 'tabSelf'].forEach((id, i) => $(id).textContent = t().tab[i]);
-      $('tAlpha').textContent = t().alpha; $('btnGhost').textContent = t().ghost[showGhost ? 0 : 1]; $('btnPersp').textContent = t().persp[persp ? 0 : 1];
+      $('tAlpha').textContent = t().alpha; $('btnGhost').textContent = t().ghost[showGhost ? 0 : 1]; $('btnPersp').textContent = t().persp[persp ? 0 : 1]; $('btnSpine').textContent = t().spine[showSpine ? 0 : 1];
       $('hTip').textContent = t().tip; $('tNote').textContent = t().note; $('tCmp').textContent = t().cmp; legend();
       $('btnPlay').textContent = playing ? t().pause : t().play;
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
@@ -297,11 +315,22 @@
     document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
     addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
     texts();
-    fetch('/shared/lab/impact_golf.json?v=20261212a').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+    fetch('/shared/lab/impact_golf.json?v=20261212b').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
       ALL = m; const q = new URLSearchParams(location.search); if (ALL.types.some(x => x.key === q.get('pro'))) pro = q.get('pro');
       prep(); G.size(); GF.size(); GB.size(); legend(); table();
       if (['front', 'dtl', 'top'].includes(q.get('cam'))) { cam = q.get('cam'); if (cam === 'top') pitch = TOPP; }
       ['segType', 'segCam', 'segSpeed', 'segRange'].forEach(seg); setKey(['ADDR', 'TOP', 'IMP'].includes(q.get('key')) ? q.get('key') : 'IMP');
+      if (q.get('rec') === '1') {   // 12-12 쇼츠 찍기 (헤드리스): 허드·안내 숨김 · REC.set({pro, f | key, cam, pitch, dist, ghost, nb}) → {K, N, fps}
+        const st = document.createElement('style'); st.textContent = '.g-side,#hTip{visibility:hidden!important}'; document.head.appendChild(st);
+        window.REC = { set(o) {
+          stop(); if (o.pro && o.pro !== pro) { pro = o.pro; prep(); }
+          if (o.cam) { cam = o.cam; yawOff = 0; pitch = cam === 'top' ? TOPP : 0; }
+          if (o.pitch != null) pitch = o.pitch; if (o.dist != null) dist = o.dist; if (o.yaw != null) yawOff = o.yaw;
+          if (o.ghost != null) showGhost = !!o.ghost; if (o.spine != null) showSpine = !!o.spine; if (o.nb != null) showNb = !!o.nb; if (o.tgt != null) recTgt = !!o.tgt; if (o.noLbl != null) recNoLbl = !!o.noLbl;
+          if (o.key) f = K[o.key]; if (o.f != null) f = Math.max(0, Math.min(N - 1, o.f));
+          draw(); return JSON.stringify({ K, N, fps, pel: angAt(D.pel, f), sh: angAt(D.sh, f), gpel: angAt(D.gpel, f), gsh: angAt(D.gsh, f) });
+        } };
+      }
     }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; });
   })();
   </script>
