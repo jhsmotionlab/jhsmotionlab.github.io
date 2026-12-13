@@ -122,7 +122,7 @@
   (function () {
     const $ = id => document.getElementById(id);
     let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
-    const AXP = '#34c98b', AXS = '#ff8a3d', STAR = '#ffd23f', BODYC = '#8ec5e6';
+    const AXP = '#34c98b', AXS = '#ff8a3d', SPN = '#ffffff', STAR = '#ffd23f', BODYC = '#8ec5e6';
     const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v));
     const T = {
       ko: { title: '피칭 랩', close: '닫기', tab: ['동작', '손목 길', '골반·어깨', '분석', '유형', '셀프 3D'],
@@ -131,7 +131,7 @@
         keys: { PKH: '다리 최고점', FP: '착지', BR: '공 놓기' }, kPel: '골반', kSh: '어깨', kSep: '골반 − 어깨', avg: '평균',
         closed: (k, n) => `어깨 닫힌 투수 (0° 아래) <b>${k}</b> / ${n} 명`, all: ['투수마다 선 끄기', '투수마다 선 보기'], persp: '원근', alpha: '몸 진하기',
         cLabel: '위에서 · 홈 0°', home: '홈', tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
-        legend: [[AXP, '골반 선'], [AXS, '어깨 선'], ['thin', '가는 선 = 투수 한 명'], ['thick', '굵은 선 = 평균']],
+        legend: [[AXP, '골반 선'], [AXS, '어깨 선'], [SPN, '허리축'], ['thin', '가는 선 = 투수 한 명'], ['thick', '굵은 선 = 평균']],
         cmp: '평균 (°) · 아래 작은 숫자 = 가운데 절반 (25–75 %)', rows: ['골반', '어깨', '골반 − 어깨'],
         note: (n, nL, ms) => `각 = 바로 위에서 내려다본 선 방향. 0° = 선이 홈을 향함 (옆으로 선 자세), + = 홈 쪽으로 열림, 90° = 홈을 정면으로, − = 홈 방향보다 더 닫힘. 골반 선 = 두 엉덩이 점, 어깨 선 = 두 어깨 관절 — 어깨뼈가 뒤로 당겨진 것까지 들어가 흉곽 (가슴통) 회전보다 닫혀 보입니다 (공개 자료의 흉곽 기준 골반-흉곽 차이는 이보다 작음). 투수 ${n} 명, 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼 맞춤. 투수마다 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 (평균 간격 ${ms[0]} · ${ms[1]} · ${ms[2]} ms) 평균. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목.`,
         credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
@@ -141,7 +141,7 @@
         keys: { PKH: 'Peak knee', FP: 'Foot plant', BR: 'Release' }, kPel: 'Hips', kSh: 'Shoulders', kSep: 'Hips − shoulders', avg: 'average',
         closed: (k, n) => `Pitchers with closed shoulders (below 0°) <b>${k}</b> / ${n}`, all: ['Hide each pitcher', 'Show each pitcher'], persp: 'Perspective', alpha: 'Body opacity',
         cLabel: 'From above · home 0°', home: 'Home', tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
-        legend: [[AXP, 'Hip line'], [AXS, 'Shoulder line'], ['thin', 'Thin = one pitcher'], ['thick', 'Thick = average']],
+        legend: [[AXP, 'Hip line'], [AXS, 'Shoulder line'], [SPN, 'Trunk axis'], ['thin', 'Thin = one pitcher'], ['thick', 'Thick = average']],
         cmp: 'Average (°) · small numbers = middle half (25–75 %)', rows: ['Hips', 'Shoulders', 'Hips − shoulders'],
         note: (n, nL, ms) => `Angle = line direction seen from straight above. 0° = the line points at home (side-on), + = open toward home, 90° = square to home, − = more closed than the home direction. Hip line = the two hip points; shoulder line = the two shoulder joints — it includes the shoulder blade pulled back, so it looks more closed than the rib cage (the published rib-cage hip–trunk gap is smaller). ${n} pitchers, fastest pitch of each; the ${nL} left-handers are mirrored to throw like right-handers. Each pitcher's peak knee, foot plant, max external rotation and release are aligned (average gaps ${ms[0]} · ${ms[1]} · ${ms[2]} ms) before averaging. Body size scaled to height; origin = lead ankle at foot plant.`,
         credit: 'Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.' } };
@@ -176,8 +176,11 @@
       GB.drawBody(F, { color: BODYC, arm: BODYC, torso: '#a9d3ec' });
       ctx.save(); ctx.lineCap = 'round';
       if (showAll) for (const p of D.P) { seg3(at3(p.hm, f, .01), at(p.pel, f), D.hipHalf, AXP, 1, .28); seg3(at3(p.sm, f, .01), at(p.sh, f), D.shHalf, AXS, 1, .28); }
-      const hm = [0, 1, 2].map(k => (F[2][k] + F[3][k]) / 2), sm = [0, 1, 2].map(k => (F[6][k] + F[10][k]) / 2);
-      seg3(hm, at(D.pelM, f), D.hipHalf * 1.15, AXP, 4.5, 1); seg3(sm, at(D.shM, f), D.shHalf * 1.1, AXS, 3.6, 1);
+      // 12-13: 굵은 평균 선 = 실제 두 관절을 잇고 양끝만 조금 늘림 (기울기 보임, 옆·뒤에서도 몸에 붙음) · 숫자·원 = 위에서 본 각도 그대로
+      const segJ = (A, B, ext, col, w) => { const c = [0, 1, 2].map(k => (A[k] + B[k]) / 2); ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = w;
+        G.line([0, 1, 2].map(k => c[k] + (A[k] - c[k]) * ext), [0, 1, 2].map(k => c[k] + (B[k] - c[k]) * ext)); };
+      segJ(F[2], F[3], 1.15, AXP, 4.5); segJ(F[6], F[10], 0.95, AXS, 3.6);   // 12-13 사용자: 조금 짧게
+      { const hc = [0, 1, 2].map(k => (F[2][k] + F[3][k]) / 2), sc = [0, 1, 2].map(k => (F[6][k] + F[10][k]) / 2); segJ(hc, sc, 1.0, SPN, 3); }   // 12-13 허리축 = 흰 선
       ctx.restore();
       homeArrow(); inset(); hud();
     }
@@ -260,7 +263,7 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2, Math.min(10, dist * (e.deltaY > 0 ? 1.1 : .9))); draw(); }, { passive: false });
     addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? stop() : play(); } });
     function legend() {
-      $('legend').innerHTML = t().legend.map(([c, s]) => c === 'thin' || c === 'thick' ? `<span><i class="${c === 'thin' ? 'thin' : ''}" style="border-color:#cfd8ea"></i>${s}</span>` : `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
+      $('legend').innerHTML = t().legend.map(([c, s]) => c === 'thin' || c === 'thick' ? `<span><i class="${c === 'thin' ? 'thin' : ''}" style="border-color:#8a94a8"></i>${s}</span>` : `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
     }
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[2] + ' | JHSmotionlab';
