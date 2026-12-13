@@ -77,6 +77,7 @@
     <nav class="lab-tabs" aria-label="랩">
       <a href="/golf/" data-jhs-same-tab id="tabImp" hidden>프로 2</a><a href="/golf/lab/pro1" data-jhs-same-tab id="tabPro2" hidden>프로 1</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabPro" hidden>프로</a>
       <a href="/pitching" aria-current="page" id="tabTempo">동작</a>
+      <a href="/pitching/lab/wrist" data-jhs-same-tab id="tabWrist" hidden>손목 길</a>
       <a href="/pitching/analysis" data-jhs-same-tab id="tabAna">분석</a>
       <a href="/pitching/types" data-jhs-same-tab id="tabType">유형</a>
       <a href="/pitching/lab/self" data-jhs-same-tab id="tabSelf">셀프 3D</a>
@@ -419,7 +420,7 @@
     texts();
     $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
     $('tabTempo').href = SP === 'golf' ? '/golf/lab/tempo' : `/${SP}`; $('tabSelf').href = `/${SP}/lab/self`; $('tabAna').href = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[SP]; $('tabType').href = `/${SP}/types`;
-    $('tabPro').hidden = $('tabPro2').hidden = $('tabImp').hidden = SP !== 'golf';   // 12-05 골프 랩 첫 탭 = 프로 스윙
+    $('tabPro').hidden = $('tabPro2').hidden = $('tabImp').hidden = SP !== 'golf'; $('tabWrist').hidden = SP !== 'pitching'; $('tabWrist').textContent = lang === 'en' ? 'Wrist path' : '손목 길';   // 12-13 피칭 랩 손목 길   // 12-05 골프 랩 첫 탭 = 프로 스윙
     const getJ = f => fetch(`/shared/lab/${f}?v=20261209a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([getJ(`tempo_${SP}.json`), BG ? getJ('tempo_pitching.json') : null]).then(([m, pt]) => {
       if (pt) { PT = pt; pitchSetup(); }

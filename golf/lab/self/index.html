@@ -60,12 +60,12 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" id="labTabs" aria-label="랩" hidden><a href="/golf/" data-jhs-same-tab id="tabImpL" hidden>프로 2</a><a href="/golf/lab/pro1" data-jhs-same-tab id="tabPro2L" hidden>프로 1</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabProL" hidden>프로</a><a href="/pitching" data-jhs-same-tab id="tabTempoL">동작</a><a href="/pitching/analysis" data-jhs-same-tab id="tabAnaL">분석</a><a href="/pitching/types" data-jhs-same-tab id="tabTypeL">유형</a><a href="/pitching/lab/self" aria-current="page" id="tabSelfL">셀프 3D</a></nav>
+    <nav class="lab-tabs" id="labTabs" aria-label="랩" hidden><a href="/golf/" data-jhs-same-tab id="tabImpL" hidden>프로 2</a><a href="/golf/lab/pro1" data-jhs-same-tab id="tabPro2L" hidden>프로 1</a><a href="/golf/lab/pro" data-jhs-same-tab id="tabProL" hidden>프로</a><a href="/pitching" data-jhs-same-tab id="tabTempoL">동작</a><a href="/pitching/lab/wrist" data-jhs-same-tab id="tabWristL" hidden>손목 길</a><a href="/pitching/analysis" data-jhs-same-tab id="tabAnaL">분석</a><a href="/pitching/types" data-jhs-same-tab id="tabTypeL">유형</a><a href="/pitching/lab/self" aria-current="page" id="tabSelfL">셀프 3D</a></nav>
     <script>(function () { const m = location.pathname.match(/^\/(pitching|batting|golf)\/lab\/self\/?$/); if (!m) return;   // 12-03 세 종목 첫 탭 = 템포 게임
       document.getElementById('labTabs').hidden = false; document.getElementById('tabTempoL').href = '/' + m[1] + (m[1] === 'golf' ? '/lab/tempo' : ''); document.getElementById('tabSelfL').href = '/' + m[1] + '/lab/self'; document.getElementById('tabAnaL').href = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[m[1]];
-      document.getElementById('tabProL').hidden = document.getElementById('tabPro2L').hidden = document.getElementById('tabImpL').hidden = m[1] !== 'golf'; document.getElementById('tabTypeL').href = '/' + m[1] + '/types';
+      document.getElementById('tabProL').hidden = document.getElementById('tabPro2L').hidden = document.getElementById('tabImpL').hidden = m[1] !== 'golf'; document.getElementById('tabWristL').hidden = m[1] !== 'pitching'; document.getElementById('tabTypeL').href = '/' + m[1] + '/types';
       let en = false; try { en = localStorage.getItem('jhs_lang') === 'en'; } catch (e) {}   // 12-09 탭 이름
-      const nm = { tabImpL: ['프로 2', 'Pro 2'], tabPro2L: ['프로 1', 'Pro 1'], tabProL: ['프로', 'Pro'], tabTempoL: ['동작', 'Motion'], tabAnaL: ['분석', 'Analysis'], tabTypeL: ['유형', 'Types'], tabSelfL: ['셀프 3D', 'Self 3D'] };
+      const nm = { tabImpL: ['프로 2', 'Pro 2'], tabPro2L: ['프로 1', 'Pro 1'], tabProL: ['프로', 'Pro'], tabTempoL: ['동작', 'Motion'], tabWristL: ['손목 길', 'Wrist path'], tabAnaL: ['분석', 'Analysis'], tabTypeL: ['유형', 'Types'], tabSelfL: ['셀프 3D', 'Self 3D'] };
       for (const k in nm) document.getElementById(k).textContent = nm[k][en ? 1 : 0]; })();   // 12-05 골프 첫 탭 = 프로 스윙</script>
     <section class="v3-card">
       <h2 id="tSim" class="lab-title"></h2>   <!-- 11-28 사용자: 제목 = 카드 맨 위, 크고 밝게 -->
