@@ -71,6 +71,7 @@
     <nav class="lab-tabs" aria-label="랩">
       <a href="/pitching" data-jhs-same-tab id="tabTempo">동작</a>
       <a href="/pitching/lab/wrist" aria-current="page" id="tabWrist">손목 길</a>
+      <a href="/pitching/lab/turn" data-jhs-same-tab id="tabTurn">골반·어깨</a>
       <a href="/pitching/analysis" data-jhs-same-tab id="tabAna">분석</a>
       <a href="/pitching/types" data-jhs-same-tab id="tabType">유형</a>
       <a href="/pitching/lab/self" data-jhs-same-tab id="tabSelf">셀프 3D</a>
@@ -112,7 +113,7 @@
     let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
     const C_PRE = '#9aa3bb', C_MID = '#f5606a', C_POST = '#5aa0ff', C_FOOT = '#5ad28c', BODYC = '#8ec5e6', STAR = '#ffd23f';
     const T = {
-      ko: { title: '피칭 랩', close: '닫기', tab: ['동작', '손목 길', '분석', '유형', '셀프 3D'],
+      ko: { title: '피칭 랩', close: '닫기', tab: ['동작', '손목 길', '골반·어깨', '분석', '유형', '셀프 3D'],
         lead: n => `투수 <b>${n} 명</b>의 손목이 그리는 길. 옆에서 보면 <b>디딤발 근처</b>에서 공을 놓고, 위에서 보면 <b>물음표</b>처럼 꺾입니다. 꺾이는 곳에서 몸은 홈 쪽으로 돌고 아래팔은 뒤에 남아 어깨가 젖혀집니다.`,
         mode: { seq: '10 명 차례로', all: n => `${n} 명 겹침`, one: '한 명' }, cam: { back: '뒤 위', side: '3루 쪽', top: '위' },
         play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .25: '0.25×', .5: '0.5×', 1: '실제' },
@@ -122,7 +123,7 @@
         stat: s => `가운데 값: 공 놓는 손목 = 앞발목보다 홈 쪽 ${s.relHome} cm (절반이 ${s.relHomeQ[0]}–${s.relHomeQ[1]} cm), 투구팔 쪽 ${s.relArm} cm, 높이 ${(s.relZ / 100).toFixed(2)} m · 꺾임 = 공 놓기 ${s.kinkMs} ms 전 · 꺾임 뒤 ${s.kinkMerMs} ms 에 젖힘 최대.`,
         note: (n, nL) => `팔 높이 45° 이상 투수 ${n} 명, 투수마다 가장 빠른 공 하나. 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼 맞춤. 원점 = 착지한 앞발목, 길은 다리 최고점 0.5 초 전부터. 꺾임 = 착지~젖힘 최대 사이 위에서 본 손목 진행 방향이 가장 빨리 도는 때. 몸 굵기·어깨·골반 폭은 보기용으로 맞춤 (팔·손목 길은 그대로). 원근을 끄면 멀고 가까움에 크기가 안 바뀌어 길 모양 그대로 보입니다.`,
         credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
-      en: { title: 'Pitching Lab', close: 'Close', tab: ['Motion', 'Wrist path', 'Analysis', 'Types', 'Self 3D'],
+      en: { title: 'Pitching Lab', close: 'Close', tab: ['Motion', 'Wrist path', 'Hips & shoulders', 'Analysis', 'Types', 'Self 3D'],
         lead: n => `The path drawn by the wrists of <b>${n} pitchers</b>. From the side, the ball leaves the hand <b>near the stride foot</b>; from above, the path bends like a <b>question mark</b>. At the bend the body turns toward home while the forearm stays back, and the shoulder lays back.`,
         mode: { seq: '10 one by one', all: n => `All ${n}`, one: 'One' }, cam: { back: 'Back-top', side: '3B side', top: 'Top' },
         play: '▶ Play', pause: '❚❚ Pause', speed: { .25: '0.25×', .5: '0.5×', 1: 'Real' },
@@ -246,7 +247,7 @@
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[1] + ' | JHSmotionlab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = t().lead(D ? D.n : 36);
-      ['tabTempo', 'tabWrist', 'tabAna', 'tabType', 'tabSelf'].forEach((id, i) => $(id).textContent = t().tab[i]);
+      ['tabTempo', 'tabWrist', 'tabTurn', 'tabAna', 'tabType', 'tabSelf'].forEach((id, i) => $(id).textContent = t().tab[i]);
       $('hTip').textContent = t().tip; $('btnPersp').textContent = t().persp; legend();
       $('tNote').innerHTML = D ? `${t().stat(D.stats)}<br>${t().note(D.n, D.nL)}<br>${t().credit}` : t().credit;
       $('btnPlay').textContent = playing ? t().pause : t().play;

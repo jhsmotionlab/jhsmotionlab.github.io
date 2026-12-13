@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>피칭 랩 · 골반·어깨 | JHSmotionlab</title>
+  <meta name="description" content="투수 94 명의 골반 선·어깨 선 — 다리 최고점·착지·공 놓기 때 얼마나 돌아 있을까 (Driveline OpenBiomechanics 자료)">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=af8c25c04414">
+  <style>
+    /* 12-13 피칭 랩 '골반·어깨' (고정 주소 /pitching/lab/turn) — 사용자: 착지 때 어깨 닫힘을 보여 주기, 집단과 평균의 뜻이 드러나게
+       OBP 94 명 (착지 이벤트 맞는 투구, 투수마다 가장 빠른 공, 좌투 = 좌우 뒤집음, 이름 없음) · 가는 선 = 투수마다 · 굵은 선·몸 = 평균
+       같은 시간축 = 다리 최고점·착지·MER·공 놓기 맞춤 (export_obp_turn_web.py) · 틀 = 손목 길 (wrist.html) + 골프 랩 프로 2 (impact.html) 원·표
+       자료 = Driveline OpenBiomechanics (CC BY-NC-SA 4.0) — 비상업 (사이트 광고 없음) */
+    .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    html { scrollbar-gutter: stable; }
+    .lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; }
+    .lab-tabs::-webkit-scrollbar { display: none; }
+    .lab-tabs a { flex: none; white-space: nowrap; padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--v3-mut); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .lab-tabs a[aria-current="page"] { color: var(--v3-tx); border-bottom-color: var(--v3-acc); }
+    .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 10px; }
+    .lab-lead b { color: var(--v3-tx); font-weight: 600; }
+    .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; margin: 0 auto; max-width: min(100%, 50vh); }
+    .lab-stage canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; cursor: grab; }
+    .lab-stage canvas.ov { position: absolute; left: 0; top: 0; height: 100%; }
+    .g-alpha { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--v3-mut); margin: 8px 0; }
+    .g-alpha input { width: 110px; accent-color: #8ec5e6; }
+    .g-side { position: absolute; right: 10px; top: 10px; width: auto; white-space: nowrap; text-align: right; pointer-events: none; color: #dce6f8; text-shadow: 0 1px 4px #000c; font-variant-numeric: tabular-nums; }
+    .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; margin-bottom: 10px; }
+    .g-side .row { font-size: 12px; font-weight: 400; line-height: 1.45; margin-bottom: 4px; } .g-side .row b { font-weight: 600; color: #fff; }
+    .g-side .big { font-size: 13px; margin-top: 6px; } .g-side .big b { font-size: 20px; color: #ffd23f; }
+    .g-cl { position: absolute; left: 10px; bottom: 32px; font-size: 11.5px; color: #c9d5ee; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 4px #000c; font-variant-numeric: tabular-nums; } .g-cl b { color: #fff; font-weight: 600; }   /* 12-13 사용자: 오른쪽 설명이 그림과 겹침 → 닫힘 줄 왼쪽 아래 */ .g-side .n { display: inline-block; text-align: right; min-width: 3.6ch; }
+    .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
+    @media (max-width: 440px) { .g-side { width: auto; max-width: 50%; } .g-side .ttl { font-size: 12px; } .g-side .row { font-size: 11px; white-space: nowrap; } .g-side .big b { font-size: 17px; } .g-tip { font-size: 11px; } }
+    .lab-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0 0; }
+    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
+    .lab-seg button, .g-btn { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
+    .g-btn.sub { background: var(--v3-card2); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
+    .lab-seg button:focus-visible, .g-btn:focus-visible, .lab-tabs a:focus-visible, .g-keys button:focus-visible { outline: 2px solid var(--v3-acc); outline-offset: 2px; }
+    .g-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
+    .g-keys button { background: var(--v3-card2); border: 1px solid var(--v3-line); color: var(--v3-mut); font: inherit; font-size: 12.5px; padding: 7px 3px; border-radius: 10px; cursor: pointer; line-height: 1.3; }
+    .g-keys button[aria-pressed="true"] { color: #18203a; background: #ffd23f; border-color: #ffd23f; font-weight: 700; }
+    .g-scrub { width: 100%; margin: 14px 0 6px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
+    .g-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; border: 0; cursor: pointer; }
+    .g-scrub::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; border: 0; cursor: pointer; }
+    .g-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 11.5px; color: var(--v3-mut); margin: 8px 0 0; }
+    .g-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 4px; }
+    .g-legend i.thin { border-top-width: 1px; }
+    .lab-note { font-size: 11.5px; color: var(--v3-mut); line-height: 1.55; margin: 8px 2px 0; }
+    .lab-note a { color: var(--v3-mut); }
+    .cmp-wrap { margin: 14px 0 0; overflow-x: auto; }
+    .cmp-ttl { font-size: 13px; font-weight: 600; color: var(--v3-tx); margin: 0 0 6px; }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--v3-mut); }
+    table.cmp th, table.cmp td { padding: 6px 4px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--v3-line); }
+    table.cmp th { font-weight: 600; font-size: 11.5px; }
+    table.cmp td:first-child, table.cmp th:first-child { text-align: left; }
+    table.cmp td b { color: var(--v3-tx); font-weight: 600; font-size: 13px; } table.cmp td small { display: block; font-size: 10.5px; }
+    table.cmp .on { background: var(--v3-card2); } table.cmp tr.sep td b { color: #ffd23f; }
+    table.cmp th.k { cursor: pointer; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_pitching.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" data-jhs-close="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="lab-tabs" aria-label="랩">
+      <a href="/pitching" data-jhs-same-tab id="tabTempo">동작</a>
+      <a href="/pitching/lab/wrist" data-jhs-same-tab id="tabWrist">손목 길</a>
+      <a href="/pitching/lab/turn" aria-current="page" id="tabTurn">골반·어깨</a>
+      <a href="/pitching/analysis" data-jhs-same-tab id="tabAna">분석</a>
+      <a href="/pitching/types" data-jhs-same-tab id="tabType">유형</a>
+      <a href="/pitching/lab/self" data-jhs-same-tab id="tabSelf">셀프 3D</a>
+    </nav>
+    <section class="v3-card">
+      <p class="lab-lead" id="tLead"></p>
+      <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
+      <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cv" class="ov"></canvas>
+        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row" id="hPel"></div><div class="row" id="hSh"></div><div class="row big" id="hSep"></div></div>
+        <div class="g-cl" id="hCl"></div>
+        <div class="g-tip" id="hTip"></div>
+      </div>
+      <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
+      <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div><button type="button" class="g-btn sub" id="btnAll" aria-pressed="false"></button>
+        <label class="g-alpha"><span id="tAlpha">몸 진하기</span><input type="range" id="alpha" min="0" max="100" value="45"></label></div>
+      <div class="lab-bar" style="margin-top:12px"><div class="g-keys" id="segKey" role="group"></div></div>
+      <div class="g-legend" id="legend"></div>
+      <div class="cmp-wrap"><div class="cmp-ttl" id="tCmp"></div><table class="cmp" id="cmp"></table></div>
+      <p class="lab-note" id="tNote"></p>
+    </section>
+    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a></nav>
+    <style>.lab-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 22px 0 18px; font-size: 13px; } .lab-foot a { color: var(--v3-mut); text-decoration: none; font-weight: 600; } .lab-foot a:hover { color: var(--v3-acc); } .lab-foot a[aria-current] { color: var(--v3-tx); } .lab-foot span { color: var(--v3-line); }</style>
+    <script>(function () {
+      const sp = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [])[1] || 'pitching';
+      const foot = document.getElementById('labFoot');
+      foot.querySelectorAll('a[data-sp]').forEach(a => { if (a.dataset.sp === sp) a.setAttribute('aria-current', 'page'); });
+      const set = () => { let en = document.documentElement.lang === 'en'; foot.querySelectorAll('a').forEach(a => a.textContent = en ? a.dataset.en : a.dataset.ko); };
+      set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    })();</script>
+  </main>
+
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script src="/shared/lab/lab3d.js?v=e8581ca8354c"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    const AXP = '#34c98b', AXS = '#ff8a3d', STAR = '#ffd23f', BODYC = '#8ec5e6';
+    const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v));
+    const T = {
+      ko: { title: '피칭 랩', close: '닫기', tab: ['동작', '손목 길', '골반·어깨', '분석', '유형', '셀프 3D'],
+        lead: (n, s) => `앞발이 땅에 닿는 순간, 어깨는 어디를 향하고 있을까요? 투수 <b>${n} 명</b>의 골반 선·어깨 선을 위에서 겹쳤습니다. 가는 선 = 투수 한 명씩, 굵은 선과 몸 = 평균. 다리 최고점 → 착지 사이 골반은 평균 <b>${Math.round(s.FP.pel[0] - s.PKH.pel[0])}°</b> 열리는데 어깨는 거의 그대로 (<b>${Math.abs(Math.round(s.FP.sh[0] - s.PKH.sh[0]))}°</b> ${s.FP.sh[0] < s.PKH.sh[0] ? '더 닫힘' : '열림'}) — 착지 때 ${s.FP.shClosed} 명 모두 어깨가 아직 닫혀 있습니다.`,
+        cam: { top: '위', back: '뒤 위', side: '3루 쪽' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' },
+        keys: { PKH: '다리 최고점', FP: '착지', BR: '공 놓기' }, kPel: '골반', kSh: '어깨', kSep: '골반 − 어깨', avg: '평균',
+        closed: (k, n) => `어깨 닫힌 투수 (0° 아래) <b>${k}</b> / ${n} 명`, all: ['투수마다 선 끄기', '투수마다 선 보기'], persp: '원근', alpha: '몸 진하기',
+        cLabel: '위에서 · 홈 0°', home: '홈', tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
+        legend: [[AXP, '골반 선'], [AXS, '어깨 선'], ['thin', '가는 선 = 투수 한 명'], ['thick', '굵은 선 = 평균']],
+        cmp: '평균 (°) · 아래 작은 숫자 = 가운데 절반 (25–75 %)', rows: ['골반', '어깨', '골반 − 어깨'],
+        note: (n, nL, ms) => `각 = 바로 위에서 내려다본 선 방향. 0° = 선이 홈을 향함 (옆으로 선 자세), + = 홈 쪽으로 열림, 90° = 홈을 정면으로, − = 홈 방향보다 더 닫힘. 골반 선 = 두 엉덩이 점, 어깨 선 = 두 어깨 관절 — 어깨뼈가 뒤로 당겨진 것까지 들어가 흉곽 (가슴통) 회전보다 닫혀 보입니다 (공개 자료의 흉곽 기준 골반-흉곽 차이는 이보다 작음). 투수 ${n} 명, 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼 맞춤. 투수마다 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 (평균 간격 ${ms[0]} · ${ms[1]} · ${ms[2]} ms) 평균. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목.`,
+        credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
+      en: { title: 'Pitching Lab', close: 'Close', tab: ['Motion', 'Wrist path', 'Hips & shoulders', 'Analysis', 'Types', 'Self 3D'],
+        lead: (n, s) => `When the front foot lands, where are the shoulders pointing? Hip and shoulder lines of <b>${n} pitchers</b>, overlaid from above. Thin lines = one pitcher each, thick lines and body = average. From peak knee height to foot plant the hips open <b>${Math.round(s.FP.pel[0] - s.PKH.pel[0])}°</b> on average while the shoulders barely move (<b>${Math.abs(Math.round(s.FP.sh[0] - s.PKH.sh[0]))}°</b> ${s.FP.sh[0] < s.PKH.sh[0] ? 'more closed' : 'open'}) — at foot plant all ${s.FP.shClosed} still have closed shoulders.`,
+        cam: { top: 'Top', back: 'Back-top', side: '3B side' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' },
+        keys: { PKH: 'Peak knee', FP: 'Foot plant', BR: 'Release' }, kPel: 'Hips', kSh: 'Shoulders', kSep: 'Hips − shoulders', avg: 'average',
+        closed: (k, n) => `Pitchers with closed shoulders (below 0°) <b>${k}</b> / ${n}`, all: ['Hide each pitcher', 'Show each pitcher'], persp: 'Perspective', alpha: 'Body opacity',
+        cLabel: 'From above · home 0°', home: 'Home', tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
+        legend: [[AXP, 'Hip line'], [AXS, 'Shoulder line'], ['thin', 'Thin = one pitcher'], ['thick', 'Thick = average']],
+        cmp: 'Average (°) · small numbers = middle half (25–75 %)', rows: ['Hips', 'Shoulders', 'Hips − shoulders'],
+        note: (n, nL, ms) => `Angle = line direction seen from straight above. 0° = the line points at home (side-on), + = open toward home, 90° = square to home, − = more closed than the home direction. Hip line = the two hip points; shoulder line = the two shoulder joints — it includes the shoulder blade pulled back, so it looks more closed than the rib cage (the published rib-cage hip–trunk gap is smaller). ${n} pitchers, fastest pitch of each; the ${nL} left-handers are mirrored to throw like right-handers. Each pitcher's peak knee, foot plant, max external rotation and release are aligned (average gaps ${ms[0]} · ${ms[1]} · ${ms[2]} ms) before averaging. Body size scaled to height; origin = lead ankle at foot plant.`,
+        credit: 'Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.' } };
+    const t = () => T[lang];
+    const OR = { ortho: false };   // 12-13 사용자: 원근 켠 것을 기본
+    const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
+    const TOPP = Math.PI / 2 - 1e-4, TARGET = [-0.45, 0, 0.95];
+    let D = null, N = 0, cam = 'top', yawOff = 0, pitch = TOPP, dist = 2.5, free = false, freeYaw = 0, persp = true, showAll = false;   // 12-13 사용자: 투수마다 선 = 기본 끔
+    let f = 0, playing = false, speed = .25, wall0 = 0, f0 = 0, key = 'FP';
+    function camYaw() { return { top: 0, back: 0, side: Math.PI / 2 }[cam]; }
+    function camPitch(k) { return { top: TOPP, back: .6, side: .12 }[k]; }
+    function camDist(k) { return { top: 2.5, back: 3.0, side: 3.0 }[k]; }
+    function tgt() { if (!D) return TARGET.slice(); const F = poseAt(f); return [(F[2][0] + F[3][0]) / 2, (F[2][1] + F[3][1]) / 2, TARGET[2]]; }   // 카메라 = 평균 몸 골반 가운데를 따라감 (다리 최고점 ~ 공 놓기 1 m 넘게 움직임)
+    function setView() { for (const g of [G, GF, GB]) { const v = g.V; v.target = tgt(); v.yaw = (free ? freeYaw : camYaw()) + yawOff; v.pitch = pitch; v.dist = dist; v.FK = 1.3; } }
+    const at = (A, x) => { const a = Math.max(0, Math.min(N - 1, Math.floor(x))), b = Math.min(N - 1, a + 1), w = x - a; return A[a] + (A[b] - A[a]) * w; };
+    const at3 = (A, x, s) => { const a = Math.max(0, Math.min(N - 1, Math.floor(x))), b = Math.min(N - 1, a + 1), w = x - a; return A[a].map((v, k) => (v + (A[b][k] - v) * w) * s); };
+    function poseAt(x) { const a = Math.max(0, Math.min(N - 1, Math.floor(x))), b = Math.min(N - 1, a + 1), w = x - a; return D.body[a].map((p, j) => p.map((v, k) => v + (D.body[b][j][k] - v) * w)); }
+    const rad = a => a * Math.PI / 180, dir = a => [Math.cos(rad(a)), Math.sin(rad(a)), 0];
+    function seg3(c, a, half, col, w, al) { const d = dir(a); ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = w;
+      G.line([c[0] - d[0] * half, c[1] - d[1] * half, c[2]], [c[0] + d[0] * half, c[1] + d[1] * half, c[2]]); }
+    function homeArrow() {   // 땅 위 홈 쪽 화살표 (0° 기준)
+      const c = tgt(), y = c[1] + 0.6, a = [c[0] - 0.05, y, 0], b = [c[0] + 0.4, y, 0], p = G.proj(b);   // 몸 옆 (글러브 쪽 = 위에서 볼 때 왼쪽) 땅 위 — 오른쪽 숫자판과 안 겹치게
+      ctx.save(); ctx.strokeStyle = STAR; ctx.fillStyle = STAR; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.globalAlpha = .85;
+      G.line(a, b); G.line(b, [b[0] - 0.07, y + 0.05, 0]); G.line(b, [b[0] - 0.07, y - 0.05, 0]);
+      ctx.font = '500 11px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(t().home, p[0] + 5, p[1] + 4); ctx.restore();
+    }
+    function draw() {
+      if (!D) return; setView(); for (const g of [G, GF, GB]) { g.setCam(); g.ctx.clearRect(0, 0, g.V.W, g.V.H); }
+      if (Math.abs(pitch) > .15) GF.drawFloor([-.6, 0, 0], 2.2, [1, 0, 0]);
+      else { GF.ctx.save(); GF.ctx.strokeStyle = GF.C.grid; GF.ctx.lineWidth = 1.5; GF.line([-2.5, 0, 0], [1.5, 0, 0]); GF.ctx.restore(); }
+      const F = poseAt(f);
+      GB.drawBody(F, { color: BODYC, arm: BODYC, torso: '#a9d3ec' });
+      ctx.save(); ctx.lineCap = 'round';
+      if (showAll) for (const p of D.P) { seg3(at3(p.hm, f, .01), at(p.pel, f), D.hipHalf, AXP, 1, .28); seg3(at3(p.sm, f, .01), at(p.sh, f), D.shHalf, AXS, 1, .28); }
+      const hm = [0, 1, 2].map(k => (F[2][k] + F[3][k]) / 2), sm = [0, 1, 2].map(k => (F[6][k] + F[10][k]) / 2);
+      seg3(hm, at(D.pelM, f), D.hipHalf * 1.15, AXP, 4.5, 1); seg3(sm, at(D.shM, f), D.shHalf * 1.1, AXS, 3.6, 1);
+      ctx.restore();
+      homeArrow(); inset(); hud();
+    }
+    // 왼쪽 위 원 = 위에서 본 선 (홈 = 위, 화면 3D 위 시점과 같은 방향) · 점 = 투수마다 앞쪽 끝 (골반 = 바깥 둘레 · 어깨 = 안쪽 둘레) · 굵은 선 = 평균
+    function inset() {
+      const R = 44, cx = 14 + R, cy = 14 + R;
+      const o = G.proj([0, 0, 0]), px = G.proj([1, 0, 0]), py = G.proj([0, 1, 0]);     // 화면에서 홈 (+x)·글러브 쪽 (+y) 방향 = 원도 같은 돌림
+      const ex = [px[0] - o[0], px[1] - o[1]], ey = [py[0] - o[0], py[1] - o[1]], nx = Math.hypot(...ex) || 1, ny = Math.hypot(...ey) || 1;
+      const topLike = Math.abs(pitch) > 1.2;
+      const ux = topLike ? [ex[0] / nx, ex[1] / nx] : [0, -1], uy = topLike ? [ey[0] / ny, ey[1] / ny] : [-1, 0];
+      const sc = a => { const c = Math.cos(rad(a)), s = Math.sin(rad(a)); return [ux[0] * c + uy[0] * s, ux[1] * c + uy[1] * s]; };
+      ctx.save();
+      ctx.fillStyle = 'rgba(12,18,36,.6)'; ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+      const h = sc(0); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(255,214,90,.6)'; ctx.beginPath(); ctx.moveTo(cx - h[0] * R, cy - h[1] * R); ctx.lineTo(cx + h[0] * R, cy + h[1] * R); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = STAR; ctx.font = '500 9.5px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t().home, cx + h[0] * (R + 1), cy + h[1] * (R + 1) - 3);
+      const P = at(D.pelM, f), S = at(D.shM, f);
+      const angOf = a => Math.atan2(sc(a)[1], sc(a)[0]);
+      ctx.fillStyle = 'rgba(255,210,63,.22)'; ctx.beginPath(); ctx.moveTo(cx, cy);
+      let a0 = angOf(P), a1 = angOf(S), dd = a1 - a0; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+      ctx.arc(cx, cy, R * .5, a0, a0 + dd, dd < 0); ctx.closePath(); ctx.fill();
+      if (showAll) for (const p of D.P) { for (const [A, r, col] of [[p.pel, R * .93, AXP], [p.sh, R * .7, AXS]]) { const d = sc(at(A, f)); ctx.globalAlpha = .55; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + d[0] * r, cy + d[1] * r, 1.5, 0, 7); ctx.fill(); } }
+      ctx.globalAlpha = 1; ctx.lineCap = 'round';
+      for (const [a, w, col, r] of [[P, 3.6, AXP, R], [S, 2.8, AXS, R * .78]]) { const d = sc(a); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx - d[0] * r, cy - d[1] * r); ctx.lineTo(cx + d[0] * r, cy + d[1] * r); ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + d[0] * r, cy + d[1] * r, w, 0, 7); ctx.fill(); }
+      ctx.font = '400 10px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(205,216,238,.85)'; ctx.fillText(t().cLabel, 10, cy + R + 20);
+      ctx.restore();
+    }
+    function hud() {
+      const i = Math.round(f), P = at(D.pelM, f), S = at(D.shM, f);
+      let ph = ''; for (const k of ['PKH', 'FP', 'BR']) if (i === D.ev[k]) ph = t().keys[k];
+      $('hPhase').textContent = ph;
+      $('hPel').innerHTML = `<span style="color:${AXP}">${t().kPel}</span> <b class="n">${sg(P)}</b>°`;
+      $('hSh').innerHTML = `<span style="color:${AXS}">${t().kSh}</span> <b class="n">${sg(S)}</b>°`;
+      $('hSep').innerHTML = `${t().kSep} <b class="n">${sg(P - S)}</b>°`;   // 12-13 한 줄 (그림과 덜 겹치게)
+      const k = D.P.filter(p => at(p.sh, f) < 0).length; $('hCl').innerHTML = t().closed(k, D.n);
+      const sv = Math.round(f / (N - 1) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
+    }
+    function table() {
+      const c = t(), ks = ['PKH', 'FP', 'BR'], nm = ['pel', 'sh', 'sep'];
+      const th = `<thead><tr><th></th>${ks.map(k => `<th class="k${k === key ? ' on' : ''}" data-k="${k}">${c.keys[k]}</th>`).join('')}</tr></thead>`;
+      const rows = nm.map((m, r) => `<tr class="${m === 'sep' ? 'sep' : ''}"><td>${c.rows[r]}</td>${ks.map(k => { const s = D.stats[k][m]; return `<td class="${k === key ? 'on' : ''}"><b>${sg(s[0])}</b><small>${sg(s[1])} ~ ${sg(s[2])}</small></td>`; }).join('')}</tr>`).join('');
+      $('cmp').innerHTML = th + '<tbody>' + rows + '</tbody>';
+      $('cmp').querySelectorAll('th.k').forEach(h => h.onclick = () => setKey(h.dataset.k));
+    }
+    function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); table(); draw(); }
+    function seg(id) {
+      const S = {
+        segCam: ['top', 'back', 'side'].map(k => [t().cam[k], cam === k && !free, () => { cam = k; free = false; yawOff = 0; pitch = camPitch(k); dist = camDist(k); seg('segCam'); draw(); }]),
+        segSpeed: [.1, .25, 1].map(v => [t().speed[v], speed === v, () => { speed = v; seg('segSpeed'); if (playing) { wall0 = performance.now(); f0 = f; } }]),
+        segKey: ['PKH', 'FP', 'BR'].map(k => [t().keys[k], key === k && !playing, () => setKey(k)]),
+      }[id];
+      const el = $(id); el.innerHTML = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.innerText = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+    }
+    function play() { if (f >= N - 1.01) f = 0; playing = true; wall0 = performance.now(); f0 = f; $('btnPlay').textContent = t().pause; seg('segKey'); requestAnimationFrame(loop); }
+    function stop() { playing = false; $('btnPlay').textContent = t().play; }
+    function loop(now) {
+      if (!playing) return;
+      f = f0 + (now - wall0) / 1000 * speed * D.fps;
+      if (f >= N - 1) { f = N - 1; draw(); stop(); setTimeout(() => { if (!playing) { f = 0; play(); } }, 1200); return; }
+      draw(); requestAnimationFrame(loop);
+    }
+    $('btnPlay').onclick = () => playing ? stop() : play();
+    $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); draw(); };
+    $('btnAll').onclick = () => { showAll = !showAll; $('btnAll').setAttribute('aria-pressed', showAll); $('btnAll').textContent = t().all[showAll ? 0 : 1]; draw(); };
+    function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
+    $('scrub').oninput = e => { stop(); f = (+e.target.value / 1000) * (N - 1); seg('segKey'); draw(); };
+    const PT = new Map(); let drag = null, pinch = 0;
+    const toFree = () => { if (free) return; freeYaw = camYaw(); free = true; seg('segCam'); };
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PT.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: yawOff, pitch, moved: false }; else { const [a, b] = [...PT.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag = null; } });
+    cv.addEventListener('pointermove', e => { if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PT.size >= 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.max(2, Math.min(10, dist * pinch / d)); pinch = d; draw(); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved) { if (Math.hypot(dx, dy) <= 10) return; drag.moved = true; toFree(); }
+      yawOff = drag.yaw - dx * .01; pitch = Math.max(-.3, Math.min(TOPP, drag.pitch + dy * .006)); draw(); });
+    const up = e => { if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId); if (PT.size === 0) { if (drag && !drag.moved) (playing ? stop() : play()); drag = null; pinch = 0; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { PT.delete(e.pointerId); drag = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2, Math.min(10, dist * (e.deltaY > 0 ? 1.1 : .9))); draw(); }, { passive: false });
+    addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? stop() : play(); } });
+    function legend() {
+      $('legend').innerHTML = t().legend.map(([c, s]) => c === 'thin' || c === 'thick' ? `<span><i class="${c === 'thin' ? 'thin' : ''}" style="border-color:#cfd8ea"></i>${s}</span>` : `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
+    }
+    function texts() {
+      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[2] + ' | JHSmotionlab';
+      $('tTitle').textContent = t().title; $('tClose').textContent = t().close;
+      ['tabTempo', 'tabWrist', 'tabTurn', 'tabAna', 'tabType', 'tabSelf'].forEach((id, i) => $(id).textContent = t().tab[i]);
+      $('hTip').textContent = t().tip; $('btnPersp').textContent = t().persp; $('tAlpha').textContent = t().alpha; $('btnAll').textContent = t().all[showAll ? 0 : 1];
+      $('tCmp').textContent = t().cmp; legend();
+      $('btnPlay').textContent = playing ? t().pause : t().play;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      if (D) { $('tLead').innerHTML = t().lead(D.n, D.stats); $('tNote').innerHTML = `${t().note(D.n, D.nL, D.segMs)}<br>${t().credit}`; ['segCam', 'segSpeed', 'segKey'].forEach(seg); table(); draw(); }
+      else $('tNote').innerHTML = t().credit;
+    }
+    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
+    texts();
+    fetch('/shared/lab/turn_pitching.json?v=20261213a').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+      D = m; N = m.body.length;
+      G.size(); GF.size(); GB.size(); texts();
+      const q = new URLSearchParams(location.search);
+      if (['top', 'back', 'side'].includes(q.get('cam'))) { cam = q.get('cam'); pitch = camPitch(cam); dist = camDist(cam); seg('segCam'); }
+      if (q.get('persp') === '0') $('btnPersp').click(); if (q.get('all') === '1') $('btnAll').click();
+      setKey(['PKH', 'FP', 'BR'].includes(q.get('key')) ? q.get('key') : 'FP');
+      if (q.get('rec') === '1') {   // 쇼츠 찍기 (헤드리스): 허드·안내 숨김 · REC.set({cam, f | key, yawOff, pitch, dist, persp, all, alpha}) → {ev, N, fps}
+        const st = document.createElement('style'); st.textContent = '.g-side,.g-cl,#hTip{visibility:hidden!important}.lab-stage{border-radius:0!important}'; document.head.appendChild(st);
+        window.REC = { set(o) {
+          stop(); if (o.cam) { cam = o.cam; free = false; pitch = camPitch(cam); yawOff = 0; }
+          if (o.yawOff != null) yawOff = o.yawOff; if (o.pitch != null) pitch = o.pitch; if (o.dist != null) dist = o.dist;
+          if (o.persp != null && !!o.persp !== persp) $('btnPersp').click(); if (o.all != null) showAll = !!o.all; if (o.alpha != null) { $('alpha').value = o.alpha; setAlpha(); }
+          if (o.key) f = D.ev[o.key]; if (o.f != null) f = Math.max(0, Math.min(N - 1, o.f)); draw();
+          return JSON.stringify({ ev: D.ev, N, fps: D.fps });
+        } };
+      }
+    }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; });
+  })();
+  </script>
+<script>/* 랩 방문 (Pages 에서도 셈) */try{fetch('/api/lab/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:(location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/)||[,'pitching'])[1]}),keepalive:true}).catch(function(){});}catch(e){}</script>
+</body>
+</html>
