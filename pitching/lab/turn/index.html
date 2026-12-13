@@ -245,7 +245,7 @@
     $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); draw(); };
     $('btnAll').onclick = () => { showAll = !showAll; $('btnAll').setAttribute('aria-pressed', showAll); $('btnAll').textContent = t().all[showAll ? 0 : 1]; draw(); };
     function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
-    $('scrub').oninput = e => { stop(); f = (+e.target.value / 1000) * (N - 1); seg('segKey'); draw(); };
+    $('scrub').oninput = e => { stop(); f = (+e.target.value / 1000) * (N - 1); key = null; seg('segKey'); table(); draw(); };   // 12-13 리뷰: 재생바를 움직이면 장면 버튼 표시 끔 (버튼과 숫자가 따로 놀던 것)
     const PT = new Map(); let drag = null, pinch = 0;
     const toFree = () => { if (free) return; freeYaw = camYaw(); free = true; seg('segCam'); };
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]);
