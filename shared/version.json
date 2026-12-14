@@ -1,8 +1,8 @@
 ﻿{
-  "platform_version": "v2.2.21",
-  "pitching_version": "v2.8.80",
-  "batting_version": "v2.9.68",
-  "golf_version": "v1.8.77",
+  "platform_version": "v2.2.22",
+  "pitching_version": "v2.8.81",
+  "batting_version": "v2.9.69",
+  "golf_version": "v1.8.78",
   "release_date": "2026-10-20",
   "build": "20261020-v2.1.0",
   "description": "JHSmotionlab Baseball AI Platform (Single Gateway v2.1.0 - Smart Motion Clipper & 60fps Dynamic Sample)"

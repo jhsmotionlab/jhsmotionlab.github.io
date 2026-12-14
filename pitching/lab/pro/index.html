@@ -140,7 +140,8 @@
     // 세 겹: 바닥 (cvF) · 몸 (cvB, CSS 투명도) · 위 (cv: 흰 선분·길·표시, 조작은 여기)
     const OR = { ortho: true };
     const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
-    let persp = false;
+    for (const g of [G, GF, GB]) g.V.ORTHO = false; $('btnPersp').setAttribute('aria-pressed', 'true');
+    let persp = true;   // 12-14 사용자: 원근 켜기 기본
     $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); $('btnPersp').textContent = t().persp[persp ? 0 : 1]; draw(); };
     const AXP = '#3fc4a8', AXS = '#9af5e2', TC = TypeColors.of('pitching', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .25) };
     const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8]];   // 손목에서 끝 (골프 프로와 같게)
@@ -148,7 +149,7 @@
     $('btnTrail').onclick = () => { showTrail = !showTrail; $('btnTrail').setAttribute('aria-pressed', showTrail); $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; draw(); };
     function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
     let D = null, N = 0, fps = 60, BODY = [0, 0, .9], U = [1, 0, 0], FW = [0, -1, 0];
-    let cam = 'side', yawOff = 0, pitch = 0, dist = 4.4, f = 0, playing = false, speed = .1, rng = 'arm', wall0 = 0, f0 = 0, key = 'PKH';
+    let cam = 'side', yawOff = 0, pitch = 0, dist = 5.4,   /* 12-14 사용자: 조금 작게 (여백) */ f = 0, playing = false, speed = .1, rng = 'arm', wall0 = 0, f0 = 0, key = 'PKH';
     const TOPP = Math.PI / 2 - 1e-4;
     let ANG = [], K = {}, VH = '', VS = [], droneYaw = 0;
     const P = (i, j) => D.X[i][j];
