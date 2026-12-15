@@ -48,7 +48,8 @@ window.TypeGallery = function (cfg) {
     D.types.forEach((ty, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tp-sq';
       b.style.color = colOf(i); b.setAttribute('aria-pressed', i === st.sel); b.title = `${ty.id} · ${nameOf(ty)}`;
-      b.innerHTML = `<canvas></canvas><span>${esc(ty.id)}</span>`;
+      const bd = cfg.badge ? cfg.badge(ty, lang) : '';   // 12-15 버튼 아래 작은 표시 (골프 아이언)
+      b.innerHTML = `<canvas></canvas><span>${esc(ty.id)}</span>${bd ? `<em class="tp-bd">${esc(bd)}</em>` : ''}`;
       b.onclick = () => select(i, true);
       box.appendChild(b);
       thumbs.push(TypePicto.view(b.querySelector('canvas'), { bg: BG, mound: cfg.mound, groundE: cfg.groundE }));
@@ -115,7 +116,7 @@ window.TypeGallery = function (cfg) {
     st.sel = i; st.model = 0; t0 = performance.now();   // 새 유형은 처음부터
     [...$('tpStrip').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     if (scroll) { const b = $('tpStrip').children[i]; if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
-    try { const u = new URL(location.href); u.searchParams.set('t', D.types[i].id); history.replaceState(null, '', u); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('t', D.types[i].key || D.types[i].id); history.replaceState(null, '', u); } catch (e) {}
     buildBody();
   }
 

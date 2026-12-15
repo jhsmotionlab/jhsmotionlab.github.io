@@ -10,7 +10,7 @@
   <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
   <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=af8c25c04414">
-  <link rel="stylesheet" href="/shared/css/type_gallery.css?v=bec468459c3b">
+  <link rel="stylesheet" href="/shared/css/type_gallery.css?v=1ec1b60b7dd4">
   <style>.lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; } .lab-tabs::-webkit-scrollbar { display: none; }
     .lab-tabs a { flex: none; white-space: nowrap; padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--v3-mut); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
     .lab-tabs a[aria-current="page"] { color: var(--v3-tx); border-bottom-color: var(--v3-acc); }</style>
@@ -46,7 +46,7 @@
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
   <script src="/shared/js/type_picto.js?v=68d1f36e639b"></script>
-  <script src="/shared/js/type_gallery.js?v=db3ef654ad07"></script>
+  <script src="/shared/js/type_gallery.js?v=8b82b75cc735"></script>
   <script>
   /* 골프 설정: 시점 (x 타깃 · −y 공 쪽 · z 위, 오른손 골퍼) · 유형 수 = data/types 파일 수 · 막대 = 정해 둔 범위 안 위치 */
   (function () {
@@ -55,6 +55,7 @@
     const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
     TypeGallery({
       api: '/golf/api/types', sport: 'golf',
+      badge: (ty, lang) => ty.club === 'iron' ? (lang === 'en' ? 'Iron' : '아이언') : '',   // 12-15 아이언 유형은 버튼에도 표시
       colors: TypeColors.MAP.golf,   // 11-13 유형 색 한 곳 = shared/js/type_colors.js (분석 화면·3D 뷰어도 같은 색)
       views: { face: { az: 0, el: 6 }, dtl: { az: 90, el: 0 }, target: { az: -90, el: 0 } },   // 정면(공 쪽) · 후방(타깃 반대쪽) · 타깃 쪽 — 앞·뒤는 눈높이 (피칭과 같음)
       groundE: { cx: 0, rx: 0.5, ry: 0.32 },   // 바닥 = 두 발 가운데 둘레
