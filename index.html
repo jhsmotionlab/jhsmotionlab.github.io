@@ -640,7 +640,7 @@
         }
         if (!reduce) requestAnimationFrame(frame);
       }
-      fetch('/assets/hub_loops.json?v=20261216e').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
+      fetch('/assets/hub_loops.json?v=20261216f').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
         .catch(() => { if (hero) hero.hidden = true; });
     })();
   </script>
