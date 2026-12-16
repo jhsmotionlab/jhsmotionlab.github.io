@@ -424,7 +424,7 @@
     $('tabTempo').href = SP === 'golf' ? '/golf/lab/tempo' : `/${SP}`; $('tabSelf').href = `/${SP}/lab/self`; $('tabAna').href = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[SP]; $('tabType').href = `/${SP}/types`;
     $('tabPro').hidden = $('tabPro2').hidden = $('tabImp').hidden = SP !== 'golf'; $('tabWrist').hidden = SP !== 'pitching'; $('tabProP').hidden = SP !== 'pitching'; $('tabProP').textContent = lang === 'en' ? 'Pro' : '프로';   // 12-14 피칭 랩 프로
      $('tabWrist').textContent = lang === 'en' ? 'Wrist path' : '손목 길'; $('tabTurn').hidden = SP !== 'pitching'; $('tabTurn').textContent = lang === 'en' ? 'Hips & shoulders' : '골반·어깨';   // 12-13 골반·어깨   // 12-13 피칭 랩 손목 길   // 12-05 골프 랩 첫 탭 = 프로 스윙
-    const getJ = f => fetch(`/shared/lab/${f}?v=20261214a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const getJ = f => fetch(`/shared/lab/${f}?v=20261216a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([getJ(`tempo_${SP}.json`), BG ? getJ('tempo_pitching.json') : null]).then(([m, pt]) => {
       if (pt) { PT = pt; pitchSetup(); }
       D = m; N = m.X.length;

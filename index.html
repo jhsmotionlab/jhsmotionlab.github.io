@@ -384,7 +384,7 @@
     <!-- 11-08 종목 목록 = 낮은 가로 줄 (종목 추가 = 아래 SPORTS 배열에 한 줄). 스크립트가 없으면 noscript 링크 -->
     <div class="hero3d" id="hero3d"><canvas aria-hidden="true"></canvas><div class="tag"><i></i><span></span></div><div class="dots"><b></b><b></b><b></b></div><div class="hint" data-t="hint">끌어서 돌려 보기</div></div>
     <div class="sport-list" id="sportList"></div>
-    <noscript><p class="hub-common"><a href="/pitching">피칭</a> · <a href="/batting">배팅</a> · <a href="/golf/">골프</a></p></noscript>
+    <noscript><p class="hub-common"><a href="/pitching">피칭</a> · <a href="/batting">배팅</a> · <a href="/golf/">골프</a> · <a href="/tennis/">테니스</a></p></noscript>
   </main>
 
   <!-- 12-09 하단 = 스튜디오 페이지 하단과 같은 내용 -->
@@ -400,6 +400,7 @@
         <a href="/pitching" class="footer-nav-link" data-t="fp">피칭</a><span class="footer-sep">|</span>
         <a href="/batting" class="footer-nav-link" data-t="fb">배팅</a><span class="footer-sep">|</span>
         <a href="/golf/" class="footer-nav-link" data-t="fg">골프</a><span class="footer-sep">|</span>
+        <a href="/tennis/" class="footer-nav-link" data-t="ft">테니스</a><span class="footer-sep">|</span>
         <a href="https://www.youtube.com/@JHSmotionlab" class="footer-nav-link" target="_blank" rel="noopener noreferrer">YouTube</a>
       </div>
       <div class="footer-nav-row">
@@ -414,9 +415,9 @@
     // 11-12 한/영: ?lang= > 저장(jhs_lang, 앱들과 같음) > 브라우저 언어. 설명 = 지금 앱 화면 기준 (주요 순간 · 3D 겹쳐 보기)
     const T = {
       ko: { title: '움직임에 대해 생각하다',   /* 12-09 채널 모토 */ desc: '순간마다 멈춰 보고, 게임으로 익히고, 내 동작도 분석해 보세요.',   // 12-09 랩 중심
-            fdesc: '스포츠 생활화를 위한 AI 동작 분석 플랫폼', fhub: '랩 허브', fp: '피칭', fb: '배팅', fg: '골프', hint: '끌어서 돌려 보기', go: '분석', page: 'JHSmotionlab | AI 동작 분석' },
+            fdesc: '스포츠 생활화를 위한 AI 동작 분석 플랫폼', fhub: '랩 허브', fp: '피칭', fb: '배팅', fg: '골프', ft: '테니스', hint: '끌어서 돌려 보기', go: '분석', page: 'JHSmotionlab | AI 동작 분석' },
       en: { title: 'Thinking about movement', desc: 'Pause at each key moment, learn it with a game, and analyze your own.',
-            fdesc: 'AI Motion Analysis Platform for Everyday Athletes', fhub: 'Lab Hub', fp: 'Pitching', fb: 'Hitting', fg: 'Golf', hint: 'Drag to rotate', go: 'Analysis', page: 'JHSmotionlab | AI Motion Analysis' },
+            fdesc: 'AI Motion Analysis Platform for Everyday Athletes', fhub: 'Lab Hub', fp: 'Pitching', fb: 'Hitting', fg: 'Golf', ft: 'Tennis', hint: 'Drag to rotate', go: 'Analysis', page: 'JHSmotionlab | AI Motion Analysis' },
     };
     const SPORTS = [
       { id: 'Pitching', ver: 'pitching_version', c: '#38bdf8', href: '/pitching/analysis', home: '/pitching',
@@ -431,6 +432,10 @@
         ko: ['골프 AI 스튜디오', '투어 프로 드라이버 스윙을 3D로 돌려 보고, 내 스윙도 분석해 보세요'],
         en: ['Golf AI Studio', "Rotate a tour pro's driver swing in 3D, then analyze your own swing"],   // 11-12 사용자: 3D 스윙 뷰어 버튼 뺌
         nm: { ko: '골프', en: 'Golf' }, game: { href: '/golf/lab/tempo?step=3', ko: '템포 게임', en: 'Tempo game' } },
+      { id: 'Tennis', ver: 'platform_version', c: '#34d399', href: '/tennis/', home: '/tennis/',   // 12-16 테니스 = 랩만 (서브 3D, 분석 앱 없음)
+        ko: ['테니스 랩', '서브를 3D로 돌려 보며 토스부터 임팩트까지 팔과 라켓의 길을 보세요'],
+        en: ['Tennis Lab', 'Rotate a serve in 3D and follow the arm and racket from toss to impact'],
+        nm: { ko: '테니스', en: 'Tennis' }, game: { href: '/tennis/lab/serve', ko: '서브 3D', en: 'Serve 3D' } },
     ];
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     function pickLang() {
@@ -465,10 +470,10 @@
     //   큰 화면 = 튜브 몸 (앱 3D 뷰어와 같은 body_style.js) · 종목 줄 = 선 · 14 관절 (발목·무릎·엉덩이 · 어깨·팔꿈치·손목·손) · 궤적 = 손 (피칭 던지는 손 · 배팅·골프 두 손 가운데) · 느린 재생 0.5 배
     //   움직임 줄이기 설정 = 멈춘 한 장 · 화면 밖·숨은 탭 = 안 그림
     (function () {
-      const COL = { pitching: '#38bdf8', batting: '#f59e0b', golf: '#a78bfa' };
-      const TYPES = { pitching: ['/pitching/types', '투수 유형 →', 'Pitcher types →'], batting: ['/batting/types', '타자 유형 →', 'Hitter types →'], golf: ['/golf/types', '골퍼 유형 →', 'Golfer types →'] };
-      const NAME = { pitching: ['피칭 · 3D 동작', 'Pitching · 3D motion'], batting: ['배팅 · 3D 동작', 'Batting · 3D motion'], golf: ['골프 · 3D 동작', 'Golf · 3D motion'] };
-      const ORDER = ['pitching', 'batting', 'golf'], SPEED = 0.5, HOLD = 0.5, REPEAT = 2, TRAIL_S = 0.7;
+      const COL = { pitching: '#38bdf8', batting: '#f59e0b', golf: '#a78bfa', tennis: '#34d399' };
+      const TYPES = { pitching: ['/pitching/types', '투수 유형 →', 'Pitcher types →'], batting: ['/batting/types', '타자 유형 →', 'Hitter types →'], golf: ['/golf/types', '골퍼 유형 →', 'Golfer types →'], tennis: ['/tennis/', '테니스 랩 →', 'Tennis lab →'] };
+      const NAME = { pitching: ['피칭 · 3D 동작', 'Pitching · 3D motion'], batting: ['배팅 · 3D 동작', 'Batting · 3D motion'], golf: ['골프 · 3D 동작', 'Golf · 3D motion'], tennis: ['테니스 · 서브 3D', 'Tennis · serve 3D'] };
+      const ORDER = ['pitching', 'batting', 'golf', 'tennis'], SPEED = 0.5, HOLD = 0.5, REPEAT = 2, TRAIL_S = 0.7;
       const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 9], [10, 11], [11, 12], [12, 13], [2, 6], [3, 10], [6, 10]];
       const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       const hero = document.getElementById('hero3d');
@@ -522,6 +527,11 @@
           const BS = window.BodyStyle;
           if (BS && big) { g.fillStyle = '#d6b48a'; BS.conePath(g, [b[0], b[1]], 0.033 * sc, [a[0], a[1]], 0.014 * sc); g.fill(); }
           else { g.strokeStyle = '#d6b48a'; g.lineWidth = Math.max(1.5 * r, 0.045 * sc); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+        } else if (sport === 'tennis') {                                             // 12-16 라켓: 손잡이 (끝에서 0.36 m) + 머리 동그라미 (지름 0.29 m)
+          const u = [0, 1, 2].map((c) => T[1][c] - T[0][c]), L = Math.hypot(...u), at = (k) => pj([0, 1, 2].map((c) => T[0][c] + u[c] * k / L));
+          const th = at(L - 0.32), hc = at(L - 0.16);
+          g.strokeStyle = '#e2e8f0'; g.lineWidth = Math.max((big ? 2 : 1.2) * r, 0.02 * sc); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(th[0], th[1]); g.stroke();
+          g.lineWidth = Math.max((big ? 1.6 : 1) * r, 0.012 * sc); g.beginPath(); g.arc(hc[0], hc[1], 0.13 * sc, 0, Math.PI * 2); g.stroke();
         } else {                                                                     // 골프채: 가는 샤프트 + 헤드
           g.strokeStyle = '#cbd5e1'; g.lineWidth = Math.max((big ? 1.6 : 1) * r, 0.012 * sc); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
           g.fillStyle = '#e2e8f0'; g.beginPath(); g.arc(b[0], b[1], Math.max(1.5 * r, 0.035 * sc), 0, Math.PI * 2); g.fill();
@@ -630,7 +640,7 @@
         }
         if (!reduce) requestAnimationFrame(frame);
       }
-      fetch('/assets/hub_loops.json?v=20261211a').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
+      fetch('/assets/hub_loops.json?v=20261216e').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
         .catch(() => { if (hero) hero.hidden = true; });
     })();
   </script>
