@@ -73,15 +73,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" aria-label="랩">
-      <a href="/golf/" data-jhs-same-tab id="tabImp">프로 2</a>
-      <a href="/golf/lab/pro1" aria-current="page" id="tabPro2">프로 1</a>
-      <a href="/golf/lab/pro" data-jhs-same-tab id="tabPro">프로</a>
-      <a href="/golf/lab/tempo" data-jhs-same-tab id="tabTempo">동작</a>
-      <a href="/golf/analysis" data-jhs-same-tab id="tabAna">분석</a>
-      <a href="/golf/types" data-jhs-same-tab id="tabType">유형</a>
-      <a href="/golf/lab/self" data-jhs-same-tab id="tabSelf">셀프 3D</a>
-    </nav>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=47b4fe9fa612"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -96,22 +88,13 @@
       <div class="g-legend" id="legend"></div>
       <p class="lab-note" id="tNote"></p>
     </section>
-    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/lab/pro1" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a><span>·</span><a href="/tennis/" data-jhs-same-tab data-sp="tennis" data-ko="테니스 랩" data-en="Tennis Lab">테니스 랩</a></nav>
-    <style>.lab-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 22px 0 18px; font-size: 13px; } .lab-foot a { color: var(--v3-mut); text-decoration: none; font-weight: 600; } .lab-foot a:hover { color: var(--v3-acc); } .lab-foot a[aria-current] { color: var(--v3-tx); } .lab-foot span { color: var(--v3-line); }</style>
-    <script>(function () {   // 12-09 랩 맨 아래 = 랩 허브 · 세 종목 랩 (지금 종목 = 밝게) · 글자 = 화면 언어 (KR/EN 버튼 누르면 따라감)
-      const sp = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [])[1];
-      const foot = document.getElementById('labFoot');
-      foot.querySelectorAll('a[data-sp]').forEach(a => { if (a.dataset.sp === sp) a.setAttribute('aria-current', 'page'); });
-      const set = () => { let en = document.documentElement.lang === 'en'; foot.querySelectorAll('a').forEach(a => a.textContent = en ? a.dataset.en : a.dataset.ko); };
-      set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    })();</script>
   </main>
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=75d340be6f4c"></script>
+  <script src="/shared/lab/lab3d.js?v=638268500997"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -300,7 +283,6 @@
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[1] + ' | JHSmotionlab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = t().lead;
-      ['tabImp', 'tabPro2', 'tabPro', 'tabTempo', 'tabAna', 'tabType', 'tabSelf'].forEach((id, i) => $(id).textContent = t().tab[i]);
       $('tAlpha').textContent = t().alpha; $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; $('btnStrobe').textContent = t().strobe[showStrobe ? 0 : 1]; $('btnPersp').textContent = t().persp[persp ? 0 : 1];
       $('hTip').textContent = t().tip; $('tNote').textContent = t().note; legend();
       $('btnPlay').textContent = playing ? t().pause : t().play;

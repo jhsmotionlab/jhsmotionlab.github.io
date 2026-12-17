@@ -80,15 +80,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" aria-label="랩">
-      <a href="/pitching/lab/pro" data-jhs-same-tab id="tabProP">프로</a>
-      <a href="/pitching" data-jhs-same-tab id="tabTempo">동작</a>
-      <a href="/pitching/lab/wrist" data-jhs-same-tab id="tabWrist">손목 길</a>
-      <a href="/pitching/lab/turn" aria-current="page" id="tabTurn">골반·어깨</a>
-      <a href="/pitching/analysis" data-jhs-same-tab id="tabAna">분석</a>
-      <a href="/pitching/types" data-jhs-same-tab id="tabType">유형</a>
-      <a href="/pitching/lab/self" data-jhs-same-tab id="tabSelf">셀프 3D</a>
-    </nav>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=47b4fe9fa612"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
@@ -105,20 +97,11 @@
       <div class="cmp-wrap"><div class="cmp-ttl" id="tCmp"></div><table class="cmp" id="cmp"></table></div>
       <p class="lab-note" id="tNote"></p>
     </section>
-    <nav class="lab-foot" id="labFoot" aria-label="랩 이동"><a href="/" data-jhs-same-tab data-ko="랩 허브" data-en="Lab Hub">랩 허브</a><span>·</span><a href="/pitching" data-jhs-same-tab data-sp="pitching" data-ko="피칭 랩" data-en="Pitching Lab">피칭 랩</a><span>·</span><a href="/batting" data-jhs-same-tab data-sp="batting" data-ko="배팅 랩" data-en="Batting Lab">배팅 랩</a><span>·</span><a href="/golf/" data-jhs-same-tab data-sp="golf" data-ko="골프 랩" data-en="Golf Lab">골프 랩</a><span>·</span><a href="/tennis/" data-jhs-same-tab data-sp="tennis" data-ko="테니스 랩" data-en="Tennis Lab">테니스 랩</a></nav>
-    <style>.lab-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 22px 0 18px; font-size: 13px; } .lab-foot a { color: var(--v3-mut); text-decoration: none; font-weight: 600; } .lab-foot a:hover { color: var(--v3-acc); } .lab-foot a[aria-current] { color: var(--v3-tx); } .lab-foot span { color: var(--v3-line); }</style>
-    <script>(function () {
-      const sp = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [])[1] || 'pitching';
-      const foot = document.getElementById('labFoot');
-      foot.querySelectorAll('a[data-sp]').forEach(a => { if (a.dataset.sp === sp) a.setAttribute('aria-current', 'page'); });
-      const set = () => { let en = document.documentElement.lang === 'en'; foot.querySelectorAll('a').forEach(a => a.textContent = en ? a.dataset.en : a.dataset.ko); };
-      set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    })();</script>
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
-  <script src="/shared/lab/lab3d.js?v=75d340be6f4c"></script>
+  <script src="/shared/lab/lab3d.js?v=638268500997"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -126,7 +109,7 @@
     const AXP = '#34c98b', AXS = '#ff8a3d', SPN = '#ffffff', STAR = '#ffd23f', BODYC = '#8ec5e6';
     const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v));
     const T = {
-      ko: { title: '피칭 랩', close: '닫기', tab: ['프로', '동작', '손목 길', '골반·어깨', '분석', '유형', '셀프 3D'],
+      ko: { title: '피칭 랩', close: '닫기', tab: ['프로', '동작', '손목', '골반·어깨', '분석', '유형', '셀프 3D'],
         lead: (n, s) => `앞발이 땅에 닿는 순간, 어깨는 어디를 향하고 있을까요? 투수 <b>${n} 명</b>의 골반 선·어깨 선을 위에서 겹쳤습니다. 가는 선 = 투수 한 명씩, 굵은 선과 몸 = 평균. 다리 최고점 → 착지 사이 골반은 평균 <b>${Math.round(s.FP.pel[0] - s.PKH.pel[0])}°</b> 열리는데 어깨는 거의 그대로 (<b>${Math.abs(Math.round(s.FP.sh[0] - s.PKH.sh[0]))}°</b> ${s.FP.sh[0] < s.PKH.sh[0] ? '더 닫힘' : '열림'}) — 착지 때 ${s.FP.shClosed} 명 모두 어깨가 아직 닫혀 있습니다.`,
         cam: { top: '위', back: '뒤 위', side: '3루 쪽' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' },
         keys: { PKH: '다리 최고점', FP: '착지', BR: '공 놓기' }, kPel: '골반', kSh: '어깨', kSep: '골반 − 어깨', avg: '평균',
@@ -136,7 +119,7 @@
         cmp: '평균 (°) · 아래 작은 숫자 = 가운데 절반 (25–75 %)', rows: ['골반', '어깨', '골반 − 어깨'],
         note: (n, nL, ms) => `각 = 바로 위에서 내려다본 선 방향. 0° = 선이 홈을 향함 (옆으로 선 자세), + = 홈 쪽으로 열림, 90° = 홈을 정면으로, − = 홈 방향보다 더 닫힘. 골반 선 = 두 엉덩이 점, 어깨 선 = 두 어깨 관절 — 어깨뼈가 뒤로 당겨진 것까지 들어가 흉곽 (가슴통) 회전보다 닫혀 보입니다 (공개 자료의 흉곽 기준 골반-흉곽 차이는 이보다 작음). 투수 ${n} 명, 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼 맞춤. 투수마다 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 (평균 간격 ${ms[0]} · ${ms[1]} · ${ms[2]} ms) 평균. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목.`,
         credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
-      en: { title: 'Pitching Lab', close: 'Close', tab: ['Pro', 'Motion', 'Wrist path', 'Hips & shoulders', 'Analysis', 'Types', 'Self 3D'],
+      en: { title: 'Pitching Lab', close: 'Close', tab: ['Pro', 'Motion', 'Wrist', 'Hips & shoulders', 'Analysis', 'Types', 'Self 3D'],
         lead: (n, s) => `When the front foot lands, where are the shoulders pointing? Hip and shoulder lines of <b>${n} pitchers</b>, overlaid from above. Thin lines = one pitcher each, thick lines and body = average. From peak knee height to foot plant the hips open <b>${Math.round(s.FP.pel[0] - s.PKH.pel[0])}°</b> on average while the shoulders barely move (<b>${Math.abs(Math.round(s.FP.sh[0] - s.PKH.sh[0]))}°</b> ${s.FP.sh[0] < s.PKH.sh[0] ? 'more closed' : 'open'}) — at foot plant all ${s.FP.shClosed} still have closed shoulders.`,
         cam: { top: 'Top', back: 'Back-top', side: '3B side' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' },
         keys: { PKH: 'Peak knee', FP: 'Foot plant', BR: 'Release' }, kPel: 'Hips', kSh: 'Shoulders', kSep: 'Hips − shoulders', avg: 'average',
@@ -267,9 +250,8 @@
       $('legend').innerHTML = t().legend.map(([c, s]) => c === 'thin' || c === 'thick' ? `<span><i class="${c === 'thin' ? 'thin' : ''}" style="border-color:#8a94a8"></i>${s}</span>` : `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
     }
     function texts() {
-      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[2] + ' | JHSmotionlab';
+      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[3] + ' | JHSmotionlab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close;
-      ['tabProP', 'tabTempo', 'tabWrist', 'tabTurn', 'tabAna', 'tabType', 'tabSelf'].forEach((id, i) => $(id).textContent = t().tab[i]);
       $('hTip').textContent = t().tip; $('btnPersp').textContent = t().persp; $('tAlpha').textContent = t().alpha; $('btnAll').textContent = t().all[showAll ? 0 : 1];
       $('tCmp').textContent = t().cmp; legend();
       $('btnPlay').textContent = playing ? t().pause : t().play;
@@ -280,7 +262,7 @@
     document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
     addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
     texts();
-    fetch('/shared/lab/turn_pitching.json?v=20261213a').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+    fetch('/shared/lab/turn_pitching.json?v=20261217a').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
       D = m; N = m.body.length;
       G.size(); GF.size(); GB.size(); texts();
       const q = new URLSearchParams(location.search);

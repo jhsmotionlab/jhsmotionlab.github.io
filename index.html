@@ -321,7 +321,7 @@
     .sport-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
     .sport-row h2 { margin: 0; font-size: 1.05rem; color: #f8fafc; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sport-row .ver { font-size: .72rem; font-weight: 600; color: #94a3b8; border: 1px solid rgba(148, 163, 184, .3); border-radius: 99px; padding: 1px 7px; }
-    .sport-row p { margin: 4px 0 0; color: #94a3b8; font-size: .86rem; line-height: 1.5; }
+    .sport-row p { margin: 10px 0 0; color: #94a3b8; font-size: .86rem; line-height: 1.5; }
     .sport-row .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .sport-row .acts a { text-decoration: none; font-size: .86rem; font-weight: 700; border-radius: 10px; padding: 8px 12px; white-space: nowrap; }
     .sport-row .go { background: var(--c); color: #0b1120; }
@@ -353,6 +353,11 @@
       .hero3d { height: 240px; }
       .brand-subtitle { display: none; }   /* 폰: 제목만 한 줄 */
       .sport-row { grid-template-columns: 56px 1fr; } .sport-row .acts { grid-column: 1 / -1; justify-content: flex-start; }
+      /* 12-17 사용자: 폰 = 위 큰 3D 빼고 카드 그림을 크게 */
+      .hero3d { display: none; }
+      .sport-row { grid-template-columns: 124px 1fr; gap: 6px 12px; padding: 12px 14px 12px 16px; }
+      .sport-row canvas.mini { width: 124px; height: 124px; border-radius: 14px; }   /* 12-17 정사각 = 투구·서브처럼 옆으로 긴 동작도 크게 */
+      .sport-row h2 a.sub { display: none; }   /* 12-17 사용자: 폰 = 랩 버튼만 (프로 분석·게임·사용자 분석은 랩 탭에서) */
     }
   </style>
 </head>
@@ -423,15 +428,15 @@
       { id: 'Pitching', ver: 'pitching_version', c: '#38bdf8', href: '/pitching/analysis', home: '/pitching',
         ko: ['피칭 AI 스튜디오', '프로 투수 3D로 세트부터 릴리스까지 템포를 익히고, 내 투구도 분석해 보세요'],
         en: ['Pitching AI Studio', 'Learn the tempo from set to release on a pro pitcher in 3D, then analyze your own pitch'],
-        nm: { ko: '피칭', en: 'Pitching' }, game: { href: '/pitching?step=3', ko: '템포 게임', en: 'Tempo game' } },   // 11-12 사용자: 유형 보기를 포털에
+        nm: { ko: '피칭', en: 'Pitching' }, game: { href: '/pitching?step=3', ko: '템포 게임', en: 'Tempo game' }, pro: '/pitching/lab/pro' },   // 11-12 사용자: 유형 보기를 포털에
       { id: 'Batting', ver: 'batting_version', c: '#f59e0b', href: '/batting/analysis', home: '/batting',
         ko: ['배팅 AI 스튜디오', '타자 눈으로 투수 공에 타이밍을 맞혀 보고, 내 스윙도 분석해 보세요'],
         en: ['Batting AI Studio', "Time the pitch from the hitter's eye, then analyze your own swing"],
-        nm: { ko: '배팅', en: 'Batting' }, game: { href: '/batting?step=3', ko: '타이밍 게임', en: 'Timing game' } },
+        nm: { ko: '배팅', en: 'Batting' }, game: { href: '/batting?step=3', ko: '타이밍 게임', en: 'Timing game' }, pro: '/batting/lab/pro' },
       { id: 'Golf', ver: 'golf_version', c: '#a78bfa', href: '/golf/analysis', home: '/golf/',
         ko: ['골프 AI 스튜디오', '투어 프로 드라이버 스윙을 3D로 돌려 보고, 내 스윙도 분석해 보세요'],
         en: ['Golf AI Studio', "Rotate a tour pro's driver swing in 3D, then analyze your own swing"],   // 11-12 사용자: 3D 스윙 뷰어 버튼 뺌
-        nm: { ko: '골프', en: 'Golf' }, game: { href: '/golf/lab/tempo?step=3', ko: '템포 게임', en: 'Tempo game' } },
+        nm: { ko: '골프', en: 'Golf' }, game: { href: '/golf/lab/tempo?step=3', ko: '템포 게임', en: 'Tempo game' }, pro: '/golf/lab/pro' },
       { id: 'Tennis', ver: 'platform_version', c: '#34d399', href: '/tennis/', home: '/tennis/',   // 12-16 테니스 = 랩만 (서브 3D, 분석 앱 없음)
         ko: ['테니스 랩', '서브를 3D로 돌려 보며 토스부터 임팩트까지 팔과 라켓의 길을 보세요'],
         en: ['Tennis Lab', 'Rotate a serve in 3D and follow the arm and racket from toss to impact'],
@@ -452,7 +457,7 @@
       document.querySelectorAll('.lang-sw button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
       document.getElementById('sportList').innerHTML = SPORTS.map((x) => `<div class="sport-row" style="--c:${x.c}">
       <canvas class="mini" data-sport="${x.id.toLowerCase()}" data-c="${x.c}" aria-hidden="true"></canvas>
-      <div><h2><a class="ttl" id="btnGo${x.id}" href="${x.home}">${esc(x.nm[lang] + (lang === 'en' ? ' Lab' : ' 랩'))}</a><a class="sub" href="${x.game.href}">${esc(x.game[lang])}</a></h2><p>${esc(x[lang][1])}</p></div></div>`).join('');
+      <div><h2><a class="ttl" id="btnGo${x.id}" href="${x.home}">${esc(x.nm[lang] + (lang === 'en' ? ' Lab' : ' 랩'))}</a>${x.pro ? `<a class="sub" href="${x.pro}">${lang === 'en' ? 'Pro analysis' : '프로 분석'}</a>` : ''}<a class="sub" href="${x.game.href}">${esc(x.game[lang])}</a>${x.pro ? `<a class="sub" href="${x.href}">${lang === 'en' ? 'My analysis' : '사용자 분석'}</a>` : ''}</h2><p>${esc(x[lang][1])}</p></div></div>`).join('');
       if (VER) fillVer();
     }
     function fillVer() {
@@ -499,6 +504,7 @@
         cv.addEventListener('dblclick', () => { VIEW.user = false; VIEW.el = 10; });
       }
 
+      const PHONE = window.matchMedia('(max-width: 640px)');
       function pose(s, f) {                       // f = 장 번호 (소수) → [[x, y, z] m × 14]
         const n = s.n, i = Math.max(0, Math.min(n - 1, Math.floor(f))), j = Math.min(n - 1, i + 1), a = Math.min(1, Math.max(0, f - i)), A = s.x[i], B = s.x[j], P = [];
         for (let k = 0; k < 14; k++) P.push([0, 1, 2].map((c) => (A[k * 3 + c] * (1 - a) + B[k * 3 + c] * a) / 100));
@@ -547,7 +553,21 @@
         if (!W || !H) return;
         g.clearRect(0, 0, W, H);
         const yaw = yawDeg * Math.PI / 180, el = (elDeg === undefined ? 10 : elDeg) * Math.PI / 180, cy_ = Math.cos(yaw), sy = Math.sin(yaw);
-        const sc = H * (big ? 0.7 : 0.8) / 2.05, cx = W / 2, gy = H * (big ? 0.9 : 0.93);
+        const tall = !big && PHONE.matches;   /* 12-17 폰 카드 칸 = 종목마다 동작 전체 (몸 + 도구, 모든 장) 를 자료에서 재어 꼭 맞게 */
+        let sc = big ? H * 0.7 / 2.05 : H * 0.8 / 2.05, cx = W / 2, gy = big ? H * 0.9 : H * 0.93;
+        if (tall) {
+          const k = yawDeg + ',' + elDeg;
+          if (!s._bb || s._bb.k !== k) {
+            let x0 = 1e9, x1 = -1e9, v0 = 1e9, v1 = -1e9;
+            const ce = Math.cos(el), se = Math.sin(el);
+            const add = (p) => { const xr = p[0] * cy_ - p[1] * sy, v = p[2] * ce + (p[0] * sy + p[1] * cy_) * se; x0 = Math.min(x0, xr); x1 = Math.max(x1, xr); v0 = Math.min(v0, v); v1 = Math.max(v1, v); };
+            for (let ff = 0; ff < s.n; ff++) { pose(s, ff).forEach(add); const tl = toolAt(s, ff); if (tl) { add(tl[0]); add(tl[1]); } }
+            s._bb = { k, x0, x1, v0, v1 };
+          }
+          const b = s._bb;
+          sc = Math.min(W * 0.94 / (b.x1 - b.x0), H * 0.94 / (b.v1 - b.v0));
+          cx = W / 2 - sc * (b.x0 + b.x1) / 2; gy = H / 2 + sc * (b.v0 + b.v1) / 2;
+        }
         const zc = big ? 0.95 : 0;   // 큰 화면 = 몸 가운데 (높이 0.95 m) 를 축으로 돌림 (내려다봐도 화면 가운데)
         const pj = (p) => { const xr = p[0] * cy_ - p[1] * sy, yr = p[0] * sy + p[1] * cy_; return [cx + xr * sc, (big ? H * 0.55 : gy) - ((p[2] - zc) * Math.cos(el) + yr * Math.sin(el)) * sc, yr]; };
         const P = pose(s, f), Q = P.map(pj);

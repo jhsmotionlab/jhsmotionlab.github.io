@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>타자 유형 | JHSmotionlab</title>
+  <title>배팅 랩 · 유형 | JHSmotionlab</title>
   <meta name="description" content="배팅 AI 스튜디오가 비교에 쓰는 타자 유형 전체를 3D 픽토그램으로 봅니다">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
   <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
   <link rel="stylesheet" href="/batting/static/css/style.css?v=bec463865889">
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=af8c25c04414">
-  <link rel="stylesheet" href="/shared/css/type_gallery.css?v=1ec1b60b7dd4">
+  <link rel="stylesheet" href="/shared/css/type_gallery.css?v=c0006c71d131">
   <style>.lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; } .lab-tabs::-webkit-scrollbar { display: none; }
     .lab-tabs a { flex: none; white-space: nowrap; padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--v3-mut); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
     .lab-tabs a[aria-current="page"] { color: var(--v3-tx); border-bottom-color: var(--v3-acc); }</style>
@@ -20,7 +20,7 @@
   <header class="app-header">
     <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
       <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_batting.svg?v=20261112" alt=""></div>
-      <div class="brand-info"><h1 id="tTitle">타자 유형</h1></div>
+      <div class="brand-info"><h1 id="tTitle">배팅 랩</h1></div>
     </a>
     <div class="header-right-actions">
       <div class="lang-toggle-wrap" title="언어 선택 / Language">
@@ -32,22 +32,19 @@
   </header>
 
   <main class="v3-main tp-wide">
-    <nav class="lab-tabs" id="labTabsT" aria-label="랩"><a href="/batting/lab/pro" data-jhs-same-tab data-ko="프로" data-en="Pro">프로</a><a href="/batting" data-jhs-same-tab data-ko="동작" data-en="Motion">동작</a><a href="/batting/analysis" data-jhs-same-tab data-ko="분석" data-en="Analysis">분석</a><a href="/batting/types" aria-current="page" data-ko="유형" data-en="Types">유형</a><a href="/batting/lab/self" data-jhs-same-tab data-ko="셀프 3D" data-en="Self 3D">셀프 3D</a></nav>
-    <script>(function () { const n = document.getElementById('labTabsT'); const set = () => { const en = document.documentElement.lang === 'en'; n.querySelectorAll('a').forEach(a => a.textContent = en ? a.dataset.en : a.dataset.ko); };   // 12-09 유형 화면도 랩 탭 줄
-      set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); })();</script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=47b4fe9fa612"></script>
 
     <p class="v3-lead" id="tLead"></p>
     <nav class="tp-strip" id="tpStrip"></nav>
     <div id="tpBody"></div>
     <p class="tp-hint" id="tHint"></p>
-    <div class="v3-links" style="margin-top:18px"><a href="/batting" data-jhs-same-tab id="tBack">배팅 랩으로</a></div>
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
   <script src="/shared/js/type_picto.js?v=68d1f36e639b"></script>
-  <script src="/shared/js/type_gallery.js?v=8b82b75cc735"></script>
+  <script src="/shared/js/type_gallery.js?v=1ed8a5d75081"></script>
   <script>
   /* 배팅 설정: 시점 (x 투수 쪽 · y 우타 기준 · z 위, 앱 촬영 = 가슴 쪽) · 유형이 둘뿐이라 막대 = 정해 둔 범위 안 위치 */
   (function () {
@@ -68,7 +65,7 @@
                 [t.rTempo, `${m.seg_dur_s[0].toFixed(2)} ${t.s}`]].concat(ty.n > 1 ? [[t.rN, t.n(ty.n)]] : []);
       },
       texts: {
-        ko: { title: '타자 유형', close: '닫기', back: '배팅 랩으로',
+        ko: { title: '배팅 랩', page: '유형', close: '닫기', back: '배팅 랩으로',
           lead: '배팅 분석에서 비교에 쓰는 타자 유형입니다. 분석하면 컨택 때 몸통 기울기가 가장 가까운 유형과 자동으로 겹쳐 보여 주고, 결과 화면에서 다른 유형으로 바꿀 수 있습니다.',
           view: ['정면', '포수 쪽', '투수 쪽'], speed: ['느리게', '실제'], trail: ['잔상 끔', '잔상'],
           tilt: '몸통 기울기', lift: '앞발 들기', stride: '보폭', small: '작음', big: '큼', lo: '낮음', mid: '중간', hi: '높음', sh: '짧음', lg: '김',
@@ -76,7 +73,7 @@
           rTilt: '몸통 기울기 (컨택 때, 포수 쪽)', rLift: '앞발 들기 (키 대비)', rStride: '보폭 (키 대비)', rTempo: '로드 → 힐 플랜트', rN: '이 유형',
           n: n => `타자 ${n} 명 평균`, s: '초', models: n => `이 유형 안 모델 ${n} 개`, model: '모델',
           note: '숫자는 느낌을 잡기 위한 대략값입니다. 내 영상을 분석하면 내 키·템포에 맞춰 이 동작을 겹쳐 보여 줍니다.' },
-        en: { title: 'Hitter Types', close: 'Close', back: 'Back to batting lab',
+        en: { title: 'Hitting Lab', page: 'Types', close: 'Close', back: 'Back to batting lab',
           lead: 'The hitter types used for comparison. Your analysis is overlaid with the type whose trunk tilt at contact is closest to yours, and you can switch types on the result screen.',
           view: ['Front', 'Catcher', 'Pitcher'], speed: ['Slow', 'Real'], trail: ['No trail', 'Trail'],
           tilt: 'Trunk tilt', lift: 'Leg lift', stride: 'Stride', small: 'Small', big: 'Big', lo: 'Low', mid: 'Mid', hi: 'High', sh: 'Short', lg: 'Long',

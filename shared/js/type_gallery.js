@@ -155,10 +155,10 @@ window.TypeGallery = function (cfg) {
 
   function texts() {
     document.documentElement.lang = lang;
-    $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tBack').textContent = t().back; $('tLead').textContent = t().lead;
+    $('tTitle').textContent = t().title; $('tClose').textContent = t().close; if ($('tBack')) $('tBack').textContent = t().back;   /* 12-17 아래 '랩으로' 링크 뺌 (위 탭 줄·랩 허브) */ $('tLead').textContent = t().lead;
     $('tHint').textContent = t().hint;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-    document.title = t().title + ' | JHSmotionlab';
+    document.title = t().title + (t().page ? ' · ' + t().page : '') + ' | JHSmotionlab';   // 12-17 제목 = 종목 랩 · 유형
   }
   async function init() {
     texts();
