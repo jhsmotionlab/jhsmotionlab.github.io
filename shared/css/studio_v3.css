@@ -147,7 +147,7 @@ body.v3 .app-header > .v3-again-hd { margin-left: auto; padding: 6px 12px; font-
 .v3-report footer { font-size: 11.5px; color: var(--v3-mut); text-align: center; margin-top: 26px; line-height: 1.8; }
 .v3-report footer a { color: var(--v3-mut); }
 @media print { body.v3 { background: #fff !important; } }
-@media (min-width: 900px) { .v3-main { max-width: 640px; } }
+@media (min-width: 820px) { .v3-main { max-width: clamp(560px, calc(100vw - 260px), 640px); } }   /* 12-17 창 820→900 px 사이 폭이 부드럽게 늘어남 (전엔 900 px 에서 560→640 툭 바뀜, 사용자) */
 
 /* 11-10 주요 지표 점수 (StudioV3.scores) — 나 = 하늘색 점 · 유형 = 호박색 눈금 · 가운데 = 프로 평균 50 */
 .v3-sc { display: grid; gap: 18px; }

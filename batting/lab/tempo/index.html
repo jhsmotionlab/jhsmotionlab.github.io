@@ -13,7 +13,7 @@
   window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [, 'pitching'])[1];   // 12-03 세 종목 (종목 = 주소)
   document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
   </script>
-  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=af8c25c04414">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
   <style>
     /* 12-02 피칭 랩 첫 탭 = 템포 게임 (유형 A 모델 하나, SET~FIN). 두 번째 탭 = 셀프 3D 생성 (/{종목}/lab/self)
        12-03 골프 (유형 A, 어드레스~피니시, 채 = 원본 결과 채 3D) · 배팅 (컨택, 스탠스~콘택트 뒤 0.15 초 — 힐 플랜트 소리는 콘택트와 0.13 초라 뺌) 도 같은 화면 — 종목 설정 = 아래 CFG
@@ -74,7 +74,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=406fac6b5e9e"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=370192c7a22a"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar steps" style="margin-top:0"><div class="lab-seg" id="segStep" role="group"></div></div>
