@@ -33,7 +33,12 @@
       + '.app-header .hub-link{display:inline-flex;align-items:center;gap:3px}'
       + '.app-header .hub-link .hub-arr{width:17px;height:17px;flex:none;margin-left:-3px}'
       + '.app-header .hub-link:hover{color:var(--v3-acc,#38bdf8)}'
-      + '@media (max-width:380px){.app-header .hub-link{font-size:12px;padding:6px 0}}';   /* 좁은 폰 = 조금 작게 */
+      + '.lab-tabs-wrap{position:relative;margin:0 0 12px}.lab-tabs-wrap .lab-tabs{margin:0}'
+      + '.lab-tabs-wrap .lt-arr{position:absolute;top:0;bottom:1px;width:34px;border:0;padding:0;cursor:pointer;color:var(--v3-tx,#eef2f8);font-size:20px;line-height:1;display:none;z-index:2}'
+      + '.lab-tabs-wrap .lt-arr.l{left:0;background:linear-gradient(to right,var(--v3-bg,#0b1120) 55%,transparent);text-align:left;padding-left:4px}'
+      + '.lab-tabs-wrap .lt-arr.r{right:0;background:linear-gradient(to left,var(--v3-bg,#0b1120) 55%,transparent);text-align:right;padding-right:4px}'
+      + '.lab-tabs-wrap .lt-arr.on{display:block}.lab-tabs-wrap .lt-arr:hover{color:var(--v3-acc,#38bdf8)}'
+      + '@media (max-width:380px){.app-header .hub-link{font-size:12px;padding:6px 0}}';   /* 12-17 넘치면 양 끝 화살표 (PC 좁은 창 = 터치 밀기 없음, 사용자) */   /* 좁은 폰 = 조금 작게 */
     document.head.appendChild(s);
   }
   function render(nav) {
@@ -50,6 +55,24 @@
       });
     });
     if (cur) nav.scrollLeft = Math.max(0, cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
+    arrows(nav);
+  }
+  // 12-17 넘칠 때 양 끝 화살표 (누르면 한 화면의 70 % 밀기) · 마우스 휠 = 옆으로
+  function arrows(nav) {
+    let w = nav.parentElement;
+    if (!w || !w.classList.contains('lab-tabs-wrap')) {
+      w = document.createElement('div'); w.className = 'lab-tabs-wrap'; nav.parentNode.insertBefore(w, nav); w.appendChild(nav);
+      ['l', 'r'].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lt-arr ' + k; b.textContent = k === 'l' ? '‹' : '›'; b.setAttribute('aria-label', k === 'l' ? '앞 탭' : '뒤 탭');
+        b.onclick = () => nav.scrollBy({ left: (k === 'l' ? -1 : 1) * nav.clientWidth * .7, behavior: 'smooth' }); w.appendChild(b); });
+      nav.addEventListener('scroll', () => upd(nav), { passive: true });
+      nav.addEventListener('wheel', e => { if (nav.scrollWidth > nav.clientWidth + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); nav.scrollLeft += e.deltaY; } }, { passive: false });
+    }
+    upd(nav);
+  }
+  function upd(nav) {
+    const w = nav.parentElement; if (!w || !w.classList.contains('lab-tabs-wrap')) return;
+    const x = nav.scrollLeft, mx = nav.scrollWidth - nav.clientWidth;
+    w.querySelector('.lt-arr.l').classList.toggle('on', x > 2); w.querySelector('.lt-arr.r').classList.toggle('on', x < mx - 2);
   }
   function hub() {   // 12-17 사용자: 언어 스위치 왼쪽
     const box = document.querySelector('.app-header .header-right-actions'); if (!box) return;
@@ -63,7 +86,7 @@
     const navs = document.querySelectorAll('nav[data-lab-tabs]'); if (!navs.length) return;
     const all = () => navs.forEach(render); all();
     new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    window.addEventListener('resize', () => navs.forEach(n => { const c = n.querySelector('a[aria-current]'); if (c) n.scrollLeft = Math.max(0, c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2); }));
+    window.addEventListener('resize', () => navs.forEach(n => { const c = n.querySelector('a[aria-current]'); if (c) n.scrollLeft = Math.max(0, c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2); upd(n); }));
   }
   window.JHSLabTabs = { TABS, render };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
