@@ -555,17 +555,22 @@
         const yaw = yawDeg * Math.PI / 180, el = (elDeg === undefined ? 10 : elDeg) * Math.PI / 180, cy_ = Math.cos(yaw), sy = Math.sin(yaw);
         const tall = !big && PHONE.matches;   /* 12-17 폰 카드 칸 = 종목마다 동작 전체 (몸 + 도구, 모든 장) 를 자료에서 재어 꼭 맞게 */
         let sc = big ? H * 0.7 / 2.05 : H * 0.8 / 2.05, cx = W / 2, gy = big ? H * 0.9 : H * 0.93;
-        if (tall) {
-          const k = yawDeg + ',' + elDeg;
-          if (!s._bb || s._bb.k !== k) {
-            let x0 = 1e9, x1 = -1e9, v0 = 1e9, v1 = -1e9;
-            const ce = Math.cos(el), se = Math.sin(el);
-            const add = (p) => { const xr = p[0] * cy_ - p[1] * sy, v = p[2] * ce + (p[0] * sy + p[1] * cy_) * se; x0 = Math.min(x0, xr); x1 = Math.max(x1, xr); v0 = Math.min(v0, v); v1 = Math.max(v1, v); };
-            for (let ff = 0; ff < s.n; ff++) { pose(s, ff).forEach(add); const tl = toolAt(s, ff); if (tl) { add(tl[0]); add(tl[1]); } }
-            s._bb = { k, x0, x1, v0, v1 };
-          }
-          const b = s._bb;
-          sc = Math.min(W * 0.94 / (b.x1 - b.x0), H * 0.94 / (b.v1 - b.v0));
+        if (tall) {   /* 12-17 사용자: 종목마다 몸 크기 비슷하게 → 배율 = 네 종목 중 가장 작은 꼭 맞춤 배율 하나 (동작 넓은 골프·테니스 기준), 위치만 종목마다 가운데 */
+          const bbOf = (q) => {
+            const k = yawDeg + ',' + elDeg;
+            if (!q._bb || q._bb.k !== k) {
+              let x0 = 1e9, x1 = -1e9, v0 = 1e9, v1 = -1e9;
+              const ce = Math.cos(el), se = Math.sin(el);
+              const add = (p) => { const xr = p[0] * cy_ - p[1] * sy, v = p[2] * ce + (p[0] * sy + p[1] * cy_) * se; x0 = Math.min(x0, xr); x1 = Math.max(x1, xr); v0 = Math.min(v0, v); v1 = Math.max(v1, v); };
+              for (let ff = 0; ff < q.n; ff++) { pose(q, ff).forEach(add); const tl = toolAt(q, ff); if (tl) { add(tl[0]); add(tl[1]); } }
+              q._bb = { k, x0, x1, v0, v1 };
+            }
+            return q._bb;
+          };
+          const fit = (b) => Math.min(W * 0.94 / (b.x1 - b.x0), H * 0.94 / (b.v1 - b.v0));
+          const b = bbOf(s);
+          sc = fit(b);
+          if (D) Object.values(D).forEach((q) => { if (q && q.x && q.n) sc = Math.min(sc, fit(bbOf(q))); });
           cx = W / 2 - sc * (b.x0 + b.x1) / 2; gy = H / 2 + sc * (b.v0 + b.v1) / 2;
         }
         const zc = big ? 0.95 : 0;   // 큰 화면 = 몸 가운데 (높이 0.95 m) 를 축으로 돌림 (내려다봐도 화면 가운데)
