@@ -155,9 +155,9 @@
             `사람째 빼고 시험: 평균 ${M.loo[0]} cm → 이벤트 골반·몸통·다리 고정 ${M.loo[1]} cm (관절 평균 오차)`, '이벤트 = 손 높이로 자동 (테이크어웨이·다운스윙 = 손이 골반 높이 또는 어드레스 손 + 10 cm), 임팩트 = 자료의 영상 임팩트 시각 (30 fps, 센서보다 ~50 ms 이름) ±0.1 s 안에서 손이 어드레스 자리에 가장 가까운 순간 · 센서 방향이 틀린 스윙·이벤트 못 찾은 스윙은 뺌',
             '슬라이더 끝 = 1–99 % 범위를 조금 넓힘 · 스탠스 폭 = 센서 뼈대 발목 사이라 실제보다 좁게 나옴 (사람마다 가운데값 18–41 cm) · 다리 센서가 튄 스윙 (스탠스가 그 사람 가운데값에서 8 cm 넘게 벗어남) 뺌'],
           base: ['연동 = 함께 나타난 경향이지 원인·효율이 아님', '채 없음 · 궤적 = 두 손목 가운데', '어깨·골반 폭 = 다른 랩 페이지 비율로 그림 · 앞발 = 늘 땅에 고정, 뒷발 = 임팩트까지 고정', '머리 = 표시용 (몸통 위 마디를 곧게 이어 그림, 고개 움직임 아님)'] },
-        how: '움직인 값 = 고정 (주황) · 이름 누르면 풀기 · 이벤트 이름 누르면 그 이벤트 모두 풀기 · 회전 + = 열림 (타깃 쪽), 어드레스 두 발 선 = 0° · 뒷팔꿈치 높이 90° = 어깨선 높이 · 허리 젖힘 + = 가슴이 뒤로',
+        how: '움직인 값 = 고정 (주황) · 이름 누르면 풀기 · 이벤트 이름 누르면 그 이벤트 모두 풀기 · 회전 = 어드레스에서 돌아간 양 (+ = 타깃 쪽) · 뒷팔꿈치 높이 90° = 어깨선 높이 · 허리 젖힘 + = 가슴이 뒤로',
         legend: [['#7fb4ff', '손목 중심 궤적'], ['#ff9a3c', '뒷팔꿈치 궤적'], ['#3fd18a', '골반선'], ['#ff6fae', '어깨선'], ['#ffffff', '이벤트 자리 (점)']],
-        note: (g, M) => (`자료: MultiSenseGolf (Oh 외, Harvard Dataverse doi:10.7910/DVN/LCCLLW, CC0 1.0) ${M.people} 명 ${M.n} 스윙`) + ` · 평균 + 주성분 ${K} 개 정규분포의 조건부 평균 · 앞 굽힘·옆 기울기 = 몸 기준, 회전 = 땅 기준 · 손목 = 뒷어깨 기준 몸통 좌표` },
+        note: (g, M) => (`자료: MultiSenseGolf (Oh 외, Harvard Dataverse doi:10.7910/DVN/LCCLLW, CC0 1.0) ${M.people} 명 ${M.n} 스윙`) + ` · 평균 + 주성분 ${K} 개 정규분포의 조건부 평균 · 앞 굽힘·옆 기울기 = 몸 기준, 회전 = 땅 위, 어드레스에서 돌아간 양 · 손목 = 뒷어깨 기준 몸통 좌표` },
       en: { title: 'Golf Lab', page: 'Linked-motion model',
         grp: { pro: 'Linked 1 · Pros & coaches', am: 'Linked 2 · Amateurs' },
         lead: g => `<b>Golf swing linked-motion model ${{ pro: 1, am: 2 }[g]}</b> (address → finish). Move an event value to pin it; the rest of the whole-body motion fills in by the <b>trends seen together</b> in ${{ pro: 'sensor-suit swings of 8 pros & teaching pros', am: 'sensor-suit swings of 16 amateur golfers' }[g]}.`,
@@ -171,12 +171,12 @@
             `Leave-one-golfer-out: average ${M.loo[0]} cm → with event hip/trunk/leg pinned ${M.loo[1]} cm (mean joint error)`, 'Events found from hand height (takeaway/downswing = hands at pelvis height or address hands + 10 cm), impact = within ±0.1 s of the video impact time in the data (30 fps, ~50 ms early vs sensors), the moment the hands are closest to their address spot · swings with wrong sensor heading or no events dropped',
             'Slider ends = 1–99 % range, widened a little · stance width = between sensor-skeleton ankles, narrower than real (per-golfer medians 18–41 cm) · swings with leg-sensor jumps (stance > 8 cm from that golfer\'s median) dropped'],
           base: ['Links = trends seen together, not causes or efficiency', 'No club · path = midpoint of both wrists', 'Shoulder/hip widths drawn with the other lab pages\' proportions · lead foot always pinned, trail foot pinned until impact', 'Head = display only (drawn straight on from the upper trunk, not real head motion)'] },
-        how: 'Moved value = pinned (orange) · tap its name to release · tap an event name to release that event · turn + = open (toward target), address foot line = 0° · trail elbow height 90° = shoulder line · spine arch + = chest back',
+        how: 'Moved value = pinned (orange) · tap its name to release · tap an event name to release that event · turn = amount turned from address (+ = toward target) · trail elbow height 90° = shoulder line · spine arch + = chest back',
         legend: [['#7fb4ff', 'Wrist-midpoint path'], ['#ff9a3c', 'Trail elbow path'], ['#3fd18a', 'Hip line'], ['#ff6fae', 'Shoulder line'], ['#ffffff', 'Event spots (dots)']],
-        note: (g, M) => (`Data: MultiSenseGolf (Oh et al., Harvard Dataverse doi:10.7910/DVN/LCCLLW, CC0 1.0), ${M.people} golfers, ${M.n} swings`) + ` · conditional mean of a Gaussian (mean + ${K} components) · flex/tilt = body frame, turns = ground frame · wrist = from trail shoulder in trunk frame` } };
+        note: (g, M) => (`Data: MultiSenseGolf (Oh et al., Harvard Dataverse doi:10.7910/DVN/LCCLLW, CC0 1.0), ${M.people} golfers, ${M.n} swings`) + ` · conditional mean of a Gaussian (mean + ${K} components) · flex/tilt = body frame, turns = ground frame, change from address · wrist = from trail shoulder in trunk frame` } };
     const t = () => T[lang];
     // 12-17 자료 묶음: 연동 1 = 투어 프로 8 명 (영상 3D, 드라이버·아이언) · 2 = 프로·티칭 8 명 · 3 = 일반 16 명 (MultiSenseGolf 센서, 아이언)
-    const DG = { pro: 'model_golf_pro.json?v=20261217b', am: 'model_golf_am.json?v=20261217b' };
+    const DG = { pro: 'model_golf_pro.json?v=20261218a', am: 'model_golf_am.json?v=20261218a' };
     const q0 = new URLSearchParams(location.search);   // ?g=pro&key=TOP&cam=back&club=1&pin=TOP.srot:-100 (확인·공유용)
     let grp = DG[q0.get('g')] ? q0.get('g') : 'pro', first = true;
 
@@ -198,6 +198,11 @@
     }
     let REF = {};   // 이벤트·지표 평균값 (각도 감김 기준)
     function metric(k, F, e) { const x = MET[k](F); return ANGK.has(k) ? REF[e][k] + wrap(x - REF[e][k]) : x; }
+    // 12-18 회전 막대 = 어드레스에서 돌아간 양: 모델 벡터 끝 칸 (M.xk, 라디안) 으로 고정 → 원자료 관계 그대로 (발 선 기준 각도는 어드레스 어긋남 몫이 섞여 어깨↔골반 관계 부풀림)
+    let XI = {}; const DEG = 180 / Math.PI;
+    const isX = (e, k) => !!(XI[e] && XI[e][k] != null);
+    function rel(k, v, e) { const x = MET[k](frame(v, EV[e])) - MET[k](frame(v, EV.ADDR)); return REF[e][k] + wrap(x - REF[e][k]); }   // 몸 그림의 돌아간 양
+    function mval(k, v, e) { return isX(e, k) ? rel(k, v, e) : metric(k, frame(v, EV[e]), e); }
     // 조건부 평균: 행 = { i: [자리], w: [무게], y, s } → 평균 + Σ Aᵀ (A Σ Aᵀ + S)⁻¹ (y − A 평균), Σ = Pᵀ Λ P + res I
     function solve(A, b) { const n = b.length; A = A.map((r, i) => [...r, b[i]]);
       for (let i = 0; i < n; i++) { let p = i; for (let j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j; [A[i], A[p]] = [A[p], A[i]];
@@ -222,12 +227,24 @@
       const yl = y - g0 + i.reduce((s, ii, q) => s + w[q] * v[ii], 0);
       return { i, w, y: yl, s: SL[k][2] === 'cm' ? 2 : 2 };
     }
+    function linRel(v, e, k, y) {   // 몸 그림 돌아간 양 (이벤트 + 어드레스 두 장) 선형화
+      const g0 = rel(k, v, e), pr = [], vv = Float64Array.from(v);
+      for (const ti of [EV.ADDR, EV[e]]) { const b = ti * NF; for (let d = 0; d < NF; d++) { const h = 1e-4; vv[b + d] += h; const gr = (rel(k, vv, e) - g0) / h; vv[b + d] -= h; if (Math.abs(gr) > 1e-6) pr.push([b + d, gr]); } }
+      pr.sort((a, b) => a[0] - b[0]); const i = pr.map(q => q[0]), w = pr.map(q => q[1]);
+      return { i, w, y: y - g0 + i.reduce((s, ii, q) => s + w[q] * v[ii], 0), s: 2 };
+    }
+    const slotRow = (e, k, y) => ({ i: [XI[e][k]], w: [DEG], y, s: 2 });
     const st = {};
     function solveState() {
       const pins = []; for (const e in EVS) for (const k of EVS[e]) if (st[e][k].on) pins.push([e, k, st[e][k].v]);
       const cr = (club === 'mix' || M.club == null) ? [] : [{ i: [M.club], w: [1], y: +club, s: .05 }];   // 클럽 칸 고정 (0 드라이버 · 1 아이언)
       let v = Float64Array.from(mu); if (!pins.length && !cr.length) return v;
-      v = condition(cr); for (let it = 0; it < (pins.length ? 4 : 0); it++) v = condition(cr.concat(pins.map(([e, k, y]) => linRow(v, e, k, y))));
+      const xp = pins.filter(([e, k]) => isX(e, k)), op = pins.filter(([e, k]) => !isX(e, k)), base = cr.concat(xp.map(([e, k, y]) => slotRow(e, k, y)));
+      v = condition(base); for (let it = 0; it < (op.length ? 4 : 0); it++) v = condition(base.concat(op.map(([e, k, y]) => linRow(v, e, k, y))));
+      if (xp.length) {   // 2 단계: 몸 그림 회전을 칸 값 (고정 값 · 나머지 = 1 단계 예측) 에 맞춤
+        const tg = []; for (const e in XI) for (const k in XI[e]) { const p = xp.find(q => q[0] === e && q[1] === k); tg.push([e, k, p ? p[2] : v[XI[e][k]] * DEG]); }
+        for (let it = 0; it < 4; it++) v = condition(base.concat(op.map(([e, k, y]) => linRow(v, e, k, y)), tg.map(([e, k, y]) => linRel(v, e, k, y))));
+      }
       return v;
     }
     // 발 고정 (디딘 구간) + 두 마디 IK (무릎 방향 유지)
@@ -342,11 +359,11 @@
     let lastV = null;
     function recompute() { pend = false; const v = solveState(); lastV = v; build(v); syncSliders(v); draw(); }
     // 12-17 사용자: 지금 값 모두 고정 → 그다음 하나만 움직이면 그 값만 바뀜 (나머지는 고정값 유지)
-    $('btnLock').onclick = () => { if (!lastV) return; for (const e in EVS) { const F = frame(lastV, EV[e]); for (const k of EVS[e]) if (!st[e][k].on) st[e][k] = { on: true, v: Math.round(metric(k, F, e)) }; } ask(); };
+    $('btnLock').onclick = () => { if (!lastV) return; for (const e in EVS) { const F = frame(lastV, EV[e]); for (const k of EVS[e]) if (!st[e][k].on) st[e][k] = { on: true, v: Math.round(mval(k, lastV, e)) }; } ask(); };
     const ask = () => { if (!pend) { pend = true; requestAnimationFrame(recompute); } };
     function syncSliders(v) {
       for (const e in EVS) { const F = frame(v, EV[e]); let any = false;
-        for (const k of EVS[e]) { const s = st[e][k], row = $(`r_${e}_${k}`), val = s.on ? s.v : metric(k, F, e); any = any || s.on;
+        for (const k of EVS[e]) { const s = st[e][k], row = $(`r_${e}_${k}`), val = s.on ? s.v : mval(k, v, e); any = any || s.on;
           row.classList.toggle('on', s.on); row.querySelector('input').value = val; row.querySelector('b').textContent = Math.round(val); }
         $(`h_${e}`).classList.toggle('on', any); }
     }
@@ -387,7 +404,8 @@
       fetch('/shared/lab/' + DG[grp]).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
         M = d; NT = d.NT; NF = d.NF; O = d.O; EV = d.EV; L = d.L; L.hipw = L.torso * .385; L.shw = L.torso * .853;   /* 몸 비율 = 우리 랩 모델, 각도·손목 값은 그대로 */ lam = d.lam; res = d.res; mu = Float64Array.from(d.mu); K = d.P.length;
         PK = d.P.map(([s, b64]) => { const bin = atob(b64), n = bin.length / 2, out = new Float64Array(n); for (let i = 0; i < n; i++) { let q = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (q > 32767) q -= 65536; out[i] = q * s; } return out; });
-        for (const e in EVS) { REF[e] = {}; st[e] = {}; const F = frame(mu, EV[e]); for (const k of EVS[e]) { REF[e][k] = MET[k](F); st[e][k] = { on: false, v: 0 }; } }
+        XI = {}; for (const [e, k, i] of (d.xk || [])) (XI[e] = XI[e] || {})[k] = i;
+        for (const e in EVS) { REF[e] = {}; st[e] = {}; const F = frame(mu, EV[e]); for (const k of EVS[e]) { REF[e][k] = isX(e, k) ? mu[XI[e][k]] * DEG : MET[k](F); st[e][k] = { on: false, v: 0 }; } }
         build(mu); let s = [0, 0]; for (let i = lo(); i <= hi(); i++) { const h = mid(X[i][2], X[i][3]); s[0] += h[0]; s[1] += h[1]; } const n = hi() - lo() + 1; BODY = [s[0] / n, s[1] / n, .95];
         if (first) {
           first = false; f = EV.TOP; const q = q0;
