@@ -9,10 +9,10 @@
   // 분류: 들여다보기 | 놀이 | 내 동작
   const TABS = {
     pitching: [[G('pro', '/pitching/lab/pro', '프로', 'Pro'), G('wrist', '/pitching/lab/wrist', '손목', 'Wrist'), G('turn', '/pitching/lab/turn', '골반·어깨', 'Hips & shoulders'),
-                G('model', '/pitching/lab/model', '연동 모델', 'Linked model')],
+                G('model', '/pitching/lab/model', '연동 모델', 'Linked model'), G('chain', '/pitching/lab/chain', '가속 순서', 'Kinetic chain')],
                [G('tempo', '/pitching', '동작', 'Motion', ['/pitching/lab', '/pitching/lab/tempo'])], MINE('pitching')],
     batting: [[G('pro', '/batting/lab/pro', '프로', 'Pro')], [G('tempo', '/batting', '동작', 'Motion', ['/batting/lab', '/batting/lab/tempo'])], MINE('batting')],
-    golf: [[G('imp', '/golf/', '프로 2', 'Pro 2', ['/golf', '/golf/lab', '/golf/lab/impact']), G('pro2', '/golf/lab/pro1', '프로 1', 'Pro 1', ['/golf/lab/pro2']), G('pro', '/golf/lab/pro', '프로', 'Pro'), G('model', '/golf/lab/model', '연동 모델', 'Linked model')],
+    golf: [[G('imp', '/golf/', '프로 2', 'Pro 2', ['/golf', '/golf/lab', '/golf/lab/impact']), G('pro2', '/golf/lab/pro1', '프로 1', 'Pro 1', ['/golf/lab/pro2']), G('pro', '/golf/lab/pro', '프로', 'Pro'), G('model', '/golf/lab/model', '연동 모델', 'Linked model'), G('chain', '/golf/lab/chain', '가속 순서', 'Kinetic chain')],
            [G('tempo', '/golf/lab/tempo', '동작', 'Motion')], MINE('golf')],
     tennis: [[G('serve', '/tennis/lab/serve', '서브', 'Serve', ['/tennis', '/tennis/lab'])]],
   };
