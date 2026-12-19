@@ -57,7 +57,6 @@
         <button type="button" class="lang-btn" data-lang="ko">KR</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" id="labClose" data-jhs-close="/pitching"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
     </div>
   </header>
 
@@ -129,7 +128,7 @@
     };
     const t = () => T[lang];
     $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
-    $('labClose').setAttribute('data-jhs-close', SP === 'golf' ? '/golf/' : '/' + SP); $('tBack').href = HOME;
+    $('tBack').href = HOME;
 
     // ---------- 3D (x = 던지는/거울 쪽, y = 옆, z = 위 · 원점 = 거울 아래 가운데) ----------
     const cv = $('cv'), ctx = cv.getContext('2d');
@@ -264,7 +263,7 @@
     function texts() {
       document.documentElement.lang = lang;
       document.title = t().title + ' | JHS Motion Lab';
-      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tBack').textContent = t().back;
+      $('tTitle').textContent = t().title; $('tBack').textContent = t().back;
       $('tLead').textContent = t().lead; $('tSim').textContent = t().sim; $('tHowT').textContent = t().howT; $('tNote').textContent = t().note;
       $('tHow').innerHTML = t().how.map(s => `<li>${s}</li>`).join('');
       $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="background:${c}"></i>${s}</span>`).join('');

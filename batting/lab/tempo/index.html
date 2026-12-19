@@ -60,7 +60,6 @@
         <button type="button" class="lang-btn" data-lang="ko">KR</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" data-jhs-close="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
     </div>
   </header>
 
@@ -385,7 +384,7 @@
     $('btnView').onclick = () => { view('side', false); draw(); };
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().game + ' | JHS Motion Lab';
-      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = CFG.intro[L()] + '<br>' + CFG.lead[L()];
+      $('tTitle').textContent = t().title; $('tLead').innerHTML = CFG.intro[L()] + '<br>' + CFG.lead[L()];
       $('btnSound').textContent = t().sound[sound ? 0 : 1]; $('btnView').textContent = t().viewReset; $('tNote').textContent = CFG.note[L()];
       cv.setAttribute('aria-label', lang === 'en' ? `3D ${CFG.noun[1]}. Tap to step or play, drag to rotate` : `3D ${CFG.noun[0]}. 탭 = 넘기기·재생, 끌기 = 돌리기`);
       LabUI.mark(lang);

@@ -45,7 +45,6 @@
         <button type="button" class="lang-btn" data-lang="ko">KR</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" data-jhs-close="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
     </div>
   </header>
 
@@ -259,7 +258,7 @@
     }
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[1] + ' | JHS Motion Lab';
-      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = t().lead;
+      $('tTitle').textContent = t().title; $('tLead').innerHTML = t().lead;
       $('tAlpha').textContent = t().alpha; $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; $('btnStrobe').textContent = t().strobe[showStrobe ? 0 : 1]; $('btnPersp').textContent = t().persp[persp ? 0 : 1];
       $('hTip').textContent = t().tip; $('tNote').textContent = t().note; legend();
       $('btnPlay').textContent = playing ? t().pause : t().play;

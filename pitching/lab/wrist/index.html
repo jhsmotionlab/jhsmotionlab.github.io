@@ -45,7 +45,6 @@
         <button type="button" class="lang-btn" data-lang="ko">KR</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <button class="btn-close-viewer" type="button" aria-label="닫기 / Close" data-jhs-close="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="tClose">닫기</span></button>
     </div>
   </header>
 
@@ -212,7 +211,7 @@
     function legend() { $('legend').innerHTML = t().legend.map(([c, s, d]) => `<span><i class="${d ? 'dot' : ''}" style="${d ? 'background' : 'border-color'}:${c}"></i>${s}</span>`).join(''); }
     function texts() {
       document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[2] + ' | JHS Motion Lab';
-      $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = t().lead(D ? D.n : 36);
+      $('tTitle').textContent = t().title; $('tLead').innerHTML = t().lead(D ? D.n : 36);
       $('hTip').textContent = t().tip; $('btnPersp').textContent = t().persp; legend();
       $('tNote').innerHTML = D ? `${t().stat(D.stats)}<br>${t().note(D.n, D.nL)}<br>${t().credit}` : t().credit;
       $('btnPlay').textContent = playing ? t().pause : t().play;

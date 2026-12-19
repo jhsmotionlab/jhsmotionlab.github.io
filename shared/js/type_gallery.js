@@ -1,6 +1,6 @@
 /* 11-11 유형 보기 화면 공통 (피칭·배팅·골프) — 종목은 설정만: TypeGallery({ api, sport, views, texts, colors, metrics, rows })
    화면 = 위 정사각형 유형 버튼 줄 (대표 순간 그림, 많으면 가로 스크롤) + 아래 고른 유형 하나 (움직이는 3D 픽토그램·시점·막대·숫자)
-   HTML id (각 앱 types.html): tTitle·tClose·tBack·tLead·tpStrip·tpBody·tHint · 처음 유형 = 주소 ?t=A (결과 화면 링크)
+   HTML id (각 앱 types.html): tTitle·tBack·tLead·tpStrip·tpBody·tHint · 처음 유형 = 주소 ?t=A (결과 화면 링크)
    자료 = /<종목>/api/types: {joints, seg_n, pre_s, post_s, types: [{id, name_ko, name_en, models: [{frames3d, seg_dur_s, ...}]}]} (키 1 기준 3D)
    그림 = shared/js/type_picto.js (쇼츠 픽토그램과 같은 그림체) */
 window.TypeGallery = function (cfg) {
@@ -158,7 +158,7 @@ window.TypeGallery = function (cfg) {
 
   function texts() {
     document.documentElement.lang = lang;
-    $('tTitle').textContent = t().title; $('tClose').textContent = t().close; if ($('tBack')) $('tBack').textContent = t().back;   /* 12-17 아래 '랩으로' 링크 뺌 (위 탭 줄·랩 허브) */ $('tLead').textContent = t().lead;
+    $('tTitle').textContent = t().title; if ($('tBack')) $('tBack').textContent = t().back;   /* 12-17 아래 '랩으로' 링크 뺌 (위 탭 줄·랩 허브) */ $('tLead').textContent = t().lead;
     $('tHint').textContent = t().hint;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
     document.title = t().title + (t().page ? ' · ' + t().page : '') + ' | JHS Motion Lab';   // 12-17 제목 = 종목 랩 · 유형
