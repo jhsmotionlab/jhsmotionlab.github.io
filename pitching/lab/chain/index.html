@@ -12,19 +12,19 @@
   window.LAB_SPORT = (location.pathname.match(/^\/(pitching|golf)\//) || [, 'pitching'])[1];
   document.write('<link rel="stylesheet" href="' + { pitching: '/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
   </script>
+  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/chain_${LAB_SPORT}.json?v=20261218h`); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
   <style>
     /* 12-18 랩 '가속 순서' (피칭·골프 공통) — 각속도 곡선 (각자 최고 = 1) · 굽힘 각도 · 최고 순서 표 · 골프 = 두 원운동 모델 (풀기 시각 · 예측↔실제)
        자료 = /shared/lab/chain_<종목>.json (연구 01_research/chain_1218) · 그림 = canvas 직접 */
     .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
-    html { scrollbar-gutter: stable; }
     .lab-lead { font-size: 13.5px; color: var(--v3-mut); line-height: 1.6; margin: 0 0 10px; } .lab-lead b { color: var(--v3-tx); font-weight: 600; }
     .c-h { font-size: 15.5px; font-weight: 700; color: var(--v3-tx); margin: 2px 0 6px; }
     .c-sub { font-size: 12.5px; color: var(--v3-mut); line-height: 1.5; margin: 0 0 8px; }
     .lab-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 4px 0 10px; }
-    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
     .lab-seg button { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
-    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
     .chart { position: relative; background: #141b30; border-radius: 12px; overflow: hidden; margin: 6px 0 0; }
     .chart canvas { width: 100%; height: 260px; display: block; touch-action: pan-y; }
     .chart.tall canvas { height: auto; aspect-ratio: 16 / 10; max-height: 320px; }   /* 12-19 사용자: 폰에서 세로로 길던 비율 → 가로 16:10 */
@@ -77,7 +77,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=6c47c662f589"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=ce395da3bf4e"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar"><div class="lab-seg" id="segGrp" role="group"></div></div>
@@ -106,13 +106,12 @@
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
-<script>/* 랩 방문 (Pages 에서도 셈) */try{fetch('/api/lab/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:(location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/)||[,'pitching'])[1]}),keepalive:true}).catch(function(){});}catch(e){}</script>
+  <script src="/shared/lab/lab3d.js?v=7a677d01e6a0"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
     const SP = window.LAB_SPORT;
-    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    let lang = LabUI.lang();
     let D = null, grp = 'fast';
     const C = { pel: '#4f9dff', tr: '#3dd68c', mid: '#ff8a5a', end: '#e86bd6', knee: '#9aa7c7', pro: '#4f9dff', am: '#ff8a5a' };
     const f0 = v => (v > 0 ? '+' : '') + Math.round(v);
@@ -353,7 +352,7 @@
     function texts() {
       document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHS Motion Lab`; $('tTitle').textContent = t().title;
       $('badge').src = `/shared/img/badge_${S.badge}.svg?v=20261112`;
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      LabUI.mark(lang);
       const z = S.zero[lang === 'en' ? 1 : 0];
       $('btnPlay').textContent = playing ? (lang === 'en' ? 'Pause' : '멈춤') : (lang === 'en' ? 'Play' : '재생');
       $('hW').textContent = t().hW; $('sW').textContent = t().sW(z); $('hA').textContent = t().hA; $('sA').textContent = t().sA(z);
@@ -368,7 +367,7 @@
         $('factsM').innerHTML = t().factsM(D).map(s => `<li>${s}</li>`).join(''); $('tQM').textContent = t().qM; }
       draw();
     }
-    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    LabUI.onLang(l => { lang = l; texts(); });
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 80); });
     texts();
     fetch(`/shared/lab/chain_${SP}.json?v=20261218h`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { D = d; texts(); })

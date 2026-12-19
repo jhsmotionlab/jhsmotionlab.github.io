@@ -137,7 +137,10 @@ window.TypeGallery = function (cfg) {
   }
 
   // ---- 그리기 ----
-  function tick() {
+  let lastT = -1e9;
+  function tick(ms) {
+    if (ms - lastT < 32 || document.hidden) { requestAnimationFrame(tick); return; }   // 12-19 가볍게: 초당 30 장 · 숨은 탭 안 그림
+    lastT = ms;
     if (D && view) {
       const now = (performance.now() - t0) / 1000, ty = D.types[st.sel], m = ty.models[st.model] || ty.models[0], col = colOf(st.sel);
       const u = uOf(m, now);

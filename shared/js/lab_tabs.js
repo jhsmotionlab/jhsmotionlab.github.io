@@ -4,6 +4,8 @@
    말 = <html lang> (en / 그 밖 = 한국어), 바뀌면 따라 바뀜
    12-17 위 제목 줄 오른쪽 언어 스위치 왼쪽 '‹ 랩 허브' (로고·제목도 허브 링크 · 하단 종목 링크는 뺌) */
 (function () {
+  // 12-19 다음 페이지 미리 받기 (랩 탭·링크) = shared/js/prefetch.js 한 곳
+  if (!document.querySelector('script[src*="/shared/js/prefetch.js"]')) { const p = document.createElement('script'); p.src = '/shared/js/prefetch.js?v=20261219a'; p.async = true; document.head.appendChild(p); }
   const G = (id, href, ko, en, also) => ({ id, href, ko, en, also: also || [] });
   const MINE = sp => [G('ana', `/${sp}/analysis`, '분석', 'Analysis', [`/${sp}/analysis/*`]), G('types', `/${sp}/types`, '유형', 'Types'), G('self', `/${sp}/lab/self`, '셀프 3D', 'Self 3D')];
   // 분류: 들여다보기 | 놀이 | 내 동작

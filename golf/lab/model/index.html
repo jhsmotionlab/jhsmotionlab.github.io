@@ -4,34 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>골프 랩 · 연동 모델 | JHS Motion Lab</title>
+  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(new URLSearchParams(location.search).get('g') === 'am' ? '/shared/lab/model_golf_am.json?v=20261218a' : '/shared/lab/model_golf_pro.json?v=20261218a'); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
   <meta name="description" content="골프 스윙 연동 모델 — 이벤트 값을 바꾸면 나머지 동작이 함께 바뀝니다 (투어 프로 8 명 스윙 3D 의 조건부 평균)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
   <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
   <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
   <style>
     /* 12-17 골프 연동 모델 1 (투어 프로 8 명 스윙 3D, ADDR→FIN, 피칭 연동 모델과 같은 식) — 슬라이더 = 조건부 평균 (브라우저 안) · 클럽 버튼 = 클럽 칸 고정
        몸 = 튜브 (투명도) + 안쪽 흰 뼈대 선분 (프로 페이지와 같은 세 겹) · 재생바 아래 = 이벤트 약자 고정 칸 (지금 구간 하이라이트) */
     .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
-    html { scrollbar-gutter: stable; }
     .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 10px; } .lab-lead b { color: var(--v3-tx); font-weight: 600; }
     .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; margin: 0 auto; max-width: min(100%, 52vh); }
-    .lab-stage canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; cursor: grab; }
-    .lab-stage canvas.ov { position: absolute; left: 0; top: 0; height: 100%; }
     .g-side { position: absolute; right: 10px; top: 10px; width: 40%; text-align: right; pointer-events: none; color: #dce6f8; text-shadow: 0 1px 4px #000c; font-variant-numeric: tabular-nums; }
     .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; margin-bottom: 8px; }
     .g-side .row { font-size: 12px; line-height: 1.45; margin-bottom: 3px; white-space: nowrap; } .g-side .row b { font-weight: 600; color: #fff; display: inline-block; min-width: 3.2ch; text-align: right; }
     .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
-    .lab-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0 0; }
-    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
-    .lab-seg button, .g-btn { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
-    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
-    .g-btn.sub { background: var(--v3-card2); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
     .g-alpha { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--v3-mut); } .g-alpha input { width: 100px; accent-color: #8ec5e6; }
     .g-scrub { width: 100%; margin: 14px 0 4px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
-    .g-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; border: 0; cursor: pointer; }
-    .g-scrub::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; border: 0; cursor: pointer; }
     /* 이벤트 약자 칸: 폭 고정 → 글자 바뀌어도 줄 안 흔들림. 지금 구간 = 옅게, 바로 그 장면 = 노랑 */
     .ev-row { display: grid; gap: 4px; margin: 4px 0 0; }
     .ev-row button { background: var(--v3-card2); border: 1px solid var(--v3-line); color: var(--v3-mut); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 6px 0; border-radius: 8px; cursor: pointer; }
@@ -48,8 +41,6 @@
     .mrow b { text-align: right; font-weight: 600; color: var(--v3-tx); font-variant-numeric: tabular-nums; }
     .mrow.on span, .mrow.on b { color: #ff9a3c; } .mrow.on input { accent-color: #ff9a3c; }
     .g-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 11.5px; color: var(--v3-mut); margin: 10px 0 0; }
-    .g-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 4px; }
-    .lab-note { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 8px 2px 0; }
     /* 12-17 사용자: PC = 슬라이더 패널을 영상 오른쪽에 (화면 높이 안에서 스크롤), 폰 = 아래로 */
     .mlimits { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 12px 2px 0; border-top: 1px solid var(--v3-line); padding-top: 8px; }
     .mlimits b { color: var(--v3-tx); font-weight: 600; } .mlimits ul { margin: 4px 0 0; padding-left: 16px; } .mlimits li { margin: 2px 0; }
@@ -74,7 +65,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=6c47c662f589"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=ce395da3bf4e"></script>
     <div class="mlay"><section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segGrp" role="group"></div><div class="lab-seg" id="segClub" role="group"></div><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp"></button></div>
@@ -100,11 +91,11 @@
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
+  <script src="/shared/lab/lab3d.js?v=7a677d01e6a0"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
-    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    let lang = LabUI.lang();
     const { sub, add, mul, dot } = Lab3D;
     const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const u3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -393,10 +384,10 @@
       $('btnPersp').textContent = t().persp[persp ? 0 : 1]; $('btnPersp').setAttribute('aria-pressed', persp);
       $('btnReset').textContent = t().reset; $('btnLock').textContent = t().lock; $('tHow').textContent = t().how; $('btnPlay').textContent = playing ? t().pause : t().play;
       $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      LabUI.mark(lang);
       if (M) { limits(); $('tNote').textContent = t().note(grp, M); seg('segGrp'); seg('segClub'); $('segClub').style.display = M.club == null ? 'none' : ''; seg('segCam'); seg('segSpeed'); evRow(); cards(); recompute(); }
     }
-    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    LabUI.onLang(l => { lang = l; texts(); });
     addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
     texts();
     function load() {

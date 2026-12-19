@@ -13,7 +13,10 @@
   window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [, 'pitching'])[1];   // 12-03 세 종목 (종목 = 주소)
   document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
   </script>
+  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/tempo_${LAB_SPORT}.json?v=20261219a`); if (LAB_SPORT === 'batting') a('/shared/lab/tempo_pitching.json?v=20261219a'); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
   <style>
     /* 12-02 피칭 랩 첫 탭 = 템포 게임 (유형 A 모델 하나, SET~FIN). 두 번째 탭 = 셀프 3D 생성 (/{종목}/lab/self)
        12-03 골프 (유형 A, 어드레스~피니시, 채 = 원본 결과 채 3D) · 배팅 (컨택, 스탠스~콘택트 뒤 0.15 초 — 힐 플랜트 소리는 콘택트와 0.13 초라 뺌) 도 같은 화면 — 종목 설정 = 아래 CFG
@@ -22,15 +25,9 @@
     .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
     html { scrollbar-gutter: stable; }   /* 12-04 셀프 3D 탭(스크롤 있음)과 가운데 위치 같게 */
     .lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; }   /* 12-09 좁은 폰 = 옆으로 밀기 */
-    .lab-tabs::-webkit-scrollbar { display: none; }
-    .lab-tabs a { flex: none; white-space: nowrap; }
-    .lab-tabs a { padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--v3-mut); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-    .lab-tabs a[aria-current="page"] { color: var(--v3-tx); border-bottom-color: var(--v3-acc); }
     .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.5; margin: 0 0 10px; }
-    .lab-lead b { color: var(--v3-tx); font-weight: 600; }
     .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; margin: 0 auto; max-width: min(100%, 46vh); }
     .lab-stage canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; cursor: pointer; }
-    .g-hud { position: absolute; left: 10px; top: 8px; right: 10px; display: flex; justify-content: space-between; font-size: 12.5px; color: #9fb2d6; pointer-events: none; font-variant-numeric: tabular-nums; }
     .g-phase { position: absolute; left: 0; right: 0; top: 26px; text-align: center; font-size: 19px; font-weight: 800; color: #ffd23f; pointer-events: none; text-shadow: 0 2px 8px #000a; }
     .g-msg { position: absolute; left: 10px; right: 10px; top: 54px; text-align: center; font-size: 13.5px; color: #f3f7ff; pointer-events: none; line-height: 1.5; text-shadow: 0 2px 8px #000c; font-variant-numeric: tabular-nums; }
     .g-msg b { font-size: 24px; display: block; }
@@ -40,11 +37,6 @@
     /* 12-03 사용자 (폰): 점수 글자가 몸과 겹쳐 안 보임 → 어두운 판 위에 */
     .g-msg:not(:empty) { left: 14px; right: 14px; padding: 8px 10px 9px; border-radius: 12px; background: rgba(9, 14, 30, .86); box-shadow: 0 4px 16px #0008; text-shadow: none; }
     .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 13.5px; color: #f3f7ff; pointer-events: none; text-shadow: 0 2px 8px #000c; }
-    .lab-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0 0; }
-    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
-    .lab-seg button, .g-btn { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
-    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
-    .g-btn.sub { background: var(--v3-card2); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
     .lab-seg button:focus-visible, .g-btn:focus-visible, .lab-tabs a:focus-visible { outline: 2px solid var(--v3-acc); outline-offset: 2px; }
     .steps { margin: 0 0 8px; } .steps button { font-weight: 600; }
     /* 구분 동작 = 3 칸씩 (폰 2 줄) */
@@ -55,7 +47,6 @@
     .g-desc { margin: 8px 0 0; padding: 8px 11px; border-radius: 10px; background: var(--v3-card2); border: 1px solid var(--v3-line); font-size: 13px; line-height: 1.55; color: var(--v3-tx); }
     .g-desc .k { font-weight: 700; color: var(--v3-acc); margin-right: 6px; }
     .g-desc .t { color: var(--v3-mut); font-variant-numeric: tabular-nums; font-size: 12px; }
-    .lab-note { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 8px 2px 0; }
   </style>
 </head>
 <body class="v3">
@@ -74,7 +65,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=6c47c662f589"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=ce395da3bf4e"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar steps" style="margin-top:0"><div class="lab-seg" id="segStep" role="group"></div></div>
@@ -96,12 +87,12 @@
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
+  <script src="/shared/lab/lab3d.js?v=7a677d01e6a0"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
     const ROUNDS = 5, MISS = .3, SET_HOLD = 1.0, REST = 2.0;   // 세트 소리 → 1 초 뒤 움직임 · 반복 전 2 초 쉼
-    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    let lang = LabUI.lang();
     const L = () => lang === 'en' ? 1 : 0;
     const SP = window.LAB_SPORT;
     const SPN = { pitching: ['피칭', 'Pitching'], batting: ['배팅', 'Batting'], golf: ['골프', 'Golf'] }[SP];   // 12-09 랩 = 종목 첫 페이지, 이름 '<종목> 랩'
@@ -397,10 +388,10 @@
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = CFG.intro[L()] + '<br>' + CFG.lead[L()];
       $('btnSound').textContent = t().sound[sound ? 0 : 1]; $('btnView').textContent = t().viewReset; $('tNote').textContent = CFG.note[L()];
       cv.setAttribute('aria-label', lang === 'en' ? `3D ${CFG.noun[1]}. Tap to step or play, drag to rotate` : `3D ${CFG.noun[0]}. 탭 = 넘기기·재생, 끌기 = 돌리기`);
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      LabUI.mark(lang);
       if (D) { ['segStep', 'segSpeed', 'segTarget', 'segPhase'].concat(BG ? ['segCam'] : []).forEach(seg); hud(); }
     }
-    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    LabUI.onLang(l => { lang = l; texts(); });
     addEventListener('resize', () => { G.size(); draw(); });
     texts();
     $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
@@ -415,6 +406,5 @@
     }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; });
   })();
   </script>
-<script>/* 12-11 랩 방문 (Pages 에서도 셈) */try{fetch('/api/lab/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:(location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/)||[,'golf'])[1]}),keepalive:true}).catch(function(){});}catch(e){}</script>
 </body>
 </html>

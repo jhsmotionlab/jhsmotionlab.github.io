@@ -14,7 +14,9 @@
   window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [, 'pitching'])[1];
   document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
   </script>
+  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/mirror_${LAB_SPORT}.json?v=20261128a`); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
   <style>
     .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; }
     .v3-card h2.lab-title { font-size: 16.5px; font-weight: 700; color: var(--v3-tx); margin: 2px 0 6px; text-wrap: balance; }
@@ -60,7 +62,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=6c47c662f589"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=ce395da3bf4e"></script>
     <section class="v3-card">
       <h2 id="tSim" class="lab-title"></h2>   <!-- 11-28 사용자: 제목 = 카드 맨 위, 크고 밝게 -->
       <p class="lab-lead" id="tLead"></p>
@@ -94,7 +96,7 @@
     const SP = window.LAB_SPORT;
     const HOME = { pitching: '/pitching/analysis', batting: '/batting/analysis', golf: '/golf/analysis' }[SP];   // 12-09 분석 = /<종목>/analysis (종목 첫 페이지 = 랩)
     const $ = id => document.getElementById(id);
-    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    let lang = LabUI.lang();
     const NAME = { pitching: ['피칭', 'Pitching'], batting: ['배팅', 'Hitting'], golf: ['골프', 'Golf'] }[SP];
     const EVN = { SET: ['세트', 'Set'], PKH: ['다리 최고점', 'Leg lift'], FP: ['착지', 'Foot plant'], BR: ['릴리스', 'Release'], FIN: ['피니시', 'Finish'] };
     const T = {
@@ -267,11 +269,11 @@
       $('tHow').innerHTML = t().how.map(s => `<li>${s}</li>`).join('');
       $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="background:${c}"></i>${s}</span>`).join('');
       cv.setAttribute('aria-label', lang === 'en' ? '3D mirror room. Drag to rotate, pinch or wheel to zoom' : '거울 방 3D. 끌어서 돌리고 두 손가락·휠로 확대');
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      LabUI.mark(lang);
       setPlay(playing);
       if (D) { ['segView', 'segSpeed', 'segMirror', 'segEv'].forEach(seg); draw(); }
     }
-    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    LabUI.onLang(l => { lang = l; texts(); });
     texts();
     fetch(`/shared/lab/mirror_${SP}.json?v=20261128a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
       D = d; R = d.room; N = d.X.length; sl.max = N - 1;
@@ -282,6 +284,5 @@
     }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the lab data: ' : '랩 자료를 못 불러왔습니다: ') + e.message; });
   })();
   </script>
-<script>/* 12-11 랩 방문 (Pages 에서도 셈) */try{fetch('/api/lab/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:(location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/)||[,'golf'])[1]}),keepalive:true}).catch(function(){});}catch(e){}</script>
 </body>
 </html>

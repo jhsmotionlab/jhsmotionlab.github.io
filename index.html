@@ -5,6 +5,7 @@
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JHS MOTION LAB | AI 동작 분석 플랫폼</title>
+  <link id="preD" rel="preload" href="/assets/hub_loops.json?v=20261219a" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
   <meta name="description" content="JHS Motion Lab AI 동작 분석 연구실 - 폰 영상으로 보는 3D 동작 (피칭·배팅·골프)">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261112">
   <link rel="shortcut icon" href="/favicon.ico?v=20261112">
@@ -476,6 +477,9 @@
       const hero = document.getElementById('hero3d');
       let D = null, heroOn = true, cur = -1;
       if (hero && 'IntersectionObserver' in window) new IntersectionObserver((es) => { heroOn = es[0].isIntersecting; }).observe(hero);
+      // 12-19 가볍게: 화면 밖 작은 동작은 안 그림 · 그리기 = 초당 30 장
+      const miniIO = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { e.target._on = e.isIntersecting; })) : null;
+      let lastDraw = -1e9;
       // 12-06 3D 손으로 돌리기: 좌우 끌기 = 몸 돌림만 (위아래는 페이지 스크롤, 사용자) · 두 번 누름 = 처음 (자동 흔들림) · 한 번 돌리면 자동 흔들림 멈춤
       const VIEW = { user: false, yaw: -30, el: 10 }, swayAt = (sec) => -30 + 25 * Math.sin(sec * 0.35);
       let lastSec = 0;
@@ -636,6 +640,8 @@
       function at(s, sec) { const u = sec % loopLen(s); return Math.min(s.n - 1, u * SPEED * s.fps); }   // 끝에서 HOLD 초 멈춤
       function frame(ms) {
         const sec = reduce ? 0 : ms / 1000;
+        if (!reduce && ms - lastDraw < 32) { requestAnimationFrame(frame); return; }
+        lastDraw = ms;
         if (!document.hidden) {
           const lang = document.documentElement.lang === 'en' ? 1 : 0;
           if (hero && (heroOn || reduce)) {
@@ -652,12 +658,14 @@
             draw(hero.querySelector('canvas'), s, reduce ? s.n * 0.8 : at(s, u), COL[ORDER[k]], VIEW.user ? VIEW.yaw : swayAt(sec), true, ORDER[k], VIEW.el); lastSec = sec;
           }
           document.querySelectorAll('canvas.mini').forEach((cv) => {
+            if (miniIO && !cv._io) { cv._io = 1; cv._on = true; miniIO.observe(cv); }
+            if (cv._on === false) return;
             const s = D[cv.dataset.sport]; if (s) draw(cv, s, reduce ? s.n * 0.8 : at(s, sec), cv.dataset.c, -30, false, cv.dataset.sport);
           });
         }
         if (!reduce) requestAnimationFrame(frame);
       }
-      fetch('/assets/hub_loops.json?v=20261219a').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
+      fetch(document.getElementById('preD').href).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
         .catch(() => { if (hero) hero.hidden = true; });
     })();
   </script>
@@ -665,5 +673,6 @@
     // Sync card version badges with shared/version.json (single source of truth)
     fetch('/shared/version.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (v) { VER = v; fillVer(); } }).catch(() => {});
   </script>
+  <script src="/shared/js/prefetch.js?v=65686333769b" async></script>   <!-- 12-19 카드·링크 누르기 전 미리 받기 -->
 </body>
 </html>

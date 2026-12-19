@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>골프 랩 · 프로 2 | JHS Motion Lab</title>
+  <link id="preD" rel="preload" href="/shared/lab/impact_golf.json?v=20261212c" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
   <meta name="description" content="투어 프로 네 명의 탑·임팩트 — 허리축 둘레로 골반과 어깨가 얼마나 돌았는지 3D 로 비교">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -11,47 +12,25 @@
   <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
   <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
   <style>
     /* 12-12 골프 랩 '임팩트' (고정 주소 /golf/lab/impact) — 같은 스윙 4 명 (드라이버 2 · 아이언 2) 탑·임팩트 비교, 이름 안 씀 (투어 프로 1–4)
        각 = 허리축 (그 순간 골반 가운데 → 어깨 가운데) 둘레 회전, 0° = 어드레스 골반 선, + = 열림 (타깃 쪽)
        골반-어깨 = 골반 − 어깨 · 자료 = Project_rnd .../roto3d_golf/tools/build_impact_page.py → impact_golf.json
        틀 = 프로 스윙 2 (pro2.html) */
     .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
-    html { scrollbar-gutter: stable; }
     .lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; }
-    .lab-tabs::-webkit-scrollbar { display: none; }
-    .lab-tabs a { flex: none; white-space: nowrap; }
-    .lab-tabs a { padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--v3-mut); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-    .lab-tabs a[aria-current="page"] { color: var(--v3-tx); border-bottom-color: var(--v3-acc); }
-    .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 10px; }
-    .lab-lead b { color: var(--v3-tx); font-weight: 600; }
-    .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; margin: 0 auto; max-width: min(100%, 50vh); }
-    .lab-stage canvas { width: 100%; aspect-ratio: 1 / 1; display: block; touch-action: none; cursor: grab; }
-    .lab-stage canvas.ov { position: absolute; left: 0; top: 0; height: 100%; }
     .g-alpha { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--v3-mut); margin: 8px 0; }
-    .g-alpha input { width: 110px; accent-color: #8ec5e6; }
     .g-side { position: absolute; right: 10px; top: 10px; width: 40%; text-align: right; pointer-events: none; color: #dce6f8; text-shadow: 0 1px 4px #000c; font-variant-numeric: tabular-nums; }
     .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; margin-bottom: 10px; }
     .g-side .row { font-size: 12px; font-weight: 400; line-height: 1.45; margin-bottom: 4px; } .g-side .row b { font-weight: 600; color: #fff; }
     .g-side .big { font-size: 13px; margin-top: 6px; } .g-side .big b { font-size: 20px; color: #ffd23f; }
     .g-side .sp { font-size: 10.5px; color: #9fb2d6; margin-top: 8px; } .g-side .n { display: inline-block; text-align: right; min-width: 3.6ch; }
     .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12.5px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
-    .lab-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0 0; }
     @media (max-width: 440px) { .g-side { width: auto; max-width: 50%; } .g-side .ttl { font-size: 12px; } .g-side .row { font-size: 11px; white-space: nowrap; } .g-side .big b { font-size: 17px; } .g-tip { font-size: 11px; } }
-    .lab-seg { display: inline-flex; flex-wrap: wrap; background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 999px; padding: 2px; }
-    .lab-seg button, .g-btn { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
-    .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
-    .g-btn.sub { background: var(--v3-card2); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
-    .lab-seg button:focus-visible, .g-btn:focus-visible, .lab-tabs a:focus-visible, .g-keys button:focus-visible { outline: 2px solid var(--v3-acc); outline-offset: 2px; }
     .g-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; }
-    .g-keys button { background: var(--v3-card2); border: 1px solid var(--v3-line); color: var(--v3-mut); font: inherit; font-size: 12.5px; padding: 7px 3px; border-radius: 10px; cursor: pointer; line-height: 1.3; }
-    .g-keys button[aria-pressed="true"] { color: #18203a; background: #ffd23f; border-color: #ffd23f; font-weight: 700; }
     .g-scrub { width: 100%; margin: 14px 0 6px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
-    .g-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; border: 0; cursor: pointer; }
-    .g-scrub::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #ffd23f; border: 0; cursor: pointer; }
-    .g-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 11.5px; color: var(--v3-mut); margin: 8px 0 0; }
-    .g-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 4px; }
-    .lab-note { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 8px 2px 0; }
     /* 탑·임팩트 표 (줄 누르면 그 프로) */
     .cmp-wrap { margin: 14px 0 0; overflow-x: auto; }
     .cmp-ttl { font-size: 13px; font-weight: 600; color: var(--v3-tx); margin: 0 0 6px; }
@@ -82,7 +61,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=6c47c662f589"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=ce395da3bf4e"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -103,11 +82,11 @@
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
+  <script src="/shared/lab/lab3d.js?v=7a677d01e6a0"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
-    let lang = 'ko'; try { lang = localStorage.getItem('jhs_lang') === 'en' ? 'en' : 'ko'; } catch (e) {}
+    let lang = LabUI.lang();
     const { sub, add, mul, dot } = Lab3D;
     const nrm = a => mul(a, 1 / Math.hypot(...a)), crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     // 관절 (impact_golf.json): 0 뒤발목 1 뒤무릎 2 뒤엉덩이 3 앞엉덩이 4 앞무릎 5 앞발목 6–9 뒷팔 (어깨·팔꿈치·손목·손) 10–13 앞팔 (14 허리 = 여기서 채움)
@@ -291,13 +270,13 @@
       $('tAlpha').textContent = t().alpha; $('btnGhost').textContent = t().ghost[showGhost ? 0 : 1]; $('btnPersp').textContent = t().persp[persp ? 0 : 1]; $('btnSpine').textContent = t().spine[showSpine ? 0 : 1];
       $('hTip').textContent = t().tip; $('tNote').textContent = t().note; $('tCmp').textContent = t().cmp; legend();
       $('btnPlay').textContent = playing ? t().pause : t().play;
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      LabUI.mark(lang);
       if (D) { ['segType', 'segCam', 'segSpeed', 'segRange', 'segKey'].forEach(seg); table(); setKey(key); }
     }
-    document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
+    LabUI.onLang(l => { lang = l; texts(); });
     addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
     texts();
-    fetch('/shared/lab/impact_golf.json?v=20261212c').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+    fetch(document.getElementById('preD').href).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
       ALL = m; const q = new URLSearchParams(location.search); if (ALL.types.some(x => x.key === q.get('pro'))) pro = q.get('pro');
       prep(); G.size(); GF.size(); GB.size(); legend(); table();
       if (['front', 'dtl', 'top'].includes(q.get('cam'))) { cam = q.get('cam'); if (cam === 'top') pitch = TOPP; }
@@ -316,6 +295,5 @@
     }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; });
   })();
   </script>
-<script>/* 랩 방문 */try{fetch('/api/lab/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:(location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/)||[,'golf'])[1]}),keepalive:true}).catch(function(){});}catch(e){}</script>
 </body>
 </html>

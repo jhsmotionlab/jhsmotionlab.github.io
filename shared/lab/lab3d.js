@@ -115,13 +115,5 @@
     }
     return { ctx, V, C, size, setCam, lookFrom, proj, ray, line, poly, wall, setRoom, drawRoom, drawFloor, drawBody, reflect };
   }
-  // 12-02 모델 고르기: 셀프 (거울 방 3D) + 유형 (shared/lab/types_<종목>.json, tools/build_lab_types.py 로 만듦)
-  //   → [{ key, name: [ko, en], fps, ev: {이름: 장면}, X: [장면][관절 15][3], room?, mirror_wh? }]
-  async function loadModels(sport) {
-    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const [m, t] = await Promise.all([get(`/shared/lab/mirror_${sport}.json?v=20261128a`), get(`/shared/lab/types_${sport}.json?v=20261219a`).catch(() => ({ types: [] }))]);
-    return [{ key: 'self', name: ['셀프 (거울 3D)', 'Self (mirror 3D)'], fps: m.fps, ev: m.ev || {}, X: m.X, room: m.room, mirror_wh: m.mirror_wh }]
-      .concat(t.types.map(tp => ({ key: tp.key, name: tp.name, fps: t.fps, ev: tp.ev, X: tp.X })));
-  }
-  window.Lab3D = { create, loadModels, sub, add, mul, dot };
+  window.Lab3D = { create, sub, add, mul, dot };
 })();

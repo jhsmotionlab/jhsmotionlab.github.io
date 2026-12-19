@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>랩 · 비교 | JHS Motion Lab</title>
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <script>(function () { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = { golf: '/shared/lab/compare_golf.json?v=20261219a', pitching: '/shared/lab/compare_pitching.json?v=20261219a' }[LabUI.sport] || ''; k.id = 'preD'; if (k.href) document.head.appendChild(k); })();   /* 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 preD 주소를 읽음) */</script>
+  <meta name="description" content="연동 모델 지표를 원자료에 대 보기 — 빠른 선수에게 함께 나타난 동작">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
+  <style>
+    /* 12-19 랩 비교 (골프·피칭 한 파일, 종목 = 주소) = 연동 모델 슬라이더 지표 ↔ 속도 원자료 · 자료 = compare_golf.json (golf_swing_science/linked_model/msg_compare.py) · compare_pitching.json (pitching_science/roto3d/obp_compare.py) */
+    .v3-main { width: 100%; min-width: 0; max-width: 1180px; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.6; margin: 0 0 8px; } .lab-lead b { color: var(--v3-tx); font-weight: 600; }
+    .c-warn { font-size: 12.5px; line-height: 1.55; color: var(--v3-tx); background: var(--v3-card2); border: 1px solid var(--v3-line); border-left: 3px solid #8ec5e6; border-radius: 8px; padding: 8px 10px; margin: 8px 0 0; }
+    .c-h { font-size: 15px; font-weight: 700; color: var(--v3-tx); margin: 18px 2px 4px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .c-h small { font-size: 12px; font-weight: 500; color: var(--v3-mut); }
+    .c-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; }
+    .c-card { background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 12px; padding: 12px 12px 10px; min-width: 0; }
+    .c-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--v3-tx); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .c-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #26304e; color: #dce6f8; }
+    .c-badge.A { background: #1f4f6b; color: #d9f1ff; } .c-badge.B { background: #3a3550; color: #e6defa; } .c-badge.ok { background: none; color: #8fd3a8; box-shadow: inset 0 0 0 1px #2f5a44; font-weight: 600; }
+    .c-say { font-size: 13px; line-height: 1.55; color: var(--v3-tx); margin: 6px 0 8px; }
+    .c-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 6px; }
+    .c-num { background: var(--v3-bg); border-radius: 8px; padding: 5px 7px; font-size: 11px; color: var(--v3-mut); line-height: 1.35; }
+    .c-num b { display: block; font-size: 14px; color: var(--v3-tx); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .c-svg { width: 100%; height: auto; display: block; margin: 2px 0 4px; }
+    .c-co { font-size: 12px; color: var(--v3-mut); margin: 6px 0 0; }
+    .c-co table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .c-co th { text-align: left; font-weight: 600; color: var(--v3-mut); font-size: 11px; padding: 2px 3px; border-bottom: 1px solid var(--v3-line); }
+    .c-co td { padding: 3px; border-bottom: 1px solid #20283c; color: var(--v3-tx); } .c-co td.n { text-align: right; white-space: nowrap; }
+    .c-co td.raw { color: var(--v3-mut); }
+    .c-co .c-cap { margin: 0 0 3px; line-height: 1.45; }
+    .c-link { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+    .c-link a { font-size: 12px; color: var(--v3-tx); text-decoration: none; background: var(--v3-bg); box-shadow: inset 0 0 0 1px var(--v3-line); border-radius: 999px; padding: 6px 10px; }
+    .c-link a:hover { box-shadow: inset 0 0 0 1px #8ec5e6; }
+    .lab-seg button { background: none; border: 0; color: var(--v3-mut); font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .c-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .c-tbl th { text-align: left; font-weight: 600; color: var(--v3-mut); font-size: 11.5px; padding: 6px 5px; border-bottom: 1px solid var(--v3-line); white-space: nowrap; }
+    .c-tbl td { padding: 5px; border-bottom: 1px solid #20283c; color: var(--v3-tx); white-space: nowrap; } .c-tbl td.n { text-align: right; }
+    .c-tbl tr.C td { color: var(--v3-mut); }
+    .c-bar { display: inline-block; width: 64px; height: 8px; background: #20283c; border-radius: 4px; position: relative; vertical-align: middle; margin-right: 6px; }
+    .c-bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .c-wrap { overflow-x: auto; }
+    .c-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--v3-mut); margin: 6px 2px 0; }
+    .c-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .mlimits { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 14px 2px 0; border-top: 1px solid var(--v3-line); padding-top: 8px; }
+    .mlimits b { color: var(--v3-tx); font-weight: 600; } .mlimits ul { margin: 4px 0 0; padding-left: 16px; } .mlimits li { margin: 2px 0; }
+    @media (max-width: 400px) { .c-grid { grid-template-columns: 1fr; } .c-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img id="labBadge" src="/shared/img/badge_golf.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language"><button type="button" class="lang-btn" data-lang="ko">KR</button><button type="button" class="lang-btn" data-lang="en">EN</button></div>
+    </div>
+  </header>
+  <main class="v3-main">
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=ce395da3bf4e"></script>
+    <section class="v3-card">
+      <p class="lab-lead" id="tLead"></p>
+      <div class="c-warn" id="tWarn"></div>
+      <div class="c-leg" id="leg"></div>
+      <div id="cards"></div>
+      <h2 class="c-h" id="hAll"></h2>
+      <div class="c-wrap"><table class="c-tbl" id="tbl"></table></div>
+      <div class="mlimits" id="limits"></div>
+    </section>
+  </main>
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/lab/compare.js?v=2bcc3e389280"></script>
+</body>
+</html>
