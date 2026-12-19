@@ -25,7 +25,7 @@
     .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; margin-bottom: 6px; }
     .g-side .row { font-size: 12px; line-height: 1.45; margin-bottom: 3px; } .g-side .row b { font-weight: 600; color: #fff; }
     .g-side .big { font-size: 12.5px; margin-bottom: 6px; } .g-side .big b { font-size: 20px; color: #ffd23f; }
-    .g-side .n { display: inline-block; text-align: right; min-width: 3.2ch; }
+    .g-side .zc, .g-side .zc b { color: #c39bff; } .g-side .n { display: inline-block; text-align: right; min-width: 3.2ch; }
     .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
     @media (max-width: 440px) { .g-side .ttl { font-size: 12px; } .g-side .row { font-size: 11px; } .g-side .big b { font-size: 17px; } .g-tip { font-size: 11px; } }
     .g-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
@@ -65,7 +65,7 @@
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
       <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cv" class="ov"></canvas>
-        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row" id="hV"></div><div class="row" id="hZ"></div><div class="row" id="hR"></div><div class="row" id="hL"></div></div>
+        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row" id="hV"></div><div class="row" id="hR"></div><div class="row" id="hL"></div><div class="row zc" id="hZ"></div><div class="row zc" id="hZ2"></div></div>
         <div class="g-tip" id="hTip"></div>
       </div>
       <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
@@ -98,7 +98,7 @@
         cam: { side: '3루 쪽', back: '뒤 위', top: '위' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, persp: '원근', alpha: '몸 진하기',
         keys: { PKH: '다리 최고점', PUSH: '밀기 시작', FP: '착지', BR: '공 놓기' },
         phase: ['', '떨어짐', '받아서 밀기', '앞발이 막음', '공 놓은 뒤'],
-        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hV: v => `앞 속도 <b class="n">${v}</b> km/h`, hZ: (v, r) => `높이 <b>${v}</b> cm · 키의 <b>${r}</b> %`, hR: v => `<span style="color:${RC}">축발</span> <b class="n">${v}</b> × 체중`, hL: v => `<span style="color:${LC}">앞발</span> <b class="n">${v}</b> × 체중`,
+        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hV: v => `앞 속도 <b class="n">${v}</b> km/h`, hZ: v => `높이 <b>${v}</b> cm`, hZ2: r => `키의 <b>${r}</b> %`, hR: v => `<span style="color:${RC}">축발</span> <b class="n">${v}</b> × 체중`, hL: v => `<span style="color:${LC}">앞발</span> <b class="n">${v}</b> × 체중`,
         ruler: ['축발', '착지 자리'], zr: r => `키의 ${r} %`, tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
         legend: [[CC, '무게중심 · 지나온 길'], [ZC, '다리 최고점 때보다 내려간 높이 (키 대비)'], [RC, '축발이 땅을 미는 힘'], [LC, '앞발이 땅을 미는 힘']],
         facts: s => [[`${Math.round(s.frFP[1])} %`, `착지 순간 무게중심 자리 (축발 0 % → 앞발 100 %) · 90 % 투수가 ${Math.round(s.fr90[0])}–${Math.round(s.fr90[1])} %`],
@@ -118,7 +118,7 @@
         cam: { side: '3B side', back: 'Back-top', top: 'Top' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, persp: 'Perspective', alpha: 'Body opacity',
         keys: { PKH: 'Peak knee', PUSH: 'Drive starts', FP: 'Foot plant', BR: 'Release' },
         phase: ['', 'Falling', 'Catch & drive', 'Front leg brakes', 'After release'],
-        hFr: v => `Between feet <b class="n">${v}</b> %`, hV: v => `Forward <b class="n">${v}</b> mph`, hZ: (v, r) => `Height <b>${v}</b> cm · <b>${r}</b> % of height`, hR: v => `<span style="color:${RC}">Back foot</span> <b class="n">${v}</b> × BW`, hL: v => `<span style="color:${LC}">Front foot</span> <b class="n">${v}</b> × BW`,
+        hFr: v => `Between feet <b class="n">${v}</b> %`, hV: v => `Forward <b class="n">${v}</b> mph`, hZ: v => `Height <b>${v}</b> cm`, hZ2: r => `<b>${r}</b> % of height`, hR: v => `<span style="color:${RC}">Back foot</span> <b class="n">${v}</b> × BW`, hL: v => `<span style="color:${LC}">Front foot</span> <b class="n">${v}</b> × BW`,
         ruler: ['Back foot', 'Landing spot'], zr: r => `${r} % of height`, tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
         legend: [[CC, 'Center of mass · path'], [ZC, 'Drop from peak-knee height (of body height)'], [RC, 'Back-foot ground force'], [LC, 'Front-foot ground force']],
         facts: s => [[`${Math.round(s.frFP[1])} %`, `Center of mass at foot plant (back foot 0 % → front foot 100 %) · 90 % of pitchers ${Math.round(s.fr90[0])}–${Math.round(s.fr90[1])} %`],
@@ -190,8 +190,7 @@
       if (f >= D.ev.PKH) { const zk = D.com[D.ev.PKH][2], cz = [c[0], c[1], zk];
         ctx.globalAlpha = .6; ctx.strokeStyle = '#c9d5ee'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); G.line([c[0] - .22, c[1], zk], [c[0] + .22, c[1], zk]); ctx.setLineDash([]);
         const dz = md('dz'); if (dz < -1.5) { const a = G.proj(cz), b2 = G.proj(c), x = Math.max(a[0], b2[0]) + 16; ctx.globalAlpha = .95; ctx.strokeStyle = ZC; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(x, a[1]); ctx.lineTo(x, b2[1]); ctx.moveTo(x - 4, a[1]); ctx.lineTo(x + 4, a[1]); ctx.moveTo(x - 4, b2[1]); ctx.lineTo(x + 4, b2[1]); ctx.stroke();
-          ctx.globalAlpha = 1; ctx.fillStyle = ZC; ctx.font = '600 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 4; ctx.fillText(t().zr(Math.round(-dz / D.H)), x + 6, (a[1] + b2[1]) / 2 + 4); ctx.shadowBlur = 0; } }
+          ctx.beginPath(); ctx.moveTo(x, a[1]); ctx.lineTo(x, b2[1]); ctx.moveTo(x - 4, a[1]); ctx.lineTo(x + 4, a[1]); ctx.moveTo(x - 4, b2[1]); ctx.lineTo(x + 4, b2[1]); ctx.stroke(); } }   // 12-19 사용자: 막대 옆 글자 = 숫자판과 겹침 → 뺌 (숫자판 아래 두 줄 보라)
       // 무게중심 점
       const pc = G.proj(c); ctx.fillStyle = CC; ctx.strokeStyle = '#18203a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pc[0], pc[1], 7, 0, 7); ctx.fill(); ctx.stroke();
       ctx.restore();
@@ -201,7 +200,7 @@
     function hud() {
       const i = Math.round(f); let ph = t().phase[phaseIdx(f)]; for (const k of KEYS) if (i === D.ev[k]) ph = t().keys[k];
       $('hPhase').textContent = ph;
-      $('hFr').innerHTML = t().hFr(Math.round(md('fr'))); $('hV').innerHTML = t().hV(sp(md('vx'))); $('hZ').innerHTML = t().hZ(sgn(md('dz')), Math.round(Math.max(0, -md('dz')) / D.H));
+      $('hFr').innerHTML = t().hFr(Math.round(md('fr'))); $('hV').innerHTML = t().hV(sp(md('vx'))); $('hZ').innerHTML = t().hZ(sgn(md('dz'))); $('hZ2').innerHTML = t().hZ2(Math.round(Math.max(0, -md('dz')) / D.H));
       $('hR').innerHTML = t().hR(Math.max(0, md('rfz')).toFixed(1)); $('hL').innerHTML = t().hL(Math.max(0, md('lfz')).toFixed(1));
       const sv = Math.round(f / (N - 1) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
     }
