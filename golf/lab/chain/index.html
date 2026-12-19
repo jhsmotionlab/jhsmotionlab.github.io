@@ -27,7 +27,7 @@
     .lab-seg button[aria-pressed="true"] { background: var(--v3-bg); color: var(--v3-tx); box-shadow: inset 0 0 0 1px var(--v3-line); }
     .chart { position: relative; background: #141b30; border-radius: 12px; overflow: hidden; margin: 6px 0 0; }
     .chart canvas { width: 100%; height: 260px; display: block; touch-action: pan-y; }
-    .chart.tall canvas { height: 300px; }
+    .chart.tall canvas { height: auto; aspect-ratio: 16 / 10; max-height: 320px; }   /* 12-19 사용자: 폰에서 세로로 길던 비율 → 가로 16:10 */
     .fig { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; margin: 4px 0 14px; }
     .fig canvas { width: 100%; height: 230px; display: block; }
     .fig canvas.ov { position: absolute; left: 0; top: 0; height: 100%; }
@@ -48,14 +48,20 @@
     table.ord td:first-child, table.ord th:first-child { text-align: left; white-space: normal; }
     table.ord td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
     .tw { overflow-x: auto; }
+    @media (max-width: 600px) {   /* 12-19 사용자: 표 칸 보기 쉽게 — 폰 = 부위 이름 한 줄 위, 값 4 칸 아래 (부위 칸이 글자마다 줄바꿈되던 것) */
+      table.ord, table.ord tbody { display: block; } table.ord tr { display: grid; grid-template-columns: .8fr 1fr 1fr 1.3fr; column-gap: 6px; border-bottom: 1px solid var(--v3-line); padding: 6px 0; }
+      table.ord th, table.ord td { border: 0; padding: 2px 0; white-space: normal; } table.ord th:first-child { display: none; }
+      table.ord td:first-child { grid-column: 1 / -1; font-weight: 600; color: var(--v3-tx); padding-bottom: 4px; } table.ord th { line-height: 1.3; align-self: end; } table.ord td { font-size: 13px; }
+    }
     .mlimits { font-size: 11.5px; color: var(--v3-mut); line-height: 1.55; margin: 0; }
     .mlimits b { color: var(--v3-tx); font-weight: 600; } .mlimits ul { margin: 4px 0 8px; padding-left: 16px; } .mlimits li { margin: 2px 0; }
-    .scrub { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; }
+    .scrub { display: flex; align-items: center; gap: 10px; margin: -4px 0 20px; }   /* 12-19 영상 패널 바로 아래 */
     .scrub button { flex: none; background: var(--v3-card2); border: 1px solid var(--v3-line); color: var(--v3-tx); font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; min-width: 4.5em; }
     .scrub input { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
     .scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #f3f7ff; border: 0; cursor: pointer; }
     .scrub input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #f3f7ff; border: 0; cursor: pointer; }
     .scrub .tl { flex: none; width: 7.5ch; text-align: right; font-size: 12.5px; color: var(--v3-mut); font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) { .scrub { flex-wrap: wrap; row-gap: 12px; } .scrub .tl { margin-left: auto; } .scrub input { order: 9; flex: 1 0 100%; height: 4px; } .scrub input::-webkit-slider-thumb { width: 22px; height: 22px; } .scrub input::-moz-range-thumb { width: 22px; height: 22px; } }   /* 12-19 사용자: 폰 재생바 안 보임 (끼어서 70 px) → 아래 한 줄 전체
     .grid2 { display: block; } .grid2 > div + div { margin-top: 14px; }
     @media (min-width: 1100px) { .v3-main { max-width: 1200px; } .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .grid2 > div + div { margin-top: 0; } }
   </style>
@@ -77,11 +83,11 @@
       <div class="lab-bar"><div class="lab-seg" id="segGrp" role="group"></div></div>
       <div class="lab-bar"><div class="lab-seg" id="segView" role="group"></div></div>
       <div class="fig"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cvS" class="ov"></canvas><div class="tag" id="figTag"></div></div>
+      <div class="scrub"><button type="button" id="btnPlay"></button><div class="lab-seg" id="segSpd" role="group"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="시각"><span class="tl" id="tl"></span></div>
       <div class="grid2">
         <div><h2 class="c-h" id="hW"></h2><p class="c-sub" id="sW"></p><div class="chart tall"><canvas id="cvW"></canvas></div><div class="legend" id="lgW"></div></div>
         <div><h2 class="c-h" id="hA"></h2><p class="c-sub" id="sA"></p><div class="chart tall"><canvas id="cvA"></canvas></div><div class="legend" id="lgA"></div></div>
       </div>
-      <div class="scrub"><button type="button" id="btnPlay"></button><div class="lab-seg" id="segSpd" role="group"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="시각"><span class="tl" id="tl"></span></div>
       <div class="tw"><table class="ord" id="tbl"></table></div>
       <ul class="facts" id="facts"></ul>
       <p class="q" id="tQ"></p>
@@ -218,7 +224,7 @@
     function setup(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height); return [g, r.width, r.height]; }
     function chart(cv, o) {
-      const [g, W, Hh] = setup(cv), L = 40, R = 12, Tp = o.top ?? 14, B = 30;
+      const [g, W, Hh] = setup(cv), L = 40, R = 12, Tp = o.top ?? 14, B = o.xa ? 48 : 30;
       const xs = o.x, x0 = o.xmin ?? xs[0], x1 = o.xmax ?? xs[xs.length - 1], y0 = o.ymin, y1 = o.ymax;
       const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => Tp + (1 - (v - y0) / (y1 - y0)) * (Hh - Tp - B);
       g.font = '11px Pretendard, sans-serif'; g.lineWidth = 1;
@@ -227,12 +233,19 @@
       g.textAlign = 'center'; g.textBaseline = 'top';
       for (const v of o.xt) { g.fillText(o.xf ? o.xf(v) : v, X(v), Hh - B + 8); }
       for (const vl of o.vl || []) { g.strokeStyle = vl.c || '#56607a'; g.setLineDash(vl.dash || [4, 4]); g.beginPath(); g.moveTo(X(vl.x), Tp); g.lineTo(X(vl.x), Hh - B); g.stroke(); g.setLineDash([]);
-        g.fillStyle = vl.c || '#9aa3b8'; g.textBaseline = 'top'; g.fillText(vl.label, Math.min(Math.max(X(vl.x), L + 16), W - R - 16), Tp - 13); }
+        }
+      { const vs = (o.vl || []).map(v => ({ ...v, px: Math.min(Math.max(X(v.x), L + 16), W - R - 16) })).sort((a, b) => a.px - b.px);   // 12-19 가까운 이름 (MER·릴리스) = 왼쪽 것은 선 왼쪽, 오른쪽 것은 선 오른쪽
+        g.textBaseline = 'top'; vs.forEach((v, i) => { const nb = vs[i + 1], pv = vs[i - 1]; g.fillStyle = v.c || '#9aa3b8';
+          if (nb && nb.px - v.px < 48) { g.textAlign = 'right'; g.fillText(v.label, v.px - 3, Tp - 13); } else if (pv && v.px - pv.px < 48) { g.textAlign = 'left'; g.fillText(v.label, v.px + 3, Tp - 13); } else { g.textAlign = 'center'; g.fillText(v.label, v.px, Tp - 13); } });
+        g.textAlign = 'center'; }
       for (const s of o.series) { g.strokeStyle = s.c; g.lineWidth = s.w || 2.4; g.setLineDash(s.dash || []); g.beginPath();
         s.y.forEach((v, i) => { const px = X(xs[i]), py = Y(Math.max(y0, Math.min(y1, v))); if (xs[i] < x0 || xs[i] > x1) return; i && xs[i - 1] >= x0 ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); g.setLineDash([]);
         if (s.pk != null) { g.fillStyle = s.c; g.beginPath(); g.arc(X(s.pk[0]), Y(s.pk[1]), 4.5, 0, 7); g.fill(); } }
       for (const p of o.pts || []) { g.fillStyle = p.c; g.beginPath(); g.arc(X(p.x), Y(p.y), 4.5, 0, 7); g.fill(); }
       if (o.diag) { g.strokeStyle = '#56607a'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(X(o.diag[0]), Y(o.diag[2])); g.lineTo(X(o.diag[1]), Y(o.diag[3])); g.stroke(); g.setLineDash([]); }
+      if (o.xa) {   // 12-19 사용자: 시간축 확실히 — 눈금 아래 '← 릴리스 전 · 시간 (ms) · 후 →'
+        const yb = Hh - 9; g.textBaseline = 'middle'; g.fillStyle = '#8b94a8'; g.textAlign = 'left'; g.fillText(o.xa[0], L, yb); g.textAlign = 'right'; g.fillText(o.xa[2], W - R, yb);
+        g.fillStyle = '#c9d5ee'; g.textAlign = 'center'; g.fillText(o.xa[1], L + (W - L - R) / 2, yb); }
       if (o.xl) { g.fillStyle = '#8b94a8'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(o.xl, W - R, Hh - B - 3); }
       if (o.cur != null) {   // 12-18 재생 시각: 가는 세로선 + 선마다 지금 값 점
         g.strokeStyle = 'rgba(243,247,255,.85)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(o.cur), Tp); g.lineTo(X(o.cur), Hh - B); g.stroke();
@@ -307,15 +320,16 @@
       if (!D) return;
       if (cur == null) { const vq = new URLSearchParams(location.search).get('view'); if (VIEWS[vq]) view = vq; segs(); const q = parseFloat(new URLSearchParams(location.search).get('t')); cur = isFinite(q) ? q : span()[0]; }   // ?t=ms 시작 시각
       const G = D.groups[grp], x = D.t_ms, xmin = SP === 'golf' ? -400 : -250, xmax = SP === 'golf' ? 100 : 60, z = S.zero[lang === 'en' ? 1 : 0];
+      const tf = v => v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0', xa = lang === 'en' ? [`← before ${z}`, 'time (ms)', `after ${z} →`] : [`← ${z} 전`, '시간 (ms)', `${z} 후 →`];   // 12-19 시간축
       const evx = e => typeof e[0] === 'number' ? e[0] : G.ev[e[0]];
       const vl = S.ev.map(e => ({ x: evx(e), label: e[lang === 'en' ? 2 : 1], c: e[0] === 0 ? '#c9d5ee' : '#6b7593' }));
       const ws = S.w.map(([k, c, ko, en]) => { const y = G[k], win = x.map((v, i) => [v, y[i]]).filter(([v]) => v >= xmin && v <= 30); const m = Math.max(...win.map(p => p[1])), pk = win.find(p => p[1] === m);
         return { y: y.map(v => v / m), c, pk: [pk[0], 1], lab: lang === 'en' ? en : ko }; });
-      CH = { w: { x, xmin, xmax, ymin: -0.1, ymax: 1.08, yt: [0, .5, 1], yf: v => v.toFixed(1), xt: SP === 'golf' ? [-400, -300, -200, -100, 0, 100] : [-250, -200, -150, -100, -50, 0, 50], xl: 'ms', vl, series: ws } };
+      CH = { w: { x, xmin, xmax, ymin: -0.1, ymax: 1.08, yt: [0, .5, 1], yf: v => v.toFixed(1), xt: SP === 'golf' ? [-400, -300, -200, -100, 0, 100] : [-250, -200, -150, -100, -50, 0, 50], xf: tf, xa, vl, series: ws } };
       legend($('lgW'), ws.map(s => [s.c, s.lab]).concat([['#c9d5ee', lang === 'en' ? 'peak' : '가장 빠른 순간', 'dot']]));
       const as = S.a.map(([k, c, ko, en], i) => ({ y: G[k], c, dash: i ? [6, 4] : [], lab: lang === 'en' ? en : ko }));
       const amax = Math.ceil(Math.max(...as.flatMap(s => s.y.filter((v, i) => x[i] >= xmin && x[i] <= xmax))) / 20) * 20;
-      CH.a = { x, xmin, xmax, ymin: 0, ymax: amax, yt: Array.from({ length: amax / 20 + 1 }, (_, i) => i * 20), yf: v => v + '°', xt: SP === 'golf' ? [-400, -300, -200, -100, 0, 100] : [-250, -200, -150, -100, -50, 0, 50], xl: 'ms', vl, series: as };
+      CH.a = { x, xmin, xmax, ymin: 0, ymax: amax, yt: Array.from({ length: amax / 20 + 1 }, (_, i) => i * 20), yf: v => v + '°', xt: SP === 'golf' ? [-400, -300, -200, -100, 0, 100] : [-250, -200, -150, -100, -50, 0, 50], xf: tf, xa, vl, series: as };
       setCur(cur);
       legend($('lgA'), as.map((s, i) => [s.c, s.lab, i ? 'd' : '']));
       // 표
