@@ -139,7 +139,7 @@
       const bg = opt.bg || STYLE.bg;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
-      const pad = 0.04;
+      const pad = opt.pad != null ? opt.pad : 0.04;   // 12-19 칸 여백 (유형 갤러리 cfg.pad)
       const s = Math.min(cw * (1 - 2 * pad) / (fit.x1 - fit.x0), ch * (1 - 2 * pad) / (fit.y1 - fit.y0));
       const ox = cw / 2 - s * (fit.x0 + fit.x1) / 2, oy = ch / 2 + s * (fit.y0 + fit.y1) / 2;
       const X = p => ox + p[0] * s, Y = p => oy - p[1] * s;

@@ -101,7 +101,7 @@ window.TypeGallery = function (cfg) {
         <div class="tp-rows">${cfg.rows(m, ty, t()).map(([a, b]) => `<div class="tp-row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
         <p class="tp-note">${esc((ty.models.length > 1 ? t().models(ty.models.length) + ' · ' : '') + t().note)}</p>
       </div>`;
-    cv = $('tpCv'); view = TypePicto.view(cv, { bg: BG2, mound: cfg.mound, groundE: cfg.groundE }); draggable(cv);
+    cv = $('tpCv'); view = TypePicto.view(cv, { bg: BG2, mound: cfg.mound, groundE: cfg.groundE, pad: cfg.pad }); draggable(cv);
     buildControls();
     const mb = $('tpModels');
     mb.innerHTML = ty.models.length > 1 ? `<div class="tp-seg">${ty.models.map((m_, k) => `<button type="button" aria-pressed="${k === st.model}">${esc(m_.label ? (lang === 'en' ? m_.label.en : m_.label.ko) : t().model + ' ' + (k + 1))}</button>`).join('')}</div>` : '';

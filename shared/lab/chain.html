@@ -288,7 +288,7 @@
       const yaw = view === 'diag' ? Math.atan2(LOOK.front[1] + LOOK.side[1], LOOK.front[0] + LOOK.side[0]) : Math.atan2(L[1], L[0]);
       const pitch = view === 'top' ? TOPP : view === 'diag' ? .32 : 0, top = view === 'top';
       for (const g of [GF, GB, GS]) { g.size(); const v = g.V; v.target = [FIG.c[0], FIG.c[1], top ? 0 : FIG.z * .44]; v.yaw = yaw; v.pitch = pitch; v.FK = 1;
-        const sc = top ? Math.min(v.W, v.H) * .8 / (2 * FIG.r) : Math.min(v.W * .8 / (2 * FIG.r), v.H * .72 / (FIG.z + .1));   // 1 m 당 픽셀 (몸 전체가 들어오게)
+        const sc = top ? Math.min(v.W, v.H) * .68 / (2 * FIG.r) : Math.min(v.W * .68 / (2 * FIG.r), v.H * .6 / (FIG.z + .1));   // 12-19 여백 더   // 1 m 당 픽셀 (몸 전체가 들어오게)
         v.dist = Math.min(v.W, v.H) / sc; g.setCam(); g.ctx.clearRect(0, 0, v.W, v.H); }
       GF.drawFloor([FIG.c[0], FIG.c[1], 0], Math.ceil(FIG.r * 2) / 2 + .5, [1, 0, 0]);
       const F = poseNow(); GB.drawBody(F, TB);

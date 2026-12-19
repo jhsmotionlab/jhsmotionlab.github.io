@@ -150,7 +150,7 @@
     function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
     const TC = '#7fb4ff', TB = { color: TC, arm: TC, torso: '#a9cbff' };
     let ALL = null, D = null, pro = '1', N = 0, fps = 60, BODY = [0, 0, .9], FW0 = [0, -1, 0], U = [1, 0, 0];
-    let cam = 'front', yawOff = 0, pitch = 0, dist = 3.9, f = 0, playing = false, speed = .25, rng = 'all', wall0 = 0, f0 = 0, key = 'IMP';
+    let cam = 'front', yawOff = 0, pitch = 0, dist = 4.7,   /* 12-19 기본 몸 작게 (여백) */ f = 0, playing = false, speed = .25, rng = 'all', wall0 = 0, f0 = 0, key = 'IMP';
     const TOPP = Math.PI / 2 - 1e-4;
     let K = {}, droneYaw = 0;
     const hipM = F => mul(add(F[2], F[3]), .5), shM = F => mul(add(F[RS], F[LS]), .5);
