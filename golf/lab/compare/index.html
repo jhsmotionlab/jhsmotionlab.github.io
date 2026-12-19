@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>골프 랩 · 비교 | JHSmotionlab</title>
+  <title>골프 랩 · 비교 | JHS Motion Lab</title>
   <meta name="description" content="골프 연동 모델 지표를 원자료 21 명에 대 보기 — 빠른 사람과 함께 나타난 동작, 연동 모델이 그 관계를 그대로 옮기는지">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -199,7 +199,7 @@
       $('limits').innerHTML = `<b>${t().lim.title}</b><ul>${t().lim.items(D).map(x => `<li>${x}</li>`).join('')}</ul>`;
     }
     function texts() {
-      document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHSmotionlab`; $('tTitle').textContent = t().title;
+      document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHS Motion Lab`; $('tTitle').textContent = t().title;
       $('tWarn').innerHTML = t().warn; $('leg').innerHTML = t().leg.map((s, i) => i < 2 ? `<span><i style="background:${C[i ? 'am' : 'pro']}"></i>${s}</span>` : `<span>${s}</span>`).join('');
       if (D) $('tLead').innerHTML = t().lead(D);
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));

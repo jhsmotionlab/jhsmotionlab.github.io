@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>골프 랩 · 프로 2 | JHSmotionlab</title>
+  <title>골프 랩 · 프로 2 | JHS Motion Lab</title>
   <meta name="description" content="투어 프로 네 명의 탑·임팩트 — 허리축 둘레로 골반과 어깨가 얼마나 돌았는지 3D 로 비교">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -286,7 +286,7 @@
       $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="border-color:${c === 'SPN' ? SPN : c === 'GH' ? 'rgba(255,138,61,.5)' : c}${c === 'GH' ? ';border-top-style:dashed' : ''}"></i>${s}</span>`).join('');
     }
     function texts() {
-      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[0] + ' | JHSmotionlab';
+      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[0] + ' | JHS Motion Lab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = t().lead;
       $('tAlpha').textContent = t().alpha; $('btnGhost').textContent = t().ghost[showGhost ? 0 : 1]; $('btnPersp').textContent = t().persp[persp ? 0 : 1]; $('btnSpine').textContent = t().spine[showSpine ? 0 : 1];
       $('hTip').textContent = t().tip; $('tNote').textContent = t().note; $('tCmp').textContent = t().cmp; legend();

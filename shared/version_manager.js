@@ -1,5 +1,5 @@
 /**
- * JHSmotionlab Unified Version Manager
+ * JHS Motion Lab Unified Version Manager
  * Single Source of Truth version injector across Pitching, Batting & Golf AI web apps.
  * Automatically synchronizes header version badges, about modals, and PDF report metadata.
  */
@@ -102,7 +102,7 @@
         badge = document.createElement('span');
         badge.className = 'app-version-badge';
         badge.textContent = ver;
-        badge.title = `JHSmotionlab AI ${ver} (Build ${window.JHS_VERSION.build || 'core'})`;
+        badge.title = `JHS Motion Lab AI ${ver} (Build ${window.JHS_VERSION.build || 'core'})`;
         brandH1.appendChild(badge);
       }
     }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>랩 · 가속 순서 | JHSmotionlab</title>
+  <title>랩 · 가속 순서 | JHS Motion Lab</title>
   <meta name="description" content="몸 아래에서 끝으로 회전 속도가 넘어가는 순서와 굽히고 펴는 시점 — 공개 동작 자료 (피칭 OBP · 골프 MultiSenseGolf)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -351,7 +351,7 @@
       legend($('lgP'), t().lgP.map(([k, s]) => [C[k], s, 'dot']).concat([['#56607a', lang === 'en' ? 'model = measured' : '모델 = 실제', 'd']]));
     }
     function texts() {
-      document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHSmotionlab`; $('tTitle').textContent = t().title;
+      document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHS Motion Lab`; $('tTitle').textContent = t().title;
       $('badge').src = `/shared/img/badge_${S.badge}.svg?v=20261112`;
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
       const z = S.zero[lang === 'en' ? 1 : 0];

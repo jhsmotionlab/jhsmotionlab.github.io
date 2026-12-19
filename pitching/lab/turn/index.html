@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>피칭 랩 · 골반·어깨 | JHSmotionlab</title>
+  <title>피칭 랩 · 골반·어깨 | JHS Motion Lab</title>
   <meta name="description" content="투수 94 명의 골반 선·어깨 선 — 다리 최고점·착지·공 놓기 때 얼마나 돌아 있을까 (Driveline OpenBiomechanics 자료)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -250,7 +250,7 @@
       $('legend').innerHTML = t().legend.map(([c, s]) => c === 'thin' || c === 'thick' ? `<span><i class="${c === 'thin' ? 'thin' : ''}" style="border-color:#8a94a8"></i>${s}</span>` : `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
     }
     function texts() {
-      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[3] + ' | JHSmotionlab';
+      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab[3] + ' | JHS Motion Lab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close;
       $('hTip').textContent = t().tip; $('btnPersp').textContent = t().persp; $('tAlpha').textContent = t().alpha; $('btnAll').textContent = t().all[showAll ? 0 : 1];
       $('tCmp').textContent = t().cmp; legend();

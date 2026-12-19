@@ -1,5 +1,5 @@
 /**
- * JHSmotionlab Main Portal - Application Script
+ * JHS Motion Lab Main Portal - Application Script
  * AI Motion Analysis Platform
  */
 
@@ -158,7 +158,7 @@ const MainI18n = {
           ]
         }
       },
-      footerCompanyBrand: "JHSmotionlab",
+      footerCompanyBrand: "JHS Motion Lab",
       footerCompanyDesc: "스포츠 생활화를 위한 AI 동작 분석 플랫폼",
       footerLinkHub: "연구실 허브",
       footerLinkPitching: "피칭 AI 스튜디오",
@@ -248,7 +248,7 @@ const MainI18n = {
           ]
         }
       },
-      footerCompanyBrand: "JHSmotionlab",
+      footerCompanyBrand: "JHS Motion Lab",
       footerCompanyDesc: "AI Motion Analysis Platform for Everyday Athletes",
       footerLinkHub: "Lab Hub",
       footerLinkPitching: "Pitching AI Studio",
@@ -268,7 +268,7 @@ const MainI18n = {
     const lang = this.currentLang;
     const t = this.dict[lang];
 
-    document.title = (lang === 'en') ? 'JHSmotionlab | AI Motion Analysis' : 'JHSmotionlab | AI Motion Analysis';
+    document.title = (lang === 'en') ? 'JHS Motion Lab | AI Motion Analysis' : 'JHS Motion Lab | AI Motion Analysis';
 
     const btnLangKo = document.getElementById('btnLangKo');
     const btnLangEn = document.getElementById('btnLangEn');

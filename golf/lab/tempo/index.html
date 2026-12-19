@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>랩 | JHSmotionlab</title>
+  <title>랩 | JHS Motion Lab</title>
   <meta name="description" content="구분 동작을 보며 템포를 익히는 연습 — 구분 동작 · 연속 동작 · 프로속도 게임">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -393,7 +393,7 @@
     $('btnSound').onclick = () => { sound = !sound; $('btnSound').textContent = t().sound[sound ? 0 : 1]; };
     $('btnView').onclick = () => { view('side', false); draw(); };
     function texts() {
-      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().game + ' | JHSmotionlab';
+      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().game + ' | JHS Motion Lab';
       $('tTitle').textContent = t().title; $('tClose').textContent = t().close; $('tLead').innerHTML = CFG.intro[L()] + '<br>' + CFG.lead[L()];
       $('btnSound').textContent = t().sound[sound ? 0 : 1]; $('btnView').textContent = t().viewReset; $('tNote').textContent = CFG.note[L()];
       cv.setAttribute('aria-label', lang === 'en' ? `3D ${CFG.noun[1]}. Tap to step or play, drag to rotate` : `3D ${CFG.noun[0]}. 탭 = 넘기기·재생, 끌기 = 돌리기`);
