@@ -317,7 +317,7 @@
     .hub-common { color: #94a3b8; font-size: .9rem; margin: 0 auto 14px; max-width: 820px; }
     .sport-list { display: grid; gap: 10px; max-width: 820px; margin: 0 auto; }
     .sport-row { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; padding: 14px 16px 14px 20px;
-      background: rgba(15, 23, 42, .72); border: 1px solid rgba(148, 163, 184, .16); border-radius: 14px; overflow: hidden; }
+      background: rgba(39, 52, 74, .82); border: 1px solid rgba(148, 163, 184, .2); border-radius: 14px; overflow: hidden; }
     .sport-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
     .sport-row h2 { margin: 0; font-size: 1.05rem; color: #f8fafc; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sport-row .ver { font-size: .72rem; font-weight: 600; color: #94a3b8; border: 1px solid rgba(148, 163, 184, .3); border-radius: 99px; padding: 1px 7px; }
@@ -347,16 +347,16 @@
     .hero3d .dots { position: absolute; right: 16px; bottom: 14px; display: flex; gap: 6px; }
     .hero3d .dots b { width: 6px; height: 6px; border-radius: 50%; background: rgba(148, 163, 184, .35); transition: background .3s; }
     .hero3d .dots b.on { background: #e2e8f0; }
-    .sport-row { grid-template-columns: 56px 1fr; }
-    .sport-row canvas.mini { width: 56px; height: 56px; border-radius: 12px; background: rgba(2, 6, 23, .45); }
+    .sport-row { grid-template-columns: 50px 1fr; }
+    .sport-row canvas.mini { width: 50px; height: 50px; border-radius: 12px; background: #02040a; box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .24), 0 1px 3px rgba(0, 0, 0, .45); }   /* 12-19 사용자: 카드 안 그림 칸을 글과 구분 = 짙은 둥근 정사각형 밑판 + 옅은 테두리 */
     @media (max-width: 640px) {
       .hero3d { height: 240px; }
       .brand-subtitle { display: none; }   /* 폰: 제목만 한 줄 */
-      .sport-row { grid-template-columns: 56px 1fr; } .sport-row .acts { grid-column: 1 / -1; justify-content: flex-start; }
+      .sport-row { grid-template-columns: 50px 1fr; } .sport-row .acts { grid-column: 1 / -1; justify-content: flex-start; }
       /* 12-17 사용자: 폰 = 위 큰 3D 빼고 카드 그림을 크게 */
       .hero3d { display: none; }
-      .sport-row { grid-template-columns: 124px 1fr; gap: 6px 12px; padding: 12px 14px 12px 16px; }
-      .sport-row canvas.mini { width: 124px; height: 124px; border-radius: 14px; }   /* 12-17 정사각 = 투구·서브처럼 옆으로 긴 동작도 크게 */
+      .sport-row { grid-template-columns: 112px 1fr; gap: 6px 12px; padding: 12px 14px 12px 16px; }
+      .sport-row canvas.mini { width: 112px; height: 112px; border-radius: 14px; }   /* 12-17 정사각 = 투구·서브처럼 옆으로 긴 동작도 크게 · 12-19 90 % (124→112) */
       .sport-row h2 a.sub { display: none; }   /* 12-17 사용자: 폰 = 랩 버튼만 (프로 분석·게임·사용자 분석은 랩 탭에서) */
     }
   </style>
@@ -397,19 +397,11 @@
     <div class="footer-container">
       <div class="footer-company-brand">JHSmotionlab</div>
       <div class="footer-company-desc" data-t="fdesc">스포츠 생활화를 위한 AI 동작 분석 플랫폼</div>
-      <div class="footer-contact-row">
-        <a href="https://jhsmotionlab.com/">https://jhsmotionlab.com</a><span class="footer-sep">|</span><a href="mailto:jhsmotionlab@gmail.com">jhsmotionlab@gmail.com</a>
-      </div>
       <div class="footer-nav-row">
-        <a href="/" class="footer-nav-link" data-t="fhub">랩 허브</a><span class="footer-sep">|</span>
-        <a href="/pitching" class="footer-nav-link" data-t="fp">피칭</a><span class="footer-sep">|</span>
-        <a href="/batting" class="footer-nav-link" data-t="fb">배팅</a><span class="footer-sep">|</span>
-        <a href="/golf/" class="footer-nav-link" data-t="fg">골프</a><span class="footer-sep">|</span>
-        <a href="/tennis/" class="footer-nav-link" data-t="ft">테니스</a><span class="footer-sep">|</span>
         <a href="https://www.youtube.com/@JHSmotionlab" class="footer-nav-link" target="_blank" rel="noopener noreferrer">YouTube</a>
       </div>
       <div class="footer-nav-row">
-        <a href="/privacy" class="footer-nav-link">개인정보 처리방침 · Privacy</a><span class="footer-sep">|</span><a href="/terms" class="footer-nav-link">이용 안내 · Terms</a>
+        <a href="/privacy" class="footer-nav-link">개인정보 처리방침 · Privacy</a>
       </div>
       <div class="footer-attribution-row">© 2026 JHSmotionlab. AI Motion Analysis.</div>
     </div>
@@ -419,27 +411,27 @@
     // 11-08 종목 목록 (한 곳에서 관리) — 종목 추가 = 줄 하나. ver = shared/version.json 의 키
     // 11-12 한/영: ?lang= > 저장(jhs_lang, 앱들과 같음) > 브라우저 언어. 설명 = 지금 앱 화면 기준 (주요 순간 · 3D 겹쳐 보기)
     const T = {
-      ko: { title: '움직임에 대해 생각하다',   /* 12-09 채널 모토 */ desc: '순간마다 멈춰 보고, 게임으로 익히고, 내 동작도 분석해 보세요.',   // 12-09 랩 중심
-            fdesc: '스포츠 생활화를 위한 AI 동작 분석 플랫폼', fhub: '랩 허브', fp: '피칭', fb: '배팅', fg: '골프', ft: '테니스', hint: '끌어서 돌려 보기', go: '분석', page: 'JHSmotionlab | AI 동작 분석' },
-      en: { title: 'Thinking about movement', desc: 'Pause at each key moment, learn it with a game, and analyze your own.',
+      ko: { title: '움직임에 대해 생각하다',   /* 12-09 채널 모토 */ desc: '프로 동작 3D · 타이밍 게임 · 내 영상 동작 분석',   // 12-09 랩 중심
+            fdesc: '스포츠 생활화를 위한 AI 동작 분석 플랫폼', fhub: '랩 허브', fp: '피칭', fb: '배팅', fg: '골프', ft: '테니스', hint: '끌어서 돌리기', go: '분석', page: 'JHSmotionlab | AI 동작 분석' },
+      en: { title: 'Thinking about movement', desc: 'Pro motion in 3D · timing games · analysis of your own video',
             fdesc: 'AI Motion Analysis Platform for Everyday Athletes', fhub: 'Lab Hub', fp: 'Pitching', fb: 'Hitting', fg: 'Golf', ft: 'Tennis', hint: 'Drag to rotate', go: 'Analysis', page: 'JHSmotionlab | AI Motion Analysis' },
     };
     const SPORTS = [
       { id: 'Pitching', ver: 'pitching_version', c: '#38bdf8', href: '/pitching/analysis', home: '/pitching',
-        ko: ['피칭 AI 스튜디오', '프로 투수 3D로 세트부터 릴리스까지 템포를 익히고, 내 투구도 분석해 보세요'],
-        en: ['Pitching AI Studio', 'Learn the tempo from set to release on a pro pitcher in 3D, then analyze your own pitch'],
+        ko: ['피칭 AI 스튜디오', '프로 투수 투구 3D · 세트~릴리스 템포 게임 · 내 투구 영상 분석'],
+        en: ['Pitching AI Studio', 'Pro pitcher delivery in 3D · set-to-release tempo game · analysis of your pitching video'],
         nm: { ko: '피칭', en: 'Pitching' }, game: { href: '/pitching?step=3', ko: '템포 게임', en: 'Tempo game' }, pro: '/pitching/lab/pro' },   // 11-12 사용자: 유형 보기를 포털에
       { id: 'Batting', ver: 'batting_version', c: '#f59e0b', href: '/batting/analysis', home: '/batting',
-        ko: ['배팅 AI 스튜디오', '타자 눈으로 투수 공에 타이밍을 맞혀 보고, 내 스윙도 분석해 보세요'],
-        en: ['Batting AI Studio', "Time the pitch from the hitter's eye, then analyze your own swing"],
+        ko: ['배팅 AI 스튜디오', '프로 타자 스윙 3D · 타자 눈 타이밍 게임 · 내 스윙 영상 분석'],
+        en: ['Batting AI Studio', "Pro hitter swing in 3D · hitter's-eye timing game · analysis of your swing video"],
         nm: { ko: '배팅', en: 'Batting' }, game: { href: '/batting?step=3', ko: '타이밍 게임', en: 'Timing game' }, pro: '/batting/lab/pro' },
       { id: 'Golf', ver: 'golf_version', c: '#a78bfa', href: '/golf/analysis', home: '/golf/',
-        ko: ['골프 AI 스튜디오', '투어 프로 드라이버 스윙을 3D로 돌려 보고, 내 스윙도 분석해 보세요'],
-        en: ['Golf AI Studio', "Rotate a tour pro's driver swing in 3D, then analyze your own swing"],   // 11-12 사용자: 3D 스윙 뷰어 버튼 뺌
+        ko: ['골프 AI 스튜디오', '투어 프로 드라이버 스윙 3D · 템포 게임 · 내 스윙 영상 분석'],
+        en: ['Golf AI Studio', "Tour pro driver swing in 3D · tempo game · analysis of your swing video"],   // 11-12 사용자: 3D 스윙 뷰어 버튼 뺌
         nm: { ko: '골프', en: 'Golf' }, game: { href: '/golf/lab/tempo?step=3', ko: '템포 게임', en: 'Tempo game' }, pro: '/golf/lab/pro' },
       { id: 'Tennis', ver: 'platform_version', c: '#34d399', href: '/tennis/', home: '/tennis/',   // 12-16 테니스 = 랩만 (서브 3D, 분석 앱 없음)
-        ko: ['테니스 랩', '서브를 3D로 돌려 보며 토스부터 임팩트까지 팔과 라켓의 길을 보세요'],
-        en: ['Tennis Lab', 'Rotate a serve in 3D and follow the arm and racket from toss to impact'],
+        ko: ['테니스 랩', '서브 3D · 토스부터 임팩트까지 팔과 라켓의 길'],
+        en: ['Tennis Lab', 'Serve in 3D · arm and racket path from toss to impact'],
         nm: { ko: '테니스', en: 'Tennis' }, game: { href: '/tennis/lab/serve', ko: '서브 3D', en: 'Serve 3D' } },
     ];
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -472,7 +464,7 @@
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script>
     // 12-06 첫 화면 3D 동작 루프 (위 큰 화면 = 세 종목 차례로 · 종목 줄 = 작은 동작) — 세 종목 유형 3D (피칭 A · 배팅 컨택 · 골프 A + 채) assets/hub_loops.json (tools/build_hub_loops.py)
-    //   큰 화면 = 튜브 몸 (앱 3D 뷰어와 같은 body_style.js) · 종목 줄 = 선 · 14 관절 (발목·무릎·엉덩이 · 어깨·팔꿈치·손목·손) · 궤적 = 손 (피칭 던지는 손 · 배팅·골프 두 손 가운데) · 느린 재생 0.5 배
+    //   큰 화면·종목 카드 = 튜브 몸 (앱 3D 뷰어와 같은 body_style.js, 카드 12-19) · 14 관절 (발목·무릎·엉덩이 · 어깨·팔꿈치·손목·손) · 궤적 = 손 (피칭 던지는 손 · 배팅·골프 두 손 가운데) · 느린 재생 0.5 배
     //   움직임 줄이기 설정 = 멈춘 한 장 · 화면 밖·숨은 탭 = 안 그림
     (function () {
       const COL = { pitching: '#38bdf8', batting: '#f59e0b', golf: '#a78bfa', tennis: '#34d399' };
@@ -531,7 +523,7 @@
         const a = pj(T[0]), b = pj(T[1]); g.globalAlpha = 1; g.lineCap = 'round';
         if (sport === 'batting') {                                                   // 배트: 손잡이 가늘게 → 끝 굵게
           const BS = window.BodyStyle;
-          if (BS && big) { g.fillStyle = '#d6b48a'; BS.conePath(g, [b[0], b[1]], 0.033 * sc, [a[0], a[1]], 0.014 * sc); g.fill(); }
+          if (BS) { g.fillStyle = '#d6b48a'; BS.conePath(g, [b[0], b[1]], 0.033 * sc, [a[0], a[1]], 0.014 * sc); g.fill(); }
           else { g.strokeStyle = '#d6b48a'; g.lineWidth = Math.max(1.5 * r, 0.045 * sc); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
         } else if (sport === 'tennis') {                                             // 12-16 라켓: 손잡이 (끝에서 0.36 m) + 머리 동그라미 (지름 0.29 m)
           const u = [0, 1, 2].map((c) => T[1][c] - T[0][c]), L = Math.hypot(...u), at = (k) => pj([0, 1, 2].map((c) => T[0][c] + u[c] * k / L));
@@ -598,7 +590,7 @@
           }
           g.globalAlpha = 1;
         };
-        if (big && window.BodyStyle) { tubeBody(g, P, pj, sc, col); drawTool(g, s, f, pj, sc, r, true, sport); drawTrail(); return; }   // 큰 화면 = 앱 3D 뷰어와 같은 튜브 몸 (shared/js/body_style.js)
+        if (window.BodyStyle) { tubeBody(g, P, pj, sc, col); drawTool(g, s, f, pj, sc, r, big, sport); drawTrail(); return; }   // 큰 화면·카드 모두 앱 3D 뷰어와 같은 튜브 몸 (shared/js/body_style.js) · 12-19 사용자: 카드도 유형처럼 튜브
         drawTrail();
         g.fillStyle = col; g.globalAlpha = 0.16; g.beginPath(); [2, 3, 10, 6].forEach((k, i) => (i ? g.lineTo(Q[k][0], Q[k][1]) : g.moveTo(Q[k][0], Q[k][1]))); g.closePath(); g.fill(); g.globalAlpha = 1;
         const dmid = Q.reduce((a, q) => a + q[2], 0) / 14;
@@ -665,7 +657,7 @@
         }
         if (!reduce) requestAnimationFrame(frame);
       }
-      fetch('/assets/hub_loops.json?v=20261216f').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
+      fetch('/assets/hub_loops.json?v=20261219a').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.pitching) { D = d; requestAnimationFrame(frame); } else if (hero) hero.hidden = true; })
         .catch(() => { if (hero) hero.hidden = true; });
     })();
   </script>

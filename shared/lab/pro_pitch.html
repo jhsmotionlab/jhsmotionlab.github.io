@@ -70,7 +70,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=3edf5b184dd5"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=a96c65e1f026"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -90,7 +90,7 @@
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=638268500997"></script>
+  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -101,7 +101,7 @@
     const RS = 6, RE = 7, RW = 8, LS = 10;
     const T = {
       ko: { title: '피칭 랩', close: '닫기', tab: ['프로', '동작', '손목', '골반·어깨', '분석', '유형', '셀프 3D'],
-        lead: '<b>프로 투수</b>의 투구를 3D 로 다시 만든 것입니다. 다리를 들고, 디딤발이 닿고, 팔이 가장 뒤로 젖혀지고, 공을 놓기까지 — <b>던지는 팔꿈치</b>와 <b>손목</b>이 어떤 길로 지나가는지 직접 돌려 보고 멈춰 보세요.',
+        lead: '<b>프로 투수</b>의 투구를 3D 로 다시 만든 것입니다. 다리를 들고, 디딤발이 닿고, 팔이 가장 뒤로 젖혀지고, 공을 놓기까지 — <b>던지는 팔꿈치</b>와 <b>손목</b>이 지나가는 길을 표시합니다.',
         cam: { side: '3루 쪽', back: '후방', top: '위', drone: '드론' }, play: '▶ 재생', pause: '❚❚ 멈춤',
         speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, range: { arm: '다리 최고점→팔로스루', all: '전체' },
         keys: { PKH: '다리 최고점', FP: '착지', MER: '젖힘 최대', BR: '공 놓기' },
@@ -110,7 +110,7 @@
         legend: [['#ff9a3c', '던지는 팔꿈치 (점·길)'], ['#7fb4ff', '손목 길'], ['#ffd23f', '손목 최대 속도 (원)'], ['#3fc4a8', '골반 선'], ['#9af5e2', '어깨 선']], alpha: '몸 진하기', trail: ['궤적 끄기', '궤적 켜기'], persp: ['원근 끄기', '원근 켜기'],
         note: '공개 영상으로 다시 만든 3D 추정 · 시간은 실제 속도 기준 · 왼쪽 위 원 = 위에서 본 골반 선·어깨 선 (H = 홈 방향)' },
       en: { title: 'Pitching Lab', close: 'Close', tab: ['Pro', 'Motion', 'Wrist', 'Hips & shoulders', 'Analysis', 'Types', 'Self 3D'],
-        lead: 'A <b>pro pitcher</b>\'s delivery rebuilt in 3D. From leg lift to foot plant, max layback and release — see the path the <b>throwing elbow</b> and <b>wrist</b> take. Rotate it and pause it yourself.',
+        lead: 'A <b>pro pitcher</b>\'s delivery rebuilt in 3D. From leg lift to foot plant, max layback and release — with the path the <b>throwing elbow</b> and <b>wrist</b> take.',
         cam: { side: '3B side', back: 'Behind', top: 'Top', drone: 'Drone' }, play: '▶ Play', pause: '❚❚ Pause',
         speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, range: { arm: 'Leg lift→follow-through', all: 'Full' },
         keys: { PKH: 'Peak knee', FP: 'Foot plant', MER: 'Max layback', BR: 'Release' },
@@ -273,7 +273,7 @@
     document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('jhs_lang', lang); } catch (e) {} texts(); });
     addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
     texts();
-    fetch('/shared/lab/tempo_pitching.json?v=20261217b').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+    fetch('/shared/lab/tempo_pitching.json?v=20261219a').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
       D = m; prep(); G.size(); GF.size(); GB.size();
       const q = new URLSearchParams(location.search); if (['side', 'back', 'top'].includes(q.get('cam'))) { cam = q.get('cam'); if (cam === 'top') pitch = TOPP; }
       ['segCam', 'segSpeed', 'segRange'].forEach(seg); setKey(['PKH', 'FP', 'MER', 'BR'].includes(q.get('key')) ? q.get('key') : 'PKH');

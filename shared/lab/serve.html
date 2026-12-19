@@ -70,7 +70,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=3edf5b184dd5"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=a96c65e1f026"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -90,7 +90,7 @@
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=638268500997"></script>
+  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -102,7 +102,7 @@
     const RS = 6, RE = 7, RW = 8, LS = 10, TIP = 0;
     const T = {
       ko: { title: '테니스 랩', close: '닫기', tab: ['서브'],
-        lead: '<b>서브</b> 한 번을 실험실 모션캡처로 찍은 3D 입니다. 공을 올리고, 트로피 자세를 지나, 라켓이 등 뒤로 가장 낮게 떨어졌다가 임팩트까지 — <b>치는 팔꿈치</b>와 <b>라켓 끝</b>이 어떤 길로 지나가는지 직접 돌려 보고 멈춰 보세요.',
+        lead: '<b>서브</b> 한 번을 실험실 모션캡처로 찍은 3D 입니다. 공을 올리고, 트로피 자세를 지나, 라켓이 등 뒤로 가장 낮게 떨어졌다가 임팩트까지 — <b>치는 팔꿈치</b>와 <b>라켓 끝</b>이 지나가는 길을 표시합니다.',
         cam: { side: '옆 (가슴 쪽)', back: '뒤', top: '위', drone: '드론' }, play: '▶ 재생', pause: '❚❚ 멈춤',
         speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, range: { serve: '토스→임팩트 뒤', all: '전체' },
         keys: { TOSS: '토스', TRO: '트로피', LOW: '라켓 최저점', IMP: '임팩트' },
@@ -111,7 +111,7 @@
         legend: [['#ff9a3c', '치는 팔꿈치 (점·길)'], ['#7fb4ff', '라켓 끝 길'], ['#ffd23f', '라켓 끝 최대 속도 (원)'], ['#3fc4a8', '골반 선'], ['#9af5e2', '어깨 선']], alpha: '몸 진하기', trail: ['궤적 끄기', '궤적 켜기'], persp: ['원근 끄기', '원근 켜기'],
         note: '실험실 모션캡처 (Bath 대학 공개 자료, CC BY 4.0) · 오른손 서버 한 사람 · 라켓 = 라켓에 붙인 점 3 개로 그린 모양 (크기는 보통 라켓) · 시간은 실제 속도 · 왼쪽 위 원 = 위에서 본 골반 선·어깨 선 (노란 점 = 서브 방향)' },
       en: { title: 'Tennis Lab', close: 'Close', tab: ['Serve'],
-        lead: 'One <b>serve</b> captured in 3D with lab motion capture. From the toss through the trophy position, the racket drop behind the back and impact — see the path the <b>hitting elbow</b> and the <b>racket tip</b> take. Rotate it and pause it yourself.',
+        lead: 'One <b>serve</b> captured in 3D with lab motion capture. From the toss through the trophy position, the racket drop behind the back and impact — with the path the <b>hitting elbow</b> and the <b>racket tip</b> take.',
         cam: { side: 'Side (chest)', back: 'Behind', top: 'Top', drone: 'Drone' }, play: '▶ Play', pause: '❚❚ Pause',
         speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, range: { serve: 'Toss→after impact', all: 'Full' },
         keys: { TOSS: 'Toss', TRO: 'Trophy', LOW: 'Racket low point', IMP: 'Impact' },

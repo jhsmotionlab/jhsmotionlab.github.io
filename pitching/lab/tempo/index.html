@@ -74,7 +74,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=3edf5b184dd5"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=a96c65e1f026"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar steps" style="margin-top:0"><div class="lab-seg" id="segStep" role="group"></div></div>
@@ -95,7 +95,8 @@
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
   <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
-  <script src="/shared/lab/lab3d.js?v=638268500997"></script>
+  <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
+  <script src="/shared/lab/lab3d.js?v=42dc20c9e308"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -147,9 +148,9 @@
           '<b>Tempo</b> = timing between phases. Heel plant to contact takes under 0.2 s — bat speed comes when legs → hips → trunk → bat flow in order.'],
         note: ['시간은 프로 스윙 영상에서 맞춘 추정값 · 배트 = 같은 타자 영상 두 개에서 찾은 배트 방향 · 화면·터치 지연으로 대부분 조금 늦게 나옵니다.',
           'Times are estimates from pro swing video · bat direction from two videos of the same hitter · screen and touch delay make most taps a little late.'] } }[SP];
-    CFG.intro = { pitching: ['프로 투수의 투구를 3D 로 순간마다 멈춰 보고, 실제 속도에서 그 순간을 맞히는 게임도 해 보세요.', 'Pause a pro pitch at each key moment in 3D, then try to hit each moment at real speed.'],
-      batting: ['프로 타자의 스윙을 3D 로 순간마다 멈춰 보고, 타자 눈으로 투수 공에 타이밍을 맞혀 보세요.', 'Pause a pro swing at each key moment in 3D, then time the pitch from the hitter\'s eye.'],
-      golf: ['투어 프로의 스윙을 3D 로 순간마다 멈춰 보고, 실제 속도에서 그 순간을 맞히는 게임도 해 보세요.', 'Pause a tour pro swing at each key moment in 3D, then try to hit each moment at real speed.'] }[SP];   // 12-09 랩 첫 문장
+    CFG.intro = { pitching: ['프로 투수 투구 3D (순간마다 멈춤) · 실제 속도에서 그 순간을 맞히는 게임', 'A pro pitch in 3D, paused at each key moment · a game to tap each moment at real speed'],
+      batting: ['프로 타자 스윙 3D (순간마다 멈춤) · 타자 눈으로 투수 공에 타이밍을 맞히는 게임', 'A pro swing in 3D, paused at each key moment · a game to time the pitch from the hitter\'s eye'],
+      golf: ['투어 프로 스윙 3D (순간마다 멈춤) · 실제 속도에서 그 순간을 맞히는 게임', 'A tour pro swing in 3D, paused at each key moment · a game to tap each moment at real speed'] }[SP];   // 12-09 랩 첫 문장
     const { PH, PN, PD } = CFG;
     const T = {
       ko: { title: SPN[0] + ' 랩', close: '닫기', game: '템포 게임',
@@ -190,6 +191,7 @@
 
     const cv = $('cv'), G = Lab3D.create(cv, { arm: CFG.arm }), { ctx, V } = G;
     let D = null, N = 0, BODY = [0, 0, .85];
+    const TC = TypeColors.of('pitching', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .25) };   // 12-19 사용자: 몸 = 유형 A 색 (프로 페이지와 같음)
     let step = 0, sp = .5, target = CFG.TG[0], sound = true, ph = 0;
     // 상태: idle → hold (세트 1 초) → play → (연속 동작: rest 2 초 → hold …) / (게임: shown → … → done)
     let st = 'idle', tm = 0, wall0 = 0, holdUntil = 0, beeped = 0, round = 0, rounds = [], tapT = null, tapWall = 0, best = {}, lastAvg = null;
@@ -219,7 +221,7 @@
       if (!D.bat) out.push({ p: C[1], draw: () => { const h = G.proj(C[1]); if (h[2] > .1) { ctx.fillStyle = '#e6ecf8'; ctx.beginPath(); ctx.arc(h[0], h[1], Math.max(3, h[3] * .045), 0, Math.PI * 2); ctx.fill(); } } });
       return out;
     }
-    function draw() { if (!D) return; G.setCam(); ctx.clearRect(0, 0, V.W, V.H); if (bat1p()) { drawPitch(); return; } G.drawFloor(BODY, 2.5); G.drawBody(poseAt(tm), (D.club || D.bat) ? { extra: clubPieces(clubAt(tm)) } : null); }
+    function draw() { if (!D) return; G.setCam(); ctx.clearRect(0, 0, V.W, V.H); if (bat1p()) { drawPitch(); return; } G.drawFloor(BODY, 2.5); G.drawBody(poseAt(tm), (D.club || D.bat) ? { ...TB, extra: clubPieces(clubAt(tm)) } : TB); }
     // ---- 12-03 배팅 게임 = 타자 눈 (1인칭) — 투수 = 피칭 유형 A (tempo_pitching.json), 공 = 릴리스 → 홈플레이트 앞 ----
     //   투수 좌표: x = 홈 쪽 (투수판 ≈ 0), -y = 3루 쪽 (우투수 던지는 손) · 홈플레이트 앞 모서리 x = 18.44 − 0.43 m
     const BG = SP === 'batting', KMH = [110, 130, 150], PLATE = 18.01, AVG = .92, GLIFT = 4;   // GLIFT = 회전 뜨는 힘 뺀 처짐 (m/s²)
@@ -261,7 +263,7 @@
         ctx.strokeStyle = 'rgba(255,210,63,.45)'; ctx.lineWidth = 1.5;
         const Z = [[PLATE, -.216, .5], [PLATE, .216, .5], [PLATE, .216, 1.05], [PLATE, -.216, 1.05]]; for (let i = 0; i < 4; i++) G.line(Z[i], Z[(i + 1) % 4]);
       }
-      G.drawBody(poseP(Math.min(tm, pS('FIN'))));
+      G.drawBody(poseP(Math.min(tm, pS('FIN'))), TB);
       if (st === 'shown' && tapT != null) { const g = ballAt(tapT, true); if (g) drawBall(g, '#ffd23f', .85); }   // 탭한 순간 공 자리
       const q = ballAt(tm); if (q) drawBall(q, '#ffffff');
     }
@@ -402,7 +404,7 @@
     addEventListener('resize', () => { G.size(); draw(); });
     texts();
     $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
-    const getJ = f => fetch(`/shared/lab/${f}?v=20261217b`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const getJ = f => fetch(`/shared/lab/${f}?v=20261219a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([getJ(`tempo_${SP}.json`), BG ? getJ('tempo_pitching.json') : null]).then(([m, pt]) => {
       if (pt) { PT = pt; pitchSetup(); }
       D = m; N = m.X.length;
