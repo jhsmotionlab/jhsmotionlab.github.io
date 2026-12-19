@@ -10,7 +10,7 @@
   const MINE = sp => [G('ana', `/${sp}/analysis`, '분석', 'Analysis', [`/${sp}/analysis/*`]), G('types', `/${sp}/types`, '유형', 'Types'), G('self', `/${sp}/lab/self`, '셀프 3D', 'Self 3D')];
   // 분류: 들여다보기 | 놀이 | 내 동작
   const TABS = {
-    pitching: [[G('pro', '/pitching/lab/pro', '프로', 'Pro', ['/pitching', '/pitching/lab']), G('wrist', '/pitching/lab/wrist', '손목', 'Wrist'), G('turn', '/pitching/lab/turn', '골반·어깨', 'Hips & shoulders'),
+    pitching: [[G('pro', '/pitching/lab/pro', '프로', 'Pro', ['/pitching', '/pitching/lab']), G('wrist', '/pitching/lab/wrist', '손목', 'Wrist'), G('turn', '/pitching/lab/turn', '골반·어깨', 'Hips & shoulders'), G('com', '/pitching/lab/com', '무게중심', 'Center of mass'),
                 G('model', '/pitching/lab/model', '연동 모델', 'Linked model'), G('cmp', '/pitching/lab/compare', '비교', 'Compare'), G('chain', '/pitching/lab/chain', '가속 순서', 'Kinetic chain')],
                [G('tempo', '/pitching/lab/tempo', '동작', 'Motion')], MINE('pitching')],
     batting: [[G('pro', '/batting/lab/pro', '프로', 'Pro', ['/batting', '/batting/lab'])], [G('tempo', '/batting/lab/tempo', '동작', 'Motion')], MINE('batting')],
