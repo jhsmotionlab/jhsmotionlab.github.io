@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>피칭 랩 · 무게중심 | JHS Motion Lab</title>
-  <link id="preD" rel="preload" href="/shared/lab/com_pitching.json?v=20261219c" as="fetch" crossorigin>
+  <link id="preD" rel="preload" href="/shared/lab/com_pitching.json?v=20261219e" as="fetch" crossorigin>
   <meta name="description" content="투수 94 명의 무게중심 — 다리 최고점에서 착지까지 몸이 어떻게 떨어지고 밀려 나가는지, 착지 순간 두 발 사이 어디에 있는지 (Driveline OpenBiomechanics 자료)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -25,7 +25,7 @@
     .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; margin-bottom: 6px; }
     .g-side .row { font-size: 12px; line-height: 1.45; margin-bottom: 3px; } .g-side .row b { font-weight: 600; color: #fff; }
     .g-side .big { font-size: 12.5px; margin-bottom: 6px; } .g-side .big b { font-size: 20px; color: #ffd23f; }
-    .g-side .zc, .g-side .zc b { color: #c39bff; } .g-side .n { display: inline-block; text-align: right; min-width: 3.2ch; }
+    .g-side .zc, .g-side .zc b { color: #c39bff; } .g-side .kc, .g-side .kc b { color: #7ef0c0; } .g-side .n { display: inline-block; text-align: right; min-width: 3.2ch; }
     .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
     @media (max-width: 440px) { .g-side .ttl { font-size: 12px; } .g-side .row { font-size: 11px; } .g-side .big b { font-size: 17px; } .g-tip { font-size: 11px; } }
     .g-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
@@ -65,7 +65,7 @@
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
       <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cv" class="ov"></canvas>
-        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row" id="hV"></div><div class="row" id="hR"></div><div class="row" id="hL"></div><div class="row zc" id="hZ"></div><div class="row zc" id="hZ2"></div></div>
+        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row" id="hV"></div><div class="row" id="hR"></div><div class="row" id="hL"></div><div class="row zc" id="hZ"></div><div class="row zc" id="hZ2"></div><div class="row kc" id="hK"></div></div>
         <div class="g-tip" id="hTip"></div>
       </div>
       <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
@@ -89,7 +89,7 @@
   (function () {
     const $ = id => document.getElementById(id);
     let lang = LabUI.lang();
-    const CC = '#ffd23f', BODYC = '#8ec5e6', RC = '#ff8a3d', LC = '#4cc9f0', VXC = '#7fb2ff', VZC = '#ff6b8a', ZC = '#c39bff';
+    const CC = '#ffd23f', BODYC = '#8ec5e6', RC = '#ff8a3d', LC = '#4cc9f0', VXC = '#7fb2ff', VZC = '#ff6b8a', ZC = '#c39bff', KC = '#7ef0c0';
     const KPH = { ko: 3.6, en: 2.237 }, UNIT = { ko: 'km/h', en: 'mph' };
     const sp = v => (v * KPH[lang]).toFixed(1), sgn = v => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r); };
     const T = {
@@ -98,40 +98,44 @@
         cam: { side: '3루 쪽', back: '뒤 위', top: '위' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, persp: '원근', alpha: '몸 진하기',
         keys: { PKH: '다리 최고점', PUSH: '밀기 시작', FP: '착지', BR: '공 놓기' },
         phase: ['', '떨어짐', '받아서 밀기', '앞발이 막음', '공 놓은 뒤'],
-        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hV: v => `앞 속도 <b class="n">${v}</b> km/h`, hZ: v => `높이 <b>${v}</b> cm`, hZ2: r => `키의 <b>${r}</b> %`, hR: v => `<span style="color:${RC}">축발</span> <b class="n">${v}</b> × 체중`, hL: v => `<span style="color:${LC}">앞발</span> <b class="n">${v}</b> × 체중`,
+        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hV: v => `앞 속도 <b class="n">${v}</b> km/h`, hK: v => `앞 정강이 <b>${v}</b>°`, hZ: v => `높이 <b>${v}</b> cm`, hZ2: r => `키의 <b>${r}</b> %`, hR: v => `<span style="color:${RC}">축발</span> <b class="n">${v}</b> × 체중`, hL: v => `<span style="color:${LC}">앞발</span> <b class="n">${v}</b> × 체중`,
         ruler: ['축발', '착지 자리'], zr: r => `키의 ${r} %`, tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
-        legend: [[CC, '무게중심 · 지나온 길'], [ZC, '다리 최고점 때보다 내려간 높이 (키 대비)'], [RC, '축발이 땅을 미는 힘'], [LC, '앞발이 땅을 미는 힘']],
+        legend: [[CC, '무게중심 · 지나온 길'], [ZC, '다리 최고점 때보다 내려간 높이 (키 대비)'], [KC, '앞 정강이 ↔ 땅 (착지부터, 90° = 수직)'], [RC, '축발이 땅을 미는 힘'], [LC, '앞발이 땅을 미는 힘']],
         facts: s => [[`${Math.round(s.frFP[1])} %`, `착지 순간 무게중심 자리 (축발 0 % → 앞발 100 %) · 90 % 투수가 ${Math.round(s.fr90[0])}–${Math.round(s.fr90[1])} %`],
           [`${sp(s.vxFP[1])} <small>→ ${sp(s.vxBR[1])} km/h</small>`, `앞 속도: 착지 순간이 가장 빠르고, 공 놓을 때까지 앞발이 막아 줄어듦`],
           [`${(s.tPush - s.tPK).toFixed(2)} <small>초 떨어짐</small>`, `다리 최고점 뒤 축발 힘 < 체중 (착지 ${Math.abs(s.tPush).toFixed(2)} 초 전까지) — 축발 무릎 ${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}° 굽히며 키의 ${Math.round(s.rH.push[1])} % 내려감`],
           [`<small>키의</small> ${Math.round(s.rH.fp[1])} % <small>내려감</small>`, `다리 최고점 → 착지 (${Math.round(-s.dzFP[1])} cm ≈ 허벅지 ${s.rT.fp[1].toFixed(1)} 개) · 마운드 몫 ${Math.round(-s.mound[1])} cm 빼면 몸만 키의 ${Math.round(s.rH.body[1])} % (허벅지 ${s.rT.body[1].toFixed(1)} 개)`],
           [`<small>키의</small> ${Math.round(s.rH.mn[1])} % <small>가장 낮음</small>`, `착지 ${s.tMin[1].toFixed(2)} 초 뒤 (공 놓기 즈음, 허벅지 ${s.rT.mn[1].toFixed(1)} 개) · 공 놓은 뒤 다시 올라옴`],
-          [`${s.lzMax[1].toFixed(1)} <small>× 체중</small>`, `착지 뒤 앞발 수직 힘 최고 · 뒤로 막는 힘 ${s.lbMax[1].toFixed(1)} × 체중`]],
+          [`${s.lzMax[1].toFixed(1)} <small>× 체중</small>`, `착지 뒤 앞발 수직 힘 최고 · 뒤로 막는 힘 ${s.lbMax[1].toFixed(1)} × 체중`],
+          [`<small>앞 정강이</small> ${Math.round(s.shin.fp[1])}°`, `착지 순간 정강이와 땅 사이 각 (90° = 수직, 작을수록 발을 멀리 디딤) · 90 % 투수가 ${s.shin.fp90[0]}–${s.shin.fp90[1]}°, 85° 넘게 거의 수직인 투수는 ${D.n} 명 중 ${s.shin.vert} 명`],
+          [`<small>보폭 키의</small> ${Math.round(s.shin.strideH[1])} %`, `보폭이 길수록 정강이가 더 눕습니다 (r ${s.shin.rStride.toFixed(2)}) · 이 대학·프로 선수들 사이에선 둘 다 구속과 거의 관계없음 (r ${Math.abs(s.shin.rMph).toFixed(2)} · ${Math.abs(s.shin.rStrideMph).toFixed(2)}) — 모두 멀리 디딤`]],
         chart: '착지 기준 시간 그래프 (가운데값 · 띠 = 가운데 절반)', gZ: '높이 변화 (키 대비 %, 다리 최고점 기준)', gA: '무게중심 속도 (km/h)', gB: '발이 땅을 미는 힘 (× 체중)', one: '체중', t: '초',
         legend2: [[ZC, '높이 변화', ''], [VXC, '앞 속도', ''], [VZC, '위아래 속도', ''], [RC, '축발 수직', ''], [RC, '축발 앞으로', 'dash'], [LC, '앞발 수직', ''], [LC, '앞발 앞뒤 (− = 막음)', 'dash']],
-        knee: s => `내려가는 앞 절반 (다리 최고점 → 밀기 시작) = 축발 무릎 굽힘 (${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°). 뒤 절반 (밀기 시작 → 착지) 은 축발 무릎이 오히려 펴지는데 (→ ${Math.round(s.kneeR.fp[1])}°) 더 내려갑니다 — 다리를 앞뒤로 넓게 벌리고 (보폭 = 키의 ${Math.round(s.stride[1] / D.H)} %) 마운드를 내려가서. 허벅지 = 키의 ${Math.round(s.thH[1])} %.`,
+        knee: s => `내려가는 앞 절반 (다리 최고점 → 밀기 시작) = 축발 무릎 굽힘 (${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°). 뒤 절반 (밀기 시작 → 착지) 은 축발 무릎이 오히려 펴지는데 (→ ${Math.round(s.kneeR.fp[1])}°) 더 내려갑니다 — 다리를 앞뒤로 넓게 벌리고 (보폭 = 키의 ${Math.round(s.stride[1] / D.H)} %) 마운드를 내려가서. 허벅지 = 키의 ${Math.round(s.thH[1])} %. 앞 무릎은 착지 때 대부분 비슷하게 굽힙니다 (안쪽 각 가운데 절반 ${180 - Math.round(s.kneeL.fp[2])}–${180 - Math.round(s.kneeL.fp[0])}°).`,
         cmp: '착지 전 무게중심 자리 (가운데값)', cmpT: ['0.3 초 전', '0.2', '0.1', '0.05', '착지'], cmpR: ['두 발 사이', '높이 (키 대비)'],
-        note: (n, nL) => `무게중심 = OBP 가 마커와 몸 부위 무게로 계산한 값 (8 Hz 부드럽게). 두 발 사이 % = 그때 축발목 (0 %) 과 착지한 앞발목 자리 (100 %) 사이에서 무게중심이 앞으로 얼마나 왔는지. 힘 = 두 발 밑 힘판, 몸무게로 나눔 (1 = 서 있을 때). 높이 변화 = 다리 최고점 때 무게중심 높이 기준, 마운드 경사를 내려가는 몫 포함, 키 대비 % 는 투수마다 실제 키로 나눔 (3D 몸은 가운데 키 ${D.H.toFixed(2)} m 로 맞춤). 무릎 굽힘 = 엉덩관절–무릎–발목 각 (0° = 쭉 폄). 투수 ${n} 명 (대학·프로), 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼. 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 가운데값. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목. 아마추어 값은 이 자료에 없습니다.`,
+        note: (n, nL) => `무게중심 = OBP 가 마커와 몸 부위 무게로 계산한 값 (8 Hz 부드럽게). 두 발 사이 % = 그때 축발목 (0 %) 과 착지한 앞발목 자리 (100 %) 사이에서 무게중심이 앞으로 얼마나 왔는지. 힘 = 두 발 밑 힘판, 몸무게로 나눔 (1 = 서 있을 때). 높이 변화 = 다리 최고점 때 무게중심 높이 기준, 마운드 경사를 내려가는 몫 포함, 키 대비 % 는 투수마다 실제 키로 나눔 (3D 몸은 가운데 키 ${D.H.toFixed(2)} m 로 맞춤). 앞 정강이 각 = 3루 쪽에서 본 무릎–발목 선과 수평 사이 (투수판 쪽 각, 마운드 경사가 아닌 수평 기준). 앞 무릎 각 = 엉덩관절–무릎–발목 안쪽 각 (180° = 쭉 폄), 축발 무릎 굽힘 = 180° − 그 각 (0° = 쭉 폄). 구속과 관계 r = 이 94 명 사이 상관 (1 에 가까울수록 강함). 투수 ${n} 명 (대학·프로), 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼. 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 가운데값. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목. 아마추어 값은 이 자료에 없습니다.`,
         credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
       en: { title: 'Pitching Lab', tab: 'Center of mass',
         lead: (n, s) => `When the front foot lands, where is the body's center of mass between the feet? The median of <b>${n} pitchers</b> is <b>${Math.round(s.frFP[1])} %</b> of the way from the back foot — nearly the middle. For ${(s.tPush - s.tPK).toFixed(2)} s after peak knee height the back leg pushes less than body weight, so the body <b>falls</b> forward; then the back leg <b>catches and drives</b>, and forward speed peaks right at foot plant (<b>${sp(s.vxFP[1])} mph</b>). After landing the front leg brakes it to ${sp(s.vxBR[1])} mph at release.`,
         cam: { side: '3B side', back: 'Back-top', top: 'Top' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, persp: 'Perspective', alpha: 'Body opacity',
         keys: { PKH: 'Peak knee', PUSH: 'Drive starts', FP: 'Foot plant', BR: 'Release' },
         phase: ['', 'Falling', 'Catch & drive', 'Front leg brakes', 'After release'],
-        hFr: v => `Between feet <b class="n">${v}</b> %`, hV: v => `Forward <b class="n">${v}</b> mph`, hZ: v => `Height <b>${v}</b> cm`, hZ2: r => `<b>${r}</b> % of height`, hR: v => `<span style="color:${RC}">Back foot</span> <b class="n">${v}</b> × BW`, hL: v => `<span style="color:${LC}">Front foot</span> <b class="n">${v}</b> × BW`,
+        hFr: v => `Between feet <b class="n">${v}</b> %`, hV: v => `Forward <b class="n">${v}</b> mph`, hK: v => `Front shin <b>${v}</b>°`, hZ: v => `Height <b>${v}</b> cm`, hZ2: r => `<b>${r}</b> % of height`, hR: v => `<span style="color:${RC}">Back foot</span> <b class="n">${v}</b> × BW`, hL: v => `<span style="color:${LC}">Front foot</span> <b class="n">${v}</b> × BW`,
         ruler: ['Back foot', 'Landing spot'], zr: r => `${r} % of height`, tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
-        legend: [[CC, 'Center of mass · path'], [ZC, 'Drop from peak-knee height (of body height)'], [RC, 'Back-foot ground force'], [LC, 'Front-foot ground force']],
+        legend: [[CC, 'Center of mass · path'], [ZC, 'Drop from peak-knee height (of body height)'], [KC, 'Front shin to ground (from foot plant, 90° = vertical)'], [RC, 'Back-foot ground force'], [LC, 'Front-foot ground force']],
         facts: s => [[`${Math.round(s.frFP[1])} %`, `Center of mass at foot plant (back foot 0 % → front foot 100 %) · 90 % of pitchers ${Math.round(s.fr90[0])}–${Math.round(s.fr90[1])} %`],
           [`${sp(s.vxFP[1])} <small>→ ${sp(s.vxBR[1])} mph</small>`, `Forward speed: fastest at foot plant, then the front leg slows it until release`],
           [`${(s.tPush - s.tPK).toFixed(2)} <small>s falling</small>`, `After peak knee the back leg pushes less than body weight (until ${Math.abs(s.tPush).toFixed(2)} s before landing) — back knee bends ${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°, dropping ${Math.round(s.rH.push[1])} % of height`],
           [`${Math.round(s.rH.fp[1])} % <small>of height</small>`, `Drop, peak knee → foot plant (${Math.round(-s.dzFP[1])} cm ≈ ${s.rT.fp[1].toFixed(1)} thigh lengths) · minus ${Math.round(-s.mound[1])} cm for the mound, the body alone ${Math.round(s.rH.body[1])} % (${s.rT.body[1].toFixed(1)} thighs)`],
           [`${Math.round(s.rH.mn[1])} % <small>lowest</small>`, `Lowest ${s.tMin[1].toFixed(2)} s after landing (around release, ${s.rT.mn[1].toFixed(1)} thighs), rising again after the ball is gone`],
-          [`${s.lzMax[1].toFixed(1)} <small>× BW</small>`, `Peak front-foot vertical force after landing · braking ${s.lbMax[1].toFixed(1)} × BW`]],
+          [`${s.lzMax[1].toFixed(1)} <small>× BW</small>`, `Peak front-foot vertical force after landing · braking ${s.lbMax[1].toFixed(1)} × BW`],
+          [`${Math.round(s.shin.fp[1])}° <small>front shin</small>`, `Shin-to-ground angle at foot plant (90° = vertical, smaller = foot planted farther out) · 90 % of pitchers ${s.shin.fp90[0]}–${s.shin.fp90[1]}°; only ${s.shin.vert} of ${D.n} land with a near-vertical shin (over 85°)`],
+          [`${Math.round(s.shin.strideH[1])} % <small>stride / height</small>`, `Longer strides lay the shin down more (r ${s.shin.rStride.toFixed(2)}) · among these college and pro pitchers neither is related to velocity (r ${Math.abs(s.shin.rMph).toFixed(2)} · ${Math.abs(s.shin.rStrideMph).toFixed(2)}) — they all stride far`]],
         chart: 'Time from foot plant (median · band = middle half)', gZ: 'Height change (% of height, from peak knee)', gA: 'Center-of-mass speed (mph)', gB: 'Ground force (× body weight)', one: 'BW', t: 's',
         legend2: [[ZC, 'Height change', ''], [VXC, 'Forward speed', ''], [VZC, 'Vertical speed', ''], [RC, 'Back foot vertical', ''], [RC, 'Back foot forward', 'dash'], [LC, 'Front foot vertical', ''], [LC, 'Front foot fore-aft (− = braking)', 'dash']],
-        knee: s => `The first half of the drop (peak knee → drive starts) comes from bending the back knee (${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°). In the second half (drive → foot plant) the back knee actually straightens (→ ${Math.round(s.kneeR.fp[1])}°) yet the body keeps dropping — the legs split into a long stride (${Math.round(s.stride[1] / D.H)} % of height) and the stride goes down the mound. Thigh = ${Math.round(s.thH[1])} % of height.`,
+        knee: s => `The first half of the drop (peak knee → drive starts) comes from bending the back knee (${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°). In the second half (drive → foot plant) the back knee actually straightens (→ ${Math.round(s.kneeR.fp[1])}°) yet the body keeps dropping — the legs split into a long stride (${Math.round(s.stride[1] / D.H)} % of height) and the stride goes down the mound. Thigh = ${Math.round(s.thH[1])} % of height. The front knee is bent about the same at landing for most pitchers (inner angle, middle half ${180 - Math.round(s.kneeL.fp[2])}–${180 - Math.round(s.kneeL.fp[0])}°).`,
         cmp: 'Center of mass before foot plant (median)', cmpT: ['0.3 s before', '0.2', '0.1', '0.05', 'Plant'], cmpR: ['Between feet', 'Height (of body height)'],
-        note: (n, nL) => `Center of mass = OBP's estimate from markers and segment masses (8 Hz smoothing). Between feet % = how far forward the center of mass is from the back ankle at that moment (0 %) to the front ankle's landing spot (100 %). Forces = force plates under both feet, divided by body weight (1 = standing). Height change = from the center-of-mass height at peak knee, including stepping down the mound slope; % of height uses each pitcher's real height (the 3D body is scaled to the median ${D.H.toFixed(2)} m). Knee bend = hip–knee–ankle angle (0° = straight). ${n} pitchers (college and pro), fastest pitch of each; the ${nL} left-handers are mirrored to throw like right-handers. Peak knee, foot plant, max external rotation and release are aligned before taking the median. Body size scaled to height; origin = lead ankle at foot plant. There are no amateur values in this data.`,
+        note: (n, nL) => `Center of mass = OBP's estimate from markers and segment masses (8 Hz smoothing). Between feet % = how far forward the center of mass is from the back ankle at that moment (0 %) to the front ankle's landing spot (100 %). Forces = force plates under both feet, divided by body weight (1 = standing). Height change = from the center-of-mass height at peak knee, including stepping down the mound slope; % of height uses each pitcher's real height (the 3D body is scaled to the median ${D.H.toFixed(2)} m). Front-shin angle = the knee–ankle line against horizontal seen from the 3B side (angle on the rubber side; horizontal, not the mound slope). Front-knee angle = the hip–knee–ankle inner angle (180° = straight); back-knee bend = 180° minus that angle (0° = straight). Velocity r = correlation across these 94 pitchers (closer to 1 = stronger). ${n} pitchers (college and pro), fastest pitch of each; the ${nL} left-handers are mirrored to throw like right-handers. Peak knee, foot plant, max external rotation and release are aligned before taking the median. Body size scaled to height; origin = lead ankle at foot plant. There are no amateur values in this data.`,
         credit: 'Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.' } };
     const t = () => T[lang];
     const OR = { ortho: false };
@@ -191,6 +195,13 @@
         ctx.globalAlpha = .6; ctx.strokeStyle = '#c9d5ee'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); G.line([c[0] - .22, c[1], zk], [c[0] + .22, c[1], zk]); ctx.setLineDash([]);
         const dz = md('dz'); if (dz < -1.5) { const a = G.proj(cz), b2 = G.proj(c), x = Math.max(a[0], b2[0]) + 16; ctx.globalAlpha = .95; ctx.strokeStyle = ZC; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(x, a[1]); ctx.lineTo(x, b2[1]); ctx.moveTo(x - 4, a[1]); ctx.lineTo(x + 4, a[1]); ctx.moveTo(x - 4, b2[1]); ctx.lineTo(x + 4, b2[1]); ctx.stroke(); } }   // 12-19 사용자: 막대 옆 글자 = 숫자판과 겹침 → 뺌 (숫자판 아래 두 줄 보라)
+      // 12-19 앞 정강이 ↔ 땅 (사용자: 무릎 각보다 정강이 각, 일반인은 덜 나가 디딤): 착지부터 정강이 선분 + 발목에서 뒤쪽 수평선 + 그 사이 호 (숫자 = 숫자판 맨 아래)
+      if (f >= D.ev.FP - .01) { const K = F[4], A_ = F[5], g0 = [A_[0], A_[1], A_[2]], u = [-1, 0, 0], w = K.map((v, k) => v - A_[k]), nw = Math.hypot(...w);
+        const ang = Math.max(1e-3, Math.acos(Math.max(-1, Math.min(1, -w[0] / nw)))), r = .15, pts = [];
+        ctx.globalAlpha = .95; ctx.strokeStyle = KC; ctx.lineWidth = 2.6; G.line(A_, K);
+        ctx.lineWidth = 1.6; G.line(g0, [g0[0] - .3, g0[1], g0[2]]);
+        for (let s = 0; s <= 16; s++) { const a = s / 16, A = Math.sin((1 - a) * ang) / Math.sin(ang), B = Math.sin(a * ang) / Math.sin(ang); pts.push(A_.map((v, k) => v + r * (A * u[k] + B * w[k] / nw))); }
+        ctx.lineWidth = 2.2; ctx.beginPath(); pts.forEach((q, i) => { const p = G.proj(q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.globalAlpha = 1; }
       // 무게중심 점
       const pc = G.proj(c); ctx.fillStyle = CC; ctx.strokeStyle = '#18203a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pc[0], pc[1], 7, 0, 7); ctx.fill(); ctx.stroke();
       ctx.restore();
@@ -200,7 +211,7 @@
     function hud() {
       const i = Math.round(f); let ph = t().phase[phaseIdx(f)]; for (const k of KEYS) if (i === D.ev[k]) ph = t().keys[k];
       $('hPhase').textContent = ph;
-      $('hFr').innerHTML = t().hFr(Math.round(md('fr'))); $('hV').innerHTML = t().hV(sp(md('vx'))); $('hZ').innerHTML = t().hZ(sgn(md('dz'))); $('hZ2').innerHTML = t().hZ2(Math.round(Math.max(0, -md('dz')) / D.H));
+      $('hFr').innerHTML = t().hFr(Math.round(md('fr'))); $('hV').innerHTML = t().hV(sp(md('vx'))); $('hZ').innerHTML = t().hZ(sgn(md('dz'))); $('hK').innerHTML = f >= D.ev.FP - .01 ? t().hK(Math.round(lerp(D.sh[1], f))) : ''; $('hZ2').innerHTML = t().hZ2(Math.round(Math.max(0, -md('dz')) / D.H));
       $('hR').innerHTML = t().hR(Math.max(0, md('rfz')).toFixed(1)); $('hL').innerHTML = t().hL(Math.max(0, md('lfz')).toFixed(1));
       const sv = Math.round(f / (N - 1) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
     }
