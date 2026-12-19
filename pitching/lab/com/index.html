@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>피칭 랩 · 무게중심 | JHS Motion Lab</title>
-  <link id="preD" rel="preload" href="/shared/lab/com_pitching.json?v=20261219a" as="fetch" crossorigin>
+  <link id="preD" rel="preload" href="/shared/lab/com_pitching.json?v=20261219c" as="fetch" crossorigin>
   <meta name="description" content="투수 94 명의 무게중심 — 다리 최고점에서 착지까지 몸이 어떻게 떨어지고 밀려 나가는지, 착지 순간 두 발 사이 어디에 있는지 (Driveline OpenBiomechanics 자료)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -33,7 +33,7 @@
     .g-legend i.dash { border-top-style: dashed; }
     .lab-note a { color: var(--v3-mut); }
     .sec-ttl { font-size: 13px; font-weight: 600; color: var(--v3-tx); margin: 16px 0 6px; }
-    .chart { width: 100%; height: 330px; display: block; background: #18203a; border-radius: 12px; touch-action: pan-y; cursor: crosshair; }
+    .chart { width: 100%; height: 450px; display: block; background: #18203a; border-radius: 12px; touch-action: pan-y; cursor: crosshair; }
     .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 0; }
     .fc { background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 10px; padding: 9px 10px; font-size: 11.5px; color: var(--v3-mut); line-height: 1.45; min-width: 0; }
     .fc b { display: block; font-size: 18px; font-weight: 700; color: var(--v3-tx); font-variant-numeric: tabular-nums; margin: 1px 0 2px; }
@@ -65,7 +65,7 @@
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
       <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cv" class="ov"></canvas>
-        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row" id="hV"></div><div class="row" id="hR"></div><div class="row" id="hL"></div></div>
+        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row" id="hV"></div><div class="row" id="hZ"></div><div class="row" id="hR"></div><div class="row" id="hL"></div></div>
         <div class="g-tip" id="hTip"></div>
       </div>
       <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
@@ -73,7 +73,7 @@
         <label class="g-alpha"><span id="tAlpha">몸 진하기</span><input type="range" id="alpha" min="0" max="100" value="45"></label></div>
       <div class="lab-bar" style="margin-top:12px"><div class="g-keys" id="segKey" role="group"></div></div>
       <div class="g-legend" id="legend"></div>
-      <div class="facts" id="facts"></div>
+      <div class="facts" id="facts"></div><p class="lab-note" id="tKnee"></p>
       <div class="sec-ttl" id="tChart"></div>
       <canvas class="chart" id="cvG" aria-label="시간 그래프"></canvas>
       <div class="g-legend" id="legend2"></div>
@@ -89,43 +89,49 @@
   (function () {
     const $ = id => document.getElementById(id);
     let lang = LabUI.lang();
-    const CC = '#ffd23f', BODYC = '#8ec5e6', RC = '#ff8a3d', LC = '#4cc9f0', VXC = '#7fb2ff', VZC = '#ff6b8a';
+    const CC = '#ffd23f', BODYC = '#8ec5e6', RC = '#ff8a3d', LC = '#4cc9f0', VXC = '#7fb2ff', VZC = '#ff6b8a', ZC = '#c39bff';
     const KPH = { ko: 3.6, en: 2.237 }, UNIT = { ko: 'km/h', en: 'mph' };
-    const sp = v => (v * KPH[lang]).toFixed(1);
+    const sp = v => (v * KPH[lang]).toFixed(1), sgn = v => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r); };
     const T = {
       ko: { title: '피칭 랩', tab: '무게중심',
         lead: (n, s) => `앞발이 땅에 닿는 순간, 몸의 무게중심은 두 발 사이 어디쯤 있을까요? 투수 <b>${n} 명</b>의 가운데값은 축발에서 <b>${Math.round(s.frFP[1])} %</b> — 거의 한가운데입니다. 다리 최고점 뒤 ${(s.tPush - s.tPK).toFixed(2)} 초 동안은 축발 힘이 체중보다 작아 몸이 앞으로 <b>떨어지고</b>, 그다음 축발이 <b>받아서 밀어</b> 앞 속도가 착지 순간 가장 빨라집니다 (<b>${sp(s.vxFP[1])} km/h</b>). 착지 뒤엔 앞발이 막아 공 놓을 때 ${sp(s.vxBR[1])} km/h.`,
         cam: { side: '3루 쪽', back: '뒤 위', top: '위' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, persp: '원근', alpha: '몸 진하기',
         keys: { PKH: '다리 최고점', PUSH: '밀기 시작', FP: '착지', BR: '공 놓기' },
         phase: ['', '떨어짐', '받아서 밀기', '앞발이 막음', '공 놓은 뒤'],
-        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hV: v => `앞 속도 <b class="n">${v}</b> km/h`, hR: v => `<span style="color:${RC}">축발</span> <b class="n">${v}</b> × 체중`, hL: v => `<span style="color:${LC}">앞발</span> <b class="n">${v}</b> × 체중`,
-        ruler: ['축발', '착지 자리'], tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
-        legend: [[CC, '무게중심 · 지나온 길'], [RC, '축발이 땅을 미는 힘'], [LC, '앞발이 땅을 미는 힘']],
+        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hV: v => `앞 속도 <b class="n">${v}</b> km/h`, hZ: (v, r) => `높이 <b>${v}</b> cm · 키의 <b>${r}</b> %`, hR: v => `<span style="color:${RC}">축발</span> <b class="n">${v}</b> × 체중`, hL: v => `<span style="color:${LC}">앞발</span> <b class="n">${v}</b> × 체중`,
+        ruler: ['축발', '착지 자리'], zr: r => `키의 ${r} %`, tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
+        legend: [[CC, '무게중심 · 지나온 길'], [ZC, '다리 최고점 때보다 내려간 높이 (키 대비)'], [RC, '축발이 땅을 미는 힘'], [LC, '앞발이 땅을 미는 힘']],
         facts: s => [[`${Math.round(s.frFP[1])} %`, `착지 순간 무게중심 자리 (축발 0 % → 앞발 100 %) · 90 % 투수가 ${Math.round(s.fr90[0])}–${Math.round(s.fr90[1])} %`],
           [`${sp(s.vxFP[1])} <small>→ ${sp(s.vxBR[1])} km/h</small>`, `앞 속도: 착지 순간이 가장 빠르고, 공 놓을 때까지 앞발이 막아 줄어듦`],
-          [`${(s.tPush - s.tPK).toFixed(2)} <small>초 떨어짐</small>`, `다리 최고점 뒤 축발 힘 < 체중 (착지 ${Math.abs(s.tPush).toFixed(2)} 초 전까지) — 이 동안 몸이 내려가며 천천히 앞으로`],
+          [`${(s.tPush - s.tPK).toFixed(2)} <small>초 떨어짐</small>`, `다리 최고점 뒤 축발 힘 < 체중 (착지 ${Math.abs(s.tPush).toFixed(2)} 초 전까지) — 축발 무릎 ${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}° 굽히며 키의 ${Math.round(s.rH.push[1])} % 내려감`],
+          [`<small>키의</small> ${Math.round(s.rH.fp[1])} % <small>내려감</small>`, `다리 최고점 → 착지 (${Math.round(-s.dzFP[1])} cm ≈ 허벅지 ${s.rT.fp[1].toFixed(1)} 개) · 마운드 몫 ${Math.round(-s.mound[1])} cm 빼면 몸만 키의 ${Math.round(s.rH.body[1])} % (허벅지 ${s.rT.body[1].toFixed(1)} 개)`],
+          [`<small>키의</small> ${Math.round(s.rH.mn[1])} % <small>가장 낮음</small>`, `착지 ${s.tMin[1].toFixed(2)} 초 뒤 (공 놓기 즈음, 허벅지 ${s.rT.mn[1].toFixed(1)} 개) · 공 놓은 뒤 다시 올라옴`],
           [`${s.lzMax[1].toFixed(1)} <small>× 체중</small>`, `착지 뒤 앞발 수직 힘 최고 · 뒤로 막는 힘 ${s.lbMax[1].toFixed(1)} × 체중`]],
-        chart: '착지 기준 시간 그래프 (가운데값 · 띠 = 가운데 절반)', gA: '무게중심 속도 (km/h)', gB: '발이 땅을 미는 힘 (× 체중)', one: '체중', t: '초',
-        legend2: [[VXC, '앞 속도', ''], [VZC, '위아래 속도', ''], [RC, '축발 수직', ''], [RC, '축발 앞으로', 'dash'], [LC, '앞발 수직', ''], [LC, '앞발 앞뒤 (− = 막음)', 'dash']],
-        cmp: '착지 전 무게중심 자리 (두 발 사이 %, 가운데값)', cmpT: ['0.3 초 전', '0.2', '0.1', '0.05', '착지'],
-        note: (n, nL) => `무게중심 = OBP 가 마커와 몸 부위 무게로 계산한 값 (8 Hz 부드럽게). 두 발 사이 % = 그때 축발목 (0 %) 과 착지한 앞발목 자리 (100 %) 사이에서 무게중심이 앞으로 얼마나 왔는지. 힘 = 두 발 밑 힘판, 몸무게로 나눔 (1 = 서 있을 때). 투수 ${n} 명 (대학·프로), 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼. 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 가운데값. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목. 아마추어 값은 이 자료에 없습니다.`,
+        chart: '착지 기준 시간 그래프 (가운데값 · 띠 = 가운데 절반)', gZ: '높이 변화 (키 대비 %, 다리 최고점 기준)', gA: '무게중심 속도 (km/h)', gB: '발이 땅을 미는 힘 (× 체중)', one: '체중', t: '초',
+        legend2: [[ZC, '높이 변화', ''], [VXC, '앞 속도', ''], [VZC, '위아래 속도', ''], [RC, '축발 수직', ''], [RC, '축발 앞으로', 'dash'], [LC, '앞발 수직', ''], [LC, '앞발 앞뒤 (− = 막음)', 'dash']],
+        knee: s => `내려가는 앞 절반 (다리 최고점 → 밀기 시작) = 축발 무릎 굽힘 (${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°). 뒤 절반 (밀기 시작 → 착지) 은 축발 무릎이 오히려 펴지는데 (→ ${Math.round(s.kneeR.fp[1])}°) 더 내려갑니다 — 다리를 앞뒤로 넓게 벌리고 (보폭 = 키의 ${Math.round(s.stride[1] / D.H)} %) 마운드를 내려가서. 허벅지 = 키의 ${Math.round(s.thH[1])} %.`,
+        cmp: '착지 전 무게중심 자리 (가운데값)', cmpT: ['0.3 초 전', '0.2', '0.1', '0.05', '착지'], cmpR: ['두 발 사이', '높이 (키 대비)'],
+        note: (n, nL) => `무게중심 = OBP 가 마커와 몸 부위 무게로 계산한 값 (8 Hz 부드럽게). 두 발 사이 % = 그때 축발목 (0 %) 과 착지한 앞발목 자리 (100 %) 사이에서 무게중심이 앞으로 얼마나 왔는지. 힘 = 두 발 밑 힘판, 몸무게로 나눔 (1 = 서 있을 때). 높이 변화 = 다리 최고점 때 무게중심 높이 기준, 마운드 경사를 내려가는 몫 포함, 키 대비 % 는 투수마다 실제 키로 나눔 (3D 몸은 가운데 키 ${D.H.toFixed(2)} m 로 맞춤). 무릎 굽힘 = 엉덩관절–무릎–발목 각 (0° = 쭉 폄). 투수 ${n} 명 (대학·프로), 투수마다 가장 빠른 공 하나, 좌투 ${nL} 명은 좌우를 뒤집어 우투처럼. 다리 최고점 · 착지 · 어깨 최대 외회전 · 공 놓기 시각을 맞춘 뒤 가운데값. 몸 크기는 키에 맞춤, 원점 = 착지한 앞발목. 아마추어 값은 이 자료에 없습니다.`,
         credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
       en: { title: 'Pitching Lab', tab: 'Center of mass',
         lead: (n, s) => `When the front foot lands, where is the body's center of mass between the feet? The median of <b>${n} pitchers</b> is <b>${Math.round(s.frFP[1])} %</b> of the way from the back foot — nearly the middle. For ${(s.tPush - s.tPK).toFixed(2)} s after peak knee height the back leg pushes less than body weight, so the body <b>falls</b> forward; then the back leg <b>catches and drives</b>, and forward speed peaks right at foot plant (<b>${sp(s.vxFP[1])} mph</b>). After landing the front leg brakes it to ${sp(s.vxBR[1])} mph at release.`,
         cam: { side: '3B side', back: 'Back-top', top: 'Top' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, persp: 'Perspective', alpha: 'Body opacity',
         keys: { PKH: 'Peak knee', PUSH: 'Drive starts', FP: 'Foot plant', BR: 'Release' },
         phase: ['', 'Falling', 'Catch & drive', 'Front leg brakes', 'After release'],
-        hFr: v => `Between feet <b class="n">${v}</b> %`, hV: v => `Forward <b class="n">${v}</b> mph`, hR: v => `<span style="color:${RC}">Back foot</span> <b class="n">${v}</b> × BW`, hL: v => `<span style="color:${LC}">Front foot</span> <b class="n">${v}</b> × BW`,
-        ruler: ['Back foot', 'Landing spot'], tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
-        legend: [[CC, 'Center of mass · path'], [RC, 'Back-foot ground force'], [LC, 'Front-foot ground force']],
+        hFr: v => `Between feet <b class="n">${v}</b> %`, hV: v => `Forward <b class="n">${v}</b> mph`, hZ: (v, r) => `Height <b>${v}</b> cm · <b>${r}</b> % of height`, hR: v => `<span style="color:${RC}">Back foot</span> <b class="n">${v}</b> × BW`, hL: v => `<span style="color:${LC}">Front foot</span> <b class="n">${v}</b> × BW`,
+        ruler: ['Back foot', 'Landing spot'], zr: r => `${r} % of height`, tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
+        legend: [[CC, 'Center of mass · path'], [ZC, 'Drop from peak-knee height (of body height)'], [RC, 'Back-foot ground force'], [LC, 'Front-foot ground force']],
         facts: s => [[`${Math.round(s.frFP[1])} %`, `Center of mass at foot plant (back foot 0 % → front foot 100 %) · 90 % of pitchers ${Math.round(s.fr90[0])}–${Math.round(s.fr90[1])} %`],
           [`${sp(s.vxFP[1])} <small>→ ${sp(s.vxBR[1])} mph</small>`, `Forward speed: fastest at foot plant, then the front leg slows it until release`],
-          [`${(s.tPush - s.tPK).toFixed(2)} <small>s falling</small>`, `After peak knee the back leg pushes less than body weight (until ${Math.abs(s.tPush).toFixed(2)} s before landing)`],
+          [`${(s.tPush - s.tPK).toFixed(2)} <small>s falling</small>`, `After peak knee the back leg pushes less than body weight (until ${Math.abs(s.tPush).toFixed(2)} s before landing) — back knee bends ${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°, dropping ${Math.round(s.rH.push[1])} % of height`],
+          [`${Math.round(s.rH.fp[1])} % <small>of height</small>`, `Drop, peak knee → foot plant (${Math.round(-s.dzFP[1])} cm ≈ ${s.rT.fp[1].toFixed(1)} thigh lengths) · minus ${Math.round(-s.mound[1])} cm for the mound, the body alone ${Math.round(s.rH.body[1])} % (${s.rT.body[1].toFixed(1)} thighs)`],
+          [`${Math.round(s.rH.mn[1])} % <small>lowest</small>`, `Lowest ${s.tMin[1].toFixed(2)} s after landing (around release, ${s.rT.mn[1].toFixed(1)} thighs), rising again after the ball is gone`],
           [`${s.lzMax[1].toFixed(1)} <small>× BW</small>`, `Peak front-foot vertical force after landing · braking ${s.lbMax[1].toFixed(1)} × BW`]],
-        chart: 'Time from foot plant (median · band = middle half)', gA: 'Center-of-mass speed (mph)', gB: 'Ground force (× body weight)', one: 'BW', t: 's',
-        legend2: [[VXC, 'Forward speed', ''], [VZC, 'Vertical speed', ''], [RC, 'Back foot vertical', ''], [RC, 'Back foot forward', 'dash'], [LC, 'Front foot vertical', ''], [LC, 'Front foot fore-aft (− = braking)', 'dash']],
-        cmp: 'Center of mass before foot plant (between feet %, median)', cmpT: ['0.3 s before', '0.2', '0.1', '0.05', 'Plant'],
-        note: (n, nL) => `Center of mass = OBP's estimate from markers and segment masses (8 Hz smoothing). Between feet % = how far forward the center of mass is from the back ankle at that moment (0 %) to the front ankle's landing spot (100 %). Forces = force plates under both feet, divided by body weight (1 = standing). ${n} pitchers (college and pro), fastest pitch of each; the ${nL} left-handers are mirrored to throw like right-handers. Peak knee, foot plant, max external rotation and release are aligned before taking the median. Body size scaled to height; origin = lead ankle at foot plant. There are no amateur values in this data.`,
+        chart: 'Time from foot plant (median · band = middle half)', gZ: 'Height change (% of height, from peak knee)', gA: 'Center-of-mass speed (mph)', gB: 'Ground force (× body weight)', one: 'BW', t: 's',
+        legend2: [[ZC, 'Height change', ''], [VXC, 'Forward speed', ''], [VZC, 'Vertical speed', ''], [RC, 'Back foot vertical', ''], [RC, 'Back foot forward', 'dash'], [LC, 'Front foot vertical', ''], [LC, 'Front foot fore-aft (− = braking)', 'dash']],
+        knee: s => `The first half of the drop (peak knee → drive starts) comes from bending the back knee (${Math.round(s.kneeR.pk[1])}° → ${Math.round(s.kneeR.push[1])}°). In the second half (drive → foot plant) the back knee actually straightens (→ ${Math.round(s.kneeR.fp[1])}°) yet the body keeps dropping — the legs split into a long stride (${Math.round(s.stride[1] / D.H)} % of height) and the stride goes down the mound. Thigh = ${Math.round(s.thH[1])} % of height.`,
+        cmp: 'Center of mass before foot plant (median)', cmpT: ['0.3 s before', '0.2', '0.1', '0.05', 'Plant'], cmpR: ['Between feet', 'Height (of body height)'],
+        note: (n, nL) => `Center of mass = OBP's estimate from markers and segment masses (8 Hz smoothing). Between feet % = how far forward the center of mass is from the back ankle at that moment (0 %) to the front ankle's landing spot (100 %). Forces = force plates under both feet, divided by body weight (1 = standing). Height change = from the center-of-mass height at peak knee, including stepping down the mound slope; % of height uses each pitcher's real height (the 3D body is scaled to the median ${D.H.toFixed(2)} m). Knee bend = hip–knee–ankle angle (0° = straight). ${n} pitchers (college and pro), fastest pitch of each; the ${nL} left-handers are mirrored to throw like right-handers. Peak knee, foot plant, max external rotation and release are aligned before taking the median. Body size scaled to height; origin = lead ankle at foot plant. There are no amateur values in this data.`,
         credit: 'Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.' } };
     const t = () => T[lang];
     const OR = { ortho: false };
@@ -180,6 +186,12 @@
       const rz = md('rfz'), rx = md('rfx'), lzF = md('lfz'), lx = md('lfx');
       if (rz > .04) arrow(ra, [rx * KF, 0, rz * KF], RC);
       if (lzF > .04) arrow([F[5][0], F[5][1], 0], [lx * KF, 0, lzF * KF], LC);
+      // 높이 변화: 다리 최고점 때 무게중심 높이 (가는 선) → 지금 (세로 막대)
+      if (f >= D.ev.PKH) { const zk = D.com[D.ev.PKH][2], cz = [c[0], c[1], zk];
+        ctx.globalAlpha = .6; ctx.strokeStyle = '#c9d5ee'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); G.line([c[0] - .22, c[1], zk], [c[0] + .22, c[1], zk]); ctx.setLineDash([]);
+        const dz = md('dz'); if (dz < -1.5) { const a = G.proj(cz), b2 = G.proj(c), x = Math.max(a[0], b2[0]) + 16; ctx.globalAlpha = .95; ctx.strokeStyle = ZC; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(x, a[1]); ctx.lineTo(x, b2[1]); ctx.moveTo(x - 4, a[1]); ctx.lineTo(x + 4, a[1]); ctx.moveTo(x - 4, b2[1]); ctx.lineTo(x + 4, b2[1]); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.fillStyle = ZC; ctx.font = '600 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 4; ctx.fillText(t().zr(Math.round(-dz / D.H)), x + 6, (a[1] + b2[1]) / 2 + 4); ctx.shadowBlur = 0; } }
       // 무게중심 점
       const pc = G.proj(c); ctx.fillStyle = CC; ctx.strokeStyle = '#18203a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pc[0], pc[1], 7, 0, 7); ctx.fill(); ctx.stroke();
       ctx.restore();
@@ -189,7 +201,7 @@
     function hud() {
       const i = Math.round(f); let ph = t().phase[phaseIdx(f)]; for (const k of KEYS) if (i === D.ev[k]) ph = t().keys[k];
       $('hPhase').textContent = ph;
-      $('hFr').innerHTML = t().hFr(Math.round(md('fr'))); $('hV').innerHTML = t().hV(sp(md('vx')));
+      $('hFr').innerHTML = t().hFr(Math.round(md('fr'))); $('hV').innerHTML = t().hV(sp(md('vx'))); $('hZ').innerHTML = t().hZ(sgn(md('dz')), Math.round(Math.max(0, -md('dz')) / D.H));
       $('hR').innerHTML = t().hR(Math.max(0, md('rfz')).toFixed(1)); $('hL').innerHTML = t().hL(Math.max(0, md('lfz')).toFixed(1));
       const sv = Math.round(f / (N - 1) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
     }
@@ -200,9 +212,9 @@
     const X = i => PADL + (GW - PADL - PADR) * i / (N - 1);
     function chart() {
       if (!D || !GW) return; gx.clearRect(0, 0, GW, GH);
-      const top = 22, gap = 26, bot = 24, h = (GH - top - gap - bot) / 2, pA = [top, top + h], pB = [top + h + gap, top + 2 * h + gap];
+      const top = 22, gap = 24, bot = 24, h = (GH - top - 2 * gap - bot) / 3, pZ = [top, top + h], pA = [top + h + gap, top + 2 * h + gap], pB = [top + 2 * h + 2 * gap, top + 3 * h + 2 * gap];
       const e = D.ev, shade = [[e.PKH, e.PUSH, 'rgba(160,170,200,.07)'], [e.PUSH, e.FP, 'rgba(255,190,40,.16)'], [e.FP, e.BR, 'rgba(76,201,240,.16)']];
-      for (const [a, b, c] of shade) { gx.fillStyle = c; gx.fillRect(X(a), pA[0], X(b) - X(a), pB[1] - pA[0]); }
+      for (const [a, b, c] of shade) { gx.fillStyle = c; gx.fillRect(X(a), pZ[0], X(b) - X(a), pB[1] - pZ[0]); }
       gx.font = '500 10.5px Pretendard, sans-serif'; gx.textAlign = 'center'; gx.fillStyle = 'rgba(220,230,248,.8)';
       [[e.PKH, e.PUSH, 1], [e.PUSH, e.FP, 2], [e.FP, e.BR, 3]].forEach(([a, b, k]) => { const w = X(b) - X(a), s = t().phase[k]; if (gx.measureText(s).width < w - 4) gx.fillText(s, (X(a) + X(b)) / 2, top - 7); });
       function panel(pp, series, lo, hi, step, ttl, fmt, ref) {
@@ -221,12 +233,13 @@
         }
         gx.textAlign = 'left'; gx.fillStyle = 'rgba(230,238,252,.9)'; gx.font = '600 11px Pretendard, sans-serif'; gx.fillText(ttl, PADL + 4, pp[0] + 12);
       }
+      panel(pZ, [['dz', ZC, 1 / D.H, 0]], -25, 5, 5, t().gZ, v => Math.round(v));
       const k = KPH[lang]; panel(pA, [['vx', VXC, k, 0], ['vz', VZC, k, 0]], -1.5 * k, 3.6 * k, k > 3 ? 4 : 2, t().gA, v => Math.round(v));
       panel(pB, [['rfz', RC, 1, 0], ['rfx', RC, 1, 1], ['lfz', LC, 1, 0], ['lfx', LC, 1, 1]], -1.4, 2.2, .5, t().gB, v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(1).replace('.0', ''), 1);
       gx.strokeStyle = 'rgba(255,255,255,.35)'; gx.lineWidth = 1; gx.font = '400 10px Pretendard, sans-serif'; gx.fillStyle = 'rgba(200,212,236,.75)'; gx.textAlign = 'center';
-      for (const kk of ['PKH', 'FP', 'BR']) { const x = X(e[kk]); gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(x, pA[0]); gx.lineTo(x, pB[1]); gx.stroke(); gx.setLineDash([]); }
+      for (const kk of ['PKH', 'FP', 'BR']) { const x = X(e[kk]); gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(x, pZ[0]); gx.lineTo(x, pB[1]); gx.stroke(); gx.setLineDash([]); }
       for (let s = -0.6; s <= 0.21; s += 0.2) { const i = (s - D.t0) * D.fps; if (i < 0 || i > N - 1) continue; gx.fillText((s > 0.001 ? '+' : '') + (Math.abs(s) < 1e-6 ? '0' : s.toFixed(1)) + (Math.abs(s - 0.2) < 1e-6 ? ' ' + t().t : ''), X(i), GH - 8); }
-      const x = X(f); gx.strokeStyle = CC; gx.lineWidth = 1.6; gx.beginPath(); gx.moveTo(x, pA[0] - 2); gx.lineTo(x, pB[1] + 2); gx.stroke();
+      const x = X(f); gx.strokeStyle = CC; gx.lineWidth = 1.6; gx.beginPath(); gx.moveTo(x, pZ[0] - 2); gx.lineTo(x, pB[1] + 2); gx.stroke();
     }
     let gDrag = false;
     const gSet = ev => { const r = cg.getBoundingClientRect(); const i = (ev.clientX - r.left - PADL) / (GW - PADL - PADR) * (N - 1); stop(); f = Math.max(0, Math.min(N - 1, i)); key = null; seg('segKey'); table(); draw(); };
@@ -235,8 +248,9 @@
     cg.addEventListener('pointerup', () => gDrag = false); cg.addEventListener('pointercancel', () => gDrag = false);
     function facts() { $('facts').innerHTML = t().facts(D.stats).map(([b, s]) => `<div class="fc"><b>${b}</b>${s}</div>`).join(''); }
     function table() {
-      const s = D.stats, v = [s.frAt.m30, s.frAt.m20, s.frAt.m10, s.frAt.m05, s.frFP[1]];
-      $('cmp').innerHTML = `<thead><tr>${t().cmpT.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody><tr>${v.map((x, i) => `<td class="${i === 4 ? 'on' : ''}"><b>${Math.round(x)}</b> %</td>`).join('')}</tr></tbody>`;
+      const s = D.stats, v = [s.frAt.m30, s.frAt.m20, s.frAt.m10, s.frAt.m05, s.frFP[1]], z = ['m30', 'm20', 'm10', 'm05', 'fp'].map(k => s.dzAt[k]);
+      const row = (lab, a, u, fm) => `<tr><td>${lab}</td>${a.map((x, i) => `<td class="${i === 4 ? 'on' : ''}"><b>${fm(x)}</b>${u}</td>`).join('')}</tr>`;
+      $('cmp').innerHTML = `<thead><tr><th></th>${t().cmpT.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${row(t().cmpR[0], v, ' %', x => Math.round(x))}${row(t().cmpR[1], z.map(v => v / D.H), ' %', sgn)}</tbody>`;
     }
     function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
     function seg(id) {
@@ -283,7 +297,7 @@
       $('tChart').textContent = t().chart; $('tCmp').textContent = t().cmp; legends();
       $('btnPlay').textContent = playing ? t().pause : t().play;
       LabUI.mark(lang);
-      if (D) { $('tLead').innerHTML = t().lead(D.n, D.stats); $('tNote').innerHTML = `${t().note(D.n, D.nL)}<br>${t().credit}`; ['segCam', 'segSpeed', 'segKey'].forEach(seg); facts(); table(); draw(); }
+      if (D) { $('tLead').innerHTML = t().lead(D.n, D.stats); $('tNote').innerHTML = `${t().note(D.n, D.nL)}<br>${t().credit}`; ['segCam', 'segSpeed', 'segKey'].forEach(seg); facts(); $('tKnee').textContent = t().knee(D.stats); table(); draw(); }
       else $('tNote').innerHTML = t().credit;
     }
     LabUI.onLang(l => { lang = l; texts(); });
