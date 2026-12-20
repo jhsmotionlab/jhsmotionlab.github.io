@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>배팅 랩 · 궤적 | JHS Motion Lab</title>
-  <link id="preD" rel="preload" href="/shared/lab/path_batting.json?v=20261220b" as="fetch" crossorigin>
+  <link id="preD" rel="preload" href="/shared/lab/path_batting.json?v=20261220c" as="fetch" crossorigin>
   <meta name="description" content="타자 97 명의 손과 배트 끝이 그리는 길 3D — 손이 먼저 빨라졌다 느려지고 배트가 앞질러 가는 순서 (Driveline OpenBiomechanics 자료)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -31,7 +31,7 @@
     .g-legend i.dash { border-top-style: dashed; }
     .lab-note a { color: var(--v3-mut); }
     .sec-ttl { font-size: 13px; font-weight: 600; color: var(--v3-tx); margin: 16px 0 6px; }
-    .chart { width: 100%; height: 330px; display: block; background: #18203a; border-radius: 12px; touch-action: pan-y; cursor: crosshair; }
+    .chart { width: 100%; height: 460px; display: block; background: #18203a; border-radius: 12px; touch-action: pan-y; cursor: crosshair; }
     .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 0; }
     .fc { background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 10px; padding: 9px 10px; font-size: 11.5px; color: var(--v3-mut); line-height: 1.45; min-width: 0; }
     .fc b { display: block; font-size: 18px; font-weight: 700; color: var(--v3-tx); font-variant-numeric: tabular-nums; margin: 1px 0 2px; }
@@ -58,7 +58,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=a7835fcff994"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 6px"><div class="lab-seg" id="segGrp" role="group"></div></div>
@@ -90,7 +90,7 @@
   (function () {
     const $ = id => document.getElementById(id);
     let lang = LabUI.lang();
-    const HC = '#7fb4ff', TC = '#ffd23f', FASTC = '#ff9a3c', SLOWC = '#8ec5e6', BATC = '#d6b48a', LGC = '#c39bff';
+    const EC = '#7ef0c0', HC = '#7fb4ff', TC = '#ffd23f', FASTC = '#ff9a3c', SLOWC = '#8ec5e6', BATC = '#d6b48a', LGC = '#c39bff';
     const KPH = { ko: 3.6, en: 2.237 }, UNIT = { ko: 'km/h', en: 'mph' };
     const sp = v => Math.round(v * KPH[lang]), spB = mph => lang === 'en' ? mph.toFixed(1) : Math.round(mph * 1.609344);
     const ms = s => Math.round(Math.abs(s) * 1000);
@@ -114,10 +114,10 @@
           [`${s.attack[1].toFixed(0)}°`, `어택 앵글 — 컨택 때 배트 끝이 올라가며 맞음 (가운데 절반 ${s.attack[0].toFixed(0)}–${s.attack[2].toFixed(0)}°) · 빠른 절반 ${s.half.attack[0].toFixed(0)}° · 느린 ${s.half.attack[1].toFixed(0)}°`],
           [`${Math.round(s.belCT[1])}°`, `컨택 때 배트 기울기 (− = 끝이 손보다 아래) · 배트 속도와 관계 없음 (r ${s.r.belCT[0].toFixed(2)})`]],
         whip: s => `순서: 착지 → 몸이 돌며 손이 빨라짐 (손목 꺾임 ${Math.round(s.lagHm[1])}° 그대로) → 컨택 ${ms(s.tHmax[1])} ms 전 손 최고 → 손이 느려지는 동안 손목이 풀리며 배트 끝이 손을 앞질러 돎 → 컨택. 배트 빠른 절반 (${spB(s.half.bs[0])} km/h) 은 손 최고 속도가 ${sp(s.half.hMax[0])} vs ${sp(s.half.hMax[1])} km/h 로 빠르고, 컨택 때 손목이 더 풀려 있었습니다 (${Math.round(s.half.lagCT[0])}° vs ${Math.round(s.half.lagCT[1])}°). 손목이 풀리는 시각은 두 절반이 비슷합니다.`,
-        chart: '컨택 기준 속도 (가운데값 · 띠 = 가운데 절반 · 선 = 빠른/느린 절반)', gH: '손 속도 (km/h)', gS: '배트 끝 속도 (km/h)', t: '초',
-        legend2: [[HC, '손 (전체)', ''], [TC, '배트 끝 (전체)', ''], [FASTC, '빠른 절반', ''], [SLOWC, '느린 절반', 'dash']],
+        chart: '컨택 기준 시간 그래프 (가운데값 · 띠 = 가운데 절반 · 선 = 빠른/느린 절반)', gH: '손 속도 (km/h)', gS: '배트 끝 속도 (km/h)', gE: '뒷팔꿈치 ↔ 몸통 축 거리 (cm) — 팔꿈치 붙임', t: '초',
+        legend2: [[HC, '손 (전체)', ''], [TC, '배트 끝 (전체)', ''], [EC, '뒷팔꿈치 (전체)', ''], [FASTC, '빠른 절반', ''], [SLOWC, '느린 절반', 'dash']],
         cmp: '배트 빠른 절반 vs 느린 절반 (사람 평균의 가운데값)', cmpH: ['', '빠른 절반', '느린 절반', '배트 속도 r'],
-        cmpR: [['hMax', '손 최고 속도', ' km/h', 'v'], ['hCT', '컨택 때 손 속도', ' km/h', 'v'], ['lagCT', '컨택 때 손목 꺾임', '°', 0], ['tRel', '손목 풀리기 시작 (컨택 전)', ' ms', 'ms'], ['hAxHm', '손 ↔ 몸통 축 (손 최고 때)', ' cm', 0], ['tLen', '배트 끝 길 (착지→컨택)', ' cm', 0], ['attack', '어택 앵글', '°', 1]],
+        cmpR: [['hMax', '손 최고 속도', ' km/h', 'v'], ['hCT', '컨택 때 손 속도', ' km/h', 'v'], ['lagCT', '컨택 때 손목 꺾임', '°', 0], ['tRel', '손목 풀리기 시작 (컨택 전)', ' ms', 'ms'], ['hAxHm', '손 ↔ 몸통 축 (손 최고 때)', ' cm', 0], ['eAxFP', '뒷팔꿈치 ↔ 몸통 축 (착지)', ' cm', 0], ['eAxCT', '뒷팔꿈치 ↔ 몸통 축 (컨택)', ' cm', 0], ['tLen', '배트 끝 길 (착지→컨택)', ' cm', 0], ['attack', '어택 앵글', '°', 1]],
         note: (n, nL, nS) => `손 = 두 손목 관절 가운데. 배트 끝 = 자료의 스위트스폿 점에서 배트 방향으로 15 cm (그림 배트 84 cm), 배트 속도 = 스위트스폿 속도 (자료값 '최고 배트 속도' 와 r 0.98). 손목 꺾임 = 배트 방향과 앞팔 (앞팔꿈치 → 앞손목) 사이 각 (90° = 직각으로 꺾임, 0° = 배트가 앞팔과 일직선), 풀리기 시작 = 착지 때보다 20° 풀린 때. 손 ↔ 몸통 축 = 골반 가운데 → 어깨 가운데 선에서 떨어진 거리. 어택 앵글 = 자료값 (컨택 때 배트 길의 위아래 각). 그림·궤적 = 타자 ${n} 명 각자 배트가 가장 빨랐던 스윙 하나의 가운데값 (좌타 ${nL} 명은 뒤집어 우타처럼, 몸은 랩 체형), 앞발 들기 · 최고점 · 착지 · 컨택 시각을 맞춤 · 사람마다 궤적 = 앞발 최고점부터. 숫자·r·절반 = 타자마다 모든 스윙 (${nS} 스윙) 평균, r = 타자 사이 상관. 대부분 대학 선수, 실험실에서 기계 공을 친 스윙 · 아마추어·프로 값은 없습니다. 원점 = 착지한 앞발목.`,
         credit: '자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.' },
       en: { title: 'Batting Lab', tab: 'Path',
@@ -139,10 +139,10 @@
           [`${s.attack[1].toFixed(0)}°`, `Attack angle — the bat tip is rising at contact (middle half ${s.attack[0].toFixed(0)}–${s.attack[2].toFixed(0)}°) · faster half ${s.half.attack[0].toFixed(0)}°, slower ${s.half.attack[1].toFixed(0)}°`],
           [`${Math.round(s.belCT[1])}°`, `Bat tilt at contact (− = tip below the hands) · no relation to bat speed (r ${s.r.belCT[0].toFixed(2)})`]],
         whip: s => `Order: foot plant → the body turns and the hands speed up (wrist cock held at ${Math.round(s.lagHm[1])}°) → peak hand speed ${ms(s.tHmax[1])} ms before contact → while the hands slow, the wrists release and the bat tip swings past the hands → contact. The faster-bat half (${spB(s.half.bs[0])} mph) had faster peak hands (${sp(s.half.hMax[0])} vs ${sp(s.half.hMax[1])} mph) and more released wrists at contact (${Math.round(s.half.lagCT[0])}° vs ${Math.round(s.half.lagCT[1])}°). The release starts at about the same time in both halves.`,
-        chart: 'Speed from contact (median · band = middle half · lines = faster / slower half)', gH: 'Hand speed (mph)', gS: 'Bat-tip speed (mph)', t: 's',
-        legend2: [[HC, 'Hands (all)', ''], [TC, 'Bat tip (all)', ''], [FASTC, 'Faster half', ''], [SLOWC, 'Slower half', 'dash']],
+        chart: 'Time from contact (median · band = middle half · lines = faster / slower half)', gH: 'Hand speed (mph)', gS: 'Bat-tip speed (mph)', gE: 'Back elbow ↔ trunk axis (cm) — elbow connection', t: 's',
+        legend2: [[HC, 'Hands (all)', ''], [TC, 'Bat tip (all)', ''], [EC, 'Back elbow (all)', ''], [FASTC, 'Faster half', ''], [SLOWC, 'Slower half', 'dash']],
         cmp: 'Faster vs slower half by bat speed (median of hitter averages)', cmpH: ['', 'Faster half', 'Slower half', 'Bat speed r'],
-        cmpR: [['hMax', 'Peak hand speed', ' mph', 'v'], ['hCT', 'Hand speed at contact', ' mph', 'v'], ['lagCT', 'Wrist cock at contact', '°', 0], ['tRel', 'Wrist release starts (before contact)', ' ms', 'ms'], ['hAxHm', 'Hands ↔ trunk axis (at peak hands)', ' cm', 0], ['tLen', 'Bat-tip path (plant → contact)', ' cm', 0], ['attack', 'Attack angle', '°', 1]],
+        cmpR: [['hMax', 'Peak hand speed', ' mph', 'v'], ['hCT', 'Hand speed at contact', ' mph', 'v'], ['lagCT', 'Wrist cock at contact', '°', 0], ['tRel', 'Wrist release starts (before contact)', ' ms', 'ms'], ['hAxHm', 'Hands ↔ trunk axis (at peak hands)', ' cm', 0], ['eAxFP', 'Back elbow ↔ trunk axis (plant)', ' cm', 0], ['eAxCT', 'Back elbow ↔ trunk axis (contact)', ' cm', 0], ['tLen', 'Bat-tip path (plant → contact)', ' cm', 0], ['attack', 'Attack angle', '°', 1]],
         note: (n, nL, nS) => `Hands = midpoint of the two wrist joints. Bat tip = 15 cm past the data's sweet-spot point along the bat (bat drawn 84 cm); bat speed = sweet-spot speed (r 0.98 with the data's max bat speed). Wrist cock = angle between the bat and the lead forearm (lead elbow → lead wrist; 90° = cocked at a right angle, 0° = bat in line with the forearm); release starts = 20° less than at foot plant. Hands ↔ trunk axis = distance from the mid-hip → mid-shoulder line. Attack angle = from the data (up/down angle of the bat path at contact). Pictures and paths = the median of each of the ${n} hitters' fastest-bat swing (the ${nL} left-handed hitters mirrored, body drawn with lab proportions), aligned at leg lift, leg peak, foot plant and contact · each-hitter paths start at leg peak. Numbers, r and halves = each hitter's average over all swings (${nS} swings); r = correlation across hitters. Mostly college players, lab swings against machine pitches · no amateur or pro values. Origin = front ankle at foot plant.`,
         credit: 'Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.' } };
     const t = () => T[lang];
@@ -225,16 +225,16 @@
     const X = i => PADL + (GW - PADL - PADR) * (i - gi0()) / (N - 1 - gi0());
     function chart() {
       if (!D || !GW) return; gx.clearRect(0, 0, GW, GH);
-      const top = 22, gap = 24, bot = 24, h = (GH - top - gap - bot) / 2, pH = [top, top + h], pS = [top + h + gap, top + 2 * h + gap];
+      const top = 22, gap = 24, bot = 24, h = (GH - top - 2 * gap - bot) / 3, pH = [top, top + h], pS = [top + h + gap, top + 2 * h + gap], pE = [top + 2 * h + 2 * gap, top + 3 * h + 2 * gap];
       const e = D.ev, hm = evI('HM'), shade = [[e.LK, e.FP, 'rgba(160,170,200,.07)'], [e.FP, hm, 'rgba(255,190,40,.12)'], [hm, e.CT, 'rgba(76,201,240,.16)']];
-      for (const [a, b, c] of shade) { gx.fillStyle = c; gx.fillRect(X(a), pH[0], X(b) - X(a), pS[1] - pH[0]); }
+      for (const [a, b, c] of shade) { gx.fillStyle = c; gx.fillRect(X(a), pH[0], X(b) - X(a), pE[1] - pH[0]); }
       gx.font = '500 10.5px Pretendard, sans-serif'; gx.textAlign = 'center'; gx.fillStyle = 'rgba(220,230,248,.8)';
       [[e.LK, e.FP, 1], [e.FP, hm, 2], [hm, e.CT, 3]].forEach(([a, b, k]) => { const w = X(b) - X(a), s = t().phase[k]; if (gx.measureText(s).width < w - 4) gx.fillText(s, (X(a) + X(b)) / 2, top - 7); });
-      const k = KPH[lang];
-      function panel(pp, q, col, gf, gs, hi, step, ttl) {
-        const Y = v => pp[1] - v / hi * (pp[1] - pp[0]);
+      const KS = KPH[lang];
+      function panel(pp, q, col, gf, gs, hi, step, ttl, k = KS, lo = 0) {   // k = 단위 배수 (속도 = km/h·mph, 거리 = 1)
+        const Y = v => pp[1] - (v - lo) / (hi - lo) * (pp[1] - pp[0]);
         gx.strokeStyle = 'rgba(255,255,255,.08)'; gx.lineWidth = 1; gx.fillStyle = 'rgba(200,212,236,.65)'; gx.textAlign = 'right'; gx.font = '400 10px Pretendard, sans-serif';
-        for (let v = 0; v <= hi + 1e-9; v += step) { const y = Y(v); gx.beginPath(); gx.moveTo(PADL, y); gx.lineTo(GW - PADR, y); gx.stroke(); gx.fillText(Math.round(v), PADL - 4, y + 3.5); }
+        for (let v = lo; v <= hi + 1e-9; v += step) { const y = Y(v); gx.beginPath(); gx.moveTo(PADL, y); gx.lineTo(GW - PADR, y); gx.stroke(); gx.fillText(Math.round(v), PADL - 4, y + 3.5); }
         const i0 = gi0(); gx.fillStyle = col; gx.globalAlpha = .15; gx.beginPath();
         for (let i = i0; i < N; i++) { const y = Y(q[2][i] * k); i > i0 ? gx.lineTo(X(i), y) : gx.moveTo(X(i), y); }
         for (let i = N - 1; i >= i0; i--) gx.lineTo(X(i), Y(q[0][i] * k)); gx.closePath(); gx.fill(); gx.globalAlpha = 1;
@@ -242,12 +242,13 @@
         line(q[1], col, 2.2); line(gf, FASTC, 1.4); line(gs, SLOWC, 1.4, [4, 3]);
         gx.textAlign = 'left'; gx.fillStyle = 'rgba(230,238,252,.9)'; gx.font = '600 11px Pretendard, sans-serif'; gx.fillText(ttl, PADL + 4, pp[0] + 12);
       }
-      panel(pH, D.vhq, HC, D.grp.fast.vh, D.grp.slow.vh, k > 3 ? 40 : 25, k > 3 ? 10 : 5, t().gH);
-      panel(pS, D.vsq, TC, D.grp.fast.vs, D.grp.slow.vs, k > 3 ? 120 : 75, k > 3 ? 20 : 15, t().gS);
+      panel(pH, D.vhq, HC, D.grp.fast.vh, D.grp.slow.vh, KS > 3 ? 40 : 25, KS > 3 ? 10 : 5, t().gH);
+      panel(pS, D.vsq, TC, D.grp.fast.vs, D.grp.slow.vs, KS > 3 ? 120 : 75, KS > 3 ? 20 : 15, t().gS);
+      panel(pE, D.eaq, EC, D.grp.fast.ea, D.grp.slow.ea, 60, 10, t().gE, 1, 10);   // 12-20 사용자: 팔꿈치 붙임 = 거리 곡선 한 칸
       gx.strokeStyle = 'rgba(255,255,255,.35)'; gx.lineWidth = 1; gx.font = '400 10px Pretendard, sans-serif'; gx.fillStyle = 'rgba(200,212,236,.75)'; gx.textAlign = 'center';
-      for (const kk of [e.FP, hm, e.CT]) { const x = X(kk); gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(x, pH[0]); gx.lineTo(x, pS[1]); gx.stroke(); gx.setLineDash([]); }
+      for (const kk of [e.FP, hm, e.CT]) { const x = X(kk); gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(x, pH[0]); gx.lineTo(x, pE[1]); gx.stroke(); gx.setLineDash([]); }
       for (let s = -0.4; s <= 0.11; s += 0.1) { const i = e.CT + s * D.fps; if (i < gi0() || i > N - 1) continue; gx.fillText((s > 0.001 ? '+' : '') + (Math.abs(s) < 1e-6 ? '0' : s.toFixed(1)) + (Math.abs(s - 0.1) < 1e-6 ? ' ' + t().t : ''), X(i), GH - 8); }
-      if (f >= gi0()) { const x = X(f); gx.strokeStyle = '#ffd23f'; gx.lineWidth = 1.6; gx.beginPath(); gx.moveTo(x, pH[0] - 2); gx.lineTo(x, pS[1] + 2); gx.stroke(); }
+      if (f >= gi0()) { const x = X(f); gx.strokeStyle = '#ffd23f'; gx.lineWidth = 1.6; gx.beginPath(); gx.moveTo(x, pH[0] - 2); gx.lineTo(x, pE[1] + 2); gx.stroke(); }
     }
     let gDrag = false;
     const gSet = ev => { const r = cg.getBoundingClientRect(); const i = gi0() + (ev.clientX - r.left - PADL) / (GW - PADL - PADR) * (N - 1 - gi0()); stop(); f = Math.max(0, Math.min(N - 1, i)); key = null; seg('segKey'); draw(); };
