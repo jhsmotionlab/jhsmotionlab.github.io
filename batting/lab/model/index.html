@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>배팅 랩 · 연동 모델 | JHS Motion Lab</title>
+  <link id="preD" rel="preload" href="/shared/lab/model_batting.json?v=20261220a" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
+  <meta name="description" content="타격 연동 모델 — 이벤트 값을 바꾸면 나머지 동작과 배트가 함께 바뀝니다 (공개 모션캡처 스윙의 조건부 평균)">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=6333af56b754">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
+  <style>
+    /* 12-20 배팅 연동 모델 (OBP 타격 온몸 + 배트, LIFT→EXT, 피칭 연동 모델과 같은 식) — 슬라이더 = 조건부 평균 (브라우저 안)
+       몸 = 튜브 (투명도) + 안쪽 흰 뼈대 선분 (프로 페이지와 같은 세 겹) · 재생바 아래 = 이벤트 약자 고정 칸 (지금 구간 하이라이트) */
+    .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.55; margin: 0 0 10px; } .lab-lead b { color: var(--v3-tx); font-weight: 600; }
+    .lab-stage { position: relative; background: #18203a; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; margin: 0 auto; max-width: min(100%, 52vh); }
+    .g-side { position: absolute; right: 10px; top: 10px; width: 40%; text-align: right; pointer-events: none; color: #dce6f8; text-shadow: 0 1px 4px #000c; font-variant-numeric: tabular-nums; }
+    .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; margin-bottom: 8px; }
+    .g-side .row { font-size: 12px; line-height: 1.45; margin-bottom: 3px; white-space: nowrap; } .g-side .row b { font-weight: 600; color: #fff; display: inline-block; min-width: 3.2ch; text-align: right; }
+    .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
+    .g-alpha { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--v3-mut); } .g-alpha input { width: 100px; accent-color: #8ec5e6; }
+    .g-scrub { width: 100%; margin: 14px 0 4px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
+    /* 이벤트 약자 칸: 폭 고정 → 글자 바뀌어도 줄 안 흔들림. 지금 구간 = 옅게, 바로 그 장면 = 노랑 */
+    .ev-row { display: grid; gap: 4px; margin: 4px 0 0; }
+    .ev-row button { background: var(--v3-card2); border: 1px solid var(--v3-line); color: var(--v3-mut); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 6px 0; border-radius: 8px; cursor: pointer; }
+    .ev-row button.cur { color: var(--v3-tx); border-color: #6b7aa6; background: #26304e; }
+    .ev-row button.at { color: #18203a; background: #ffd23f; border-color: #ffd23f; }
+    .tlab { display: inline-block; width: 11ch; text-align: center; font-size: 12.5px; color: var(--v3-mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 14px 0 0; }
+    .mc { background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 10px; padding: 8px 9px 6px; }
+    .mc h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--v3-tx); cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; }
+    .mc h4 small { font-size: 11px; font-weight: 500; color: var(--v3-mut); }
+    .mc h4.on { color: #ff9a3c; }
+    .mrow { display: grid; grid-template-columns: 5.6em 1fr 3.4ch; gap: 6px; align-items: center; font-size: 12px; color: var(--v3-mut); margin: 3px 0; }
+    .mrow span { cursor: pointer; line-height: 1.2; } .mrow input { width: 100%; accent-color: #6f8fd8; margin: 0; }
+    .mrow b { text-align: right; font-weight: 600; color: var(--v3-tx); font-variant-numeric: tabular-nums; }
+    .mrow.on span, .mrow.on b { color: #ff9a3c; } .mrow.on input { accent-color: #ff9a3c; }
+    .g-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 11.5px; color: var(--v3-mut); margin: 10px 0 0; }
+    /* 12-17 사용자: PC = 슬라이더 패널을 영상 오른쪽에 (화면 높이 안에서 스크롤), 폰 = 아래로 */
+    .mlimits { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 12px 2px 0; border-top: 1px solid var(--v3-line); padding-top: 8px; }
+    .mlimits b { color: var(--v3-tx); font-weight: 600; } .mlimits ul { margin: 4px 0 0; padding-left: 16px; } .mlimits li { margin: 2px 0; }
+    .mlay { display: block; } .mpanel { margin-top: 12px; } .mpanel .mcards { margin-top: 10px; }
+    @media (min-width: 1100px) {
+      .v3-main { max-width: 1280px; }
+      .mlay { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 16px; align-items: start; }
+      .mpanel { margin-top: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+      .lab-stage { max-width: min(100%, 64vh); }
+    }
+    @media (max-width: 440px) { .g-side { width: auto; max-width: 58%; } .g-side .row { font-size: 11px; } .g-tip { font-size: 11px; } .ev-row button { font-size: 11px; } }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_batting.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">배팅 랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language"><button type="button" class="lang-btn" data-lang="ko">KR</button><button type="button" class="lang-btn" data-lang="en">EN</button></div>
+    </div>
+  </header>
+  <main class="v3-main">
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=1f57999041c8"></script>
+    <div class="mlay"><section class="v3-card">
+      <p class="lab-lead" id="tLead"></p>
+      <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp"></button></div>
+      <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cv" class="ov"></canvas>
+        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row" id="h1"></div><div class="row" id="h2"></div><div class="row" id="h3"></div><div class="row" id="h4"></div></div>
+        <div class="g-tip" id="hTip"></div>
+      </div>
+      <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
+      <div class="ev-row" id="evRow" role="group"></div>
+      <div class="lab-bar" style="margin-top:10px"><button type="button" class="g-btn sub" id="btnPlay"></button><span class="tlab" id="tlab"></span><div class="lab-seg" id="segSpeed" role="group"></div>
+        <button type="button" class="g-btn sub" id="btnTrail"></button>
+        <label class="g-alpha"><span id="tAlpha">몸 진하기</span><input type="range" id="alpha" min="10" max="100" value="45"></label></div>
+      <div class="g-legend" id="legend"></div>
+      <p class="lab-note" id="tNote"></p>
+    </section>
+    <aside class="v3-card mpanel" aria-label="이벤트 값">
+      <div class="lab-bar" style="margin:0"><button type="button" class="g-btn sub" id="btnLock"></button><button type="button" class="g-btn sub" id="btnReset"></button></div>
+      <p class="lab-note" id="tHow" style="text-align:center"></p>
+      <div class="mcards" id="cards"></div>
+      <div class="mlimits" id="limits"></div>
+    </aside></div>
+  </main>
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
+  <script src="/shared/lab/lab3d.js?v=7a677d01e6a0"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    let lang = LabUI.lang();
+    const { sub, add, mul, dot } = Lab3D;
+    const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const u3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    const R = Math.PI / 180, wrap = d => d - 360 * Math.round(d / 360);
+    // 관절 15 (랩 공통): 0 뒷발목 1 뒷무릎 2 뒷엉덩이 3 앞엉덩이 4 앞무릎 5 앞발목 6–9 뒤팔 10–13 앞팔 14 허리 · 15 배트 손잡이 16 스위트스폿
+    // 좌표 = x 투수 쪽 · z 위 · 우타 기준 (좌타는 뒤집음), 홈플레이트 = −y 쪽 (몸 앞)
+    // ── 지표 (슬라이더) = 한 장의 관절 F 로 셈 ──
+    function trunk(F) { const hm = mid(F[2], F[3]), z = u3(sub(mid(F[6], F[10]), hm)); let a = sub(F[10], F[6]); a = u3(sub(a, mul(z, dot(a, z)))); return { hm, z, a }; }
+    const ang3 = (F, a, b, c) => { const u = sub(F[a], F[b]), v = sub(F[c], F[b]); return Math.acos(Math.max(-1, Math.min(1, dot(u, v) / Math.hypot(...u) / Math.hypot(...v)))) / R; };
+    const bdir = F => u3(sub(F[16], F[15]));
+    const MET = {
+      flex: F => { const { z } = trunk(F), r = srotR(F), ah = [Math.cos(r), Math.sin(r), 0]; return Math.asin(Math.max(-1, Math.min(1, dot(z, crs(ah, [0, 0, 1]))))) / R; },
+      tilt: F => { const { z } = trunk(F), r = srotR(F); return Math.asin(Math.max(-1, Math.min(1, z[0] * Math.cos(r) + z[1] * Math.sin(r)))) / R; },
+      srot: F => srotR(F) / R,
+      stilt: F => { const { z } = trunk(F); return Math.asin(Math.max(-1, Math.min(1, dot(u3(sub(F[10], F[6])), z)))) / R; },   // 어깨선 기울기: + = 앞어깨가 몸통 축 쪽으로 위
+      prot: F => { const h = sub(F[3], F[2]); return Math.atan2(h[1], h[0]) / R; },
+      lknee: F => ang3(F, 3, 4, 5), rknee: F => ang3(F, 2, 1, 0),
+      kneeH: F => (F[4][2] - mid(F[2], F[3])[2]) * 100,
+      stride: F => (F[5][0] - F[0][0]) * 100,
+      arch: F => { const { hm, z, a } = trunk(F), e2 = crs(a, z), fl = v => Math.asin(Math.max(-1, Math.min(1, dot(u3(v), e2)))) / R; return fl(sub(F[14], hm)) - fl(sub(mid(F[6], F[10]), F[14])); },   // 허리 젖힘: + = 가슴이 뒤로 젖혀짐
+      abd: F => { const { z } = trunk(F); return Math.acos(Math.max(-1, Math.min(1, -dot(u3(sub(F[7], F[6])), z)))) / R; },   // 뒷팔꿈치 높이: 90 = 어깨선 높이, 큼 = 머리 쪽
+      hab: F => { const { z, a } = trunk(F), u = u3(sub(F[7], F[6])); return Math.atan2(dot(u, crs(a, z)), -dot(u, a)) / R; },   // 뒷팔꿈치 앞뒤: + = 가슴 앞
+      relb: F => ang3(F, 6, 7, 8), lelb: F => ang3(F, 10, 11, 12),
+      bel: F => Math.asin(Math.max(-1, Math.min(1, bdir(F)[2]))) / R,                       // 배트 기울기: + = 끝이 손보다 위
+      baz: F => { const d = bdir(F); return Math.atan2(d[1], d[0]) / R; },                   // 배트 방향 (위에서): 0 = 투수 쪽, −90 = 홈플레이트 쪽 (몸 앞), ±180 = 포수 쪽
+    };
+    const srotR = F => { const h = sub(F[10], F[6]); return Math.atan2(h[1], h[0]); };   // 어깨선 회전 = 땅 위 방향 (뒤 → 앞 어깨, 투수 쪽 0°)
+    const ANGK = new Set(['srot', 'prot', 'baz']);   // 각도 감김 (기준값 둘레로 펼침)
+    const SL = {   // [최소, 최대, 단위, 한글, 영어] (범위는 자료 rng)
+      flex: [-40, 90, '°', '앞 굽힘', 'Trunk flex'], arch: [-60, 60, '°', '허리 젖힘', 'Spine arch'], tilt: [-50, 60, '°', '옆 기울기', 'Side tilt'], srot: [-90, 200, '°', '어깨선 회전', 'Shoulder turn'], stilt: [-40, 40, '°', '어깨선 기울기', 'Shoulder tilt'],
+      prot: [-90, 200, '°', '골반선 회전', 'Hip turn'], lknee: [70, 185, '°', '앞무릎 각', 'Lead knee'], rknee: [70, 185, '°', '뒷무릎 각', 'Back knee'],
+      kneeH: [-60, 30, 'cm', '앞무릎 높이', 'Knee height'], stride: [20, 150, 'cm', '두 발 간격', 'Foot spread'],
+      abd: [0, 180, '°', '뒷팔꿈치 높이', 'Back elbow height'], hab: [-90, 150, '°', '뒷팔꿈치 앞뒤', 'Back elbow fwd/back'], relb: [40, 185, '°', '뒷팔꿈치 각', 'Back elbow angle'], lelb: [40, 185, '°', '앞팔꿈치 각', 'Lead elbow angle'],
+      bel: [-60, 90, '°', '배트 기울기', 'Bat tilt'], baz: [-270, 90, '°', '배트 방향', 'Bat heading'] };
+    const EVS = { LIFT: ['stride', 'flex', 'tilt', 'prot', 'srot', 'lknee', 'rknee', 'abd', 'bel'], LK: ['kneeH', 'rknee', 'flex', 'tilt', 'prot', 'srot', 'abd', 'hab', 'bel'],
+      FP: ['stride', 'lknee', 'rknee', 'flex', 'tilt', 'prot', 'srot', 'stilt', 'abd', 'hab', 'relb', 'bel', 'baz'],
+      CT: ['lknee', 'rknee', 'flex', 'tilt', 'arch', 'prot', 'srot', 'stilt', 'relb', 'lelb', 'bel', 'baz'], EXT: ['lknee', 'flex', 'tilt', 'prot', 'srot', 'lelb', 'bel'] };
+    const KEYS = ['LIFT', 'LK', 'FP', 'CT', 'EXT'];
+    const KMH = 1.609344, bsUnit = () => lang === 'en' ? 'mph' : 'km/h', bsShow = mph => lang === 'en' ? mph : mph * KMH;
+    const T = {
+      ko: { title: '배팅 랩', page: '연동 모델',
+        lead: '<b>타격 연동 모델</b> (앞발 들기 → 컨택 뒤 팔 뻗음). 아래 이벤트 값이나 배트 속도를 움직이면 그 값은 고정되고, 나머지 온몸 동작과 배트는 공개 모션캡처 스윙들에서 <b>함께 나타난 경향</b>대로 채워집니다.',
+        cam: { front: '홈플레이트 쪽', back: '포수 쪽', pitch: '투수 쪽', top: '위', drone: '드론' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' },
+        ev: { LIFT: '앞발 들기 시작', LK: '앞발 가장 높음', FP: '착지', CT: '컨택', EXT: '컨택 +0.15 초' },
+        h: ['뒷팔꿈치', '앞무릎', '골반선−어깨선', '배트 속도'], res: '결과', bs: '배트 속도 (최대)',
+        tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤', alpha: '몸 진하기', trail: ['궤적 끄기', '궤적 켜기'], persp: ['원근 끄기', '원근 켜기'], reset: '모두 평균으로', lock: '지금 값 모두 고정',
+        lim: { title: '제약사항', base: M => [`자료 = 공개 모션캡처 ${M.people} 명 ${M.n} 스윙 (대부분 대학 선수, 고교·마이너 일부 · 사람마다 4–9 스윙 · 좌타는 뒤집음) · 연동 = 함께 나타난 경향이지 원인·효율이 아님`,
+            '실험실에서 기계 공 (약 95 km/h) 을 친 스윙 · 경기 투구·구종·코스 차이는 없음', '촬영이 컨택 뒤 짧게 끝나는 스윙이 많음 → 끝 = 컨택 +0.15 초 (피니시 없음), 시작 = 앞발 들기',
+            '슬라이더 끝 = 자료 최소–최대 · 여러 값을 동시에 끝으로 몰면 실제로 없던 조합일 수 있음 · 배트 속도 = 자료의 스윙 최고 배트 속도',
+            `사람째 빼고 시험: 평균 ${M.loo[0]} cm → 이벤트 골반·몸통·앞다리 고정 ${M.loo[1]} cm (관절 평균 오차)`,
+            '배트 = 자료의 손잡이 센서·스위트스폿 두 점으로 방향, 길이는 84 cm 로 그림 · 손 = 손목에서 손잡이 쪽 (자료에 손 끝 없음)',
+            '어깨·골반 폭 = 다른 랩 페이지 비율로 그림 · 앞발 = 착지부터 땅에 고정, 뒷발 = 착지 조금 뒤까지 고정 · 머리 = 표시용 (자료에 머리 없음)'] },
+        how: '움직인 값 = 고정 (주황) · 이름 누르면 풀기 · 이벤트 이름 누르면 그 이벤트 모두 풀기 · 회전·배트 방향 = 위에서 본 각 (투수 쪽 0°, 몸 앞 홈플레이트 쪽 −90°) · 배트 기울기 + = 끝이 손보다 위 · 뒷팔꿈치 높이 90° = 어깨선 높이',
+        legend: [['#7fb4ff', '배트 끝 궤적'], ['#ff9a3c', '뒷팔꿈치 궤적'], ['#3fd18a', '골반선'], ['#ff6fae', '어깨선'], ['#ffffff', '이벤트 자리 (점)']],
+        note: (n) => `자료: Driveline OpenBiomechanics Project 타격 모션캡처 ${n} 스윙 (CC BY-NC-SA 4.0) · 평균 + 주성분 ${K} 개 정규분포의 조건부 평균 · 앞 굽힘·옆 기울기 = 몸 기준, 회전 = 땅 기준 (투수 쪽 0°)` },
+      en: { title: 'Batting Lab', page: 'Linked-motion model',
+        lead: '<b>Batting linked-motion model</b> (lead-leg lift → arms extending after contact). Move an event value or the bat speed to pin it; the rest of the whole-body motion and the bat fill in by the <b>trends seen together</b> in public motion-capture swings.',
+        cam: { front: 'Plate side', back: 'Catcher side', pitch: 'Pitcher side', top: 'Top', drone: 'Drone' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' },
+        ev: { LIFT: 'Leg lift', LK: 'Leg peak', FP: 'Foot plant', CT: 'Contact', EXT: 'Contact +0.15 s' },
+        h: ['Back elbow', 'Lead knee', 'Hip−shoulder line', 'Bat speed'], res: 'Result', bs: 'Bat speed (max)',
+        tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause', alpha: 'Body opacity', trail: ['Hide paths', 'Show paths'], persp: ['Perspective off', 'Perspective on'], reset: 'All to average', lock: 'Pin all current values',
+        lim: { title: 'Limits', base: M => [`Data = public motion capture, ${M.people} hitters, ${M.n} swings (mostly college, some high school/minor league · 4–9 swings each · lefties mirrored) · links = trends seen together, not causes or efficiency`,
+            'Lab swings against machine pitches (about 59 mph) · no game pitches, pitch types or locations', 'Many captures end soon after contact → ends at contact +0.15 s (no finish), starts at lead-leg lift',
+            'Slider ends = data min–max · pushing several values to their ends at once can make a combination nobody swung · bat speed = the swing\'s max bat speed in the data',
+            `Leave-one-hitter-out: average ${M.loo[0]} cm → with event hip/trunk/lead leg pinned ${M.loo[1]} cm (mean joint error)`,
+            'Bat = direction from the data\'s handle sensor and sweet spot, drawn 84 cm long · hands = from the wrist toward the handle (no hand tips in the data)',
+            'Shoulder/hip widths drawn with the other lab pages\' proportions · lead foot pinned from foot plant, back foot until shortly after · head = display only (no head in the data)'] },
+        how: 'Moved value = pinned (orange) · tap its name to release · tap an event name to release that event · turns & bat heading = seen from above (pitcher = 0°, plate side in front of the body = −90°) · bat tilt + = tip above the hands · back elbow height 90° = shoulder line',
+        legend: [['#7fb4ff', 'Bat tip path'], ['#ff9a3c', 'Back elbow path'], ['#3fd18a', 'Hip line'], ['#ff6fae', 'Shoulder line'], ['#ffffff', 'Event spots (dots)']],
+        note: (n) => `Data: Driveline OpenBiomechanics Project hitting motion capture, ${n} swings (CC BY-NC-SA 4.0) · conditional mean of a Gaussian (mean + ${K} components) · flex/tilt = body frame, turns = ground frame (pitcher = 0°)` } };
+    const t = () => T[lang];
+
+    // ── 모델 ──
+    let M = null, NT = 0, NF = 0, O = {}, EV = {}, L = {}, PK = [], lam = [], mu = null, res = 0, K = 0;
+    function frame(v, ti) {
+      const b = ti * NF, g = k => [v[b + O[k]], v[b + O[k] + 1], v[b + O[k] + 2]];
+      const hm = g('hm'), hl = u3(g('hl')), z = u3(g('z')), ar = u3(g('a')), a = u3(sub(ar, mul(z, dot(ar, z)))), e2 = crs(a, z);   // 12-17 어깨선 ar = 원래 방향 (몸통 축에 직각 아님), 팔 좌표만 a⊥
+      const w = k => { const u = u3(g(k)); return u3(add(add(mul(a, u[0]), mul(e2, u[1])), mul(z, u[2]))); };
+      const F = new Array(17);
+      F[2] = sub(hm, mul(hl, L.hipw / 2)); F[3] = add(hm, mul(hl, L.hipw / 2));
+      F[1] = add(F[2], mul(u3(g('rth')), L.rth)); F[0] = add(F[1], mul(u3(g('rsh')), L.rsh));
+      F[4] = add(F[3], mul(u3(g('lth')), L.lth)); F[5] = add(F[4], mul(u3(g('lsh')), L.lsh));
+      const sm = add(hm, mul(z, L.torso)); F[6] = sub(sm, mul(ar, L.shw / 2)); F[10] = add(sm, mul(ar, L.shw / 2));
+      F[7] = add(F[6], mul(w('up'), L.up)); F[8] = add(F[7], mul(w('fo'), L.fo));
+      F[11] = add(F[10], mul(w('gup'), L.gup)); F[12] = add(F[11], mul(w('gfo'), L.gfo));
+      F[14] = add(hm, mul(w('wa'), L.torso * L.waist));
+      const bo = g('bo'); F[15] = add(mid(F[8], F[12]), add(add(mul(a, bo[0]), mul(e2, bo[1])), mul(z, bo[2])));   // 배트 손잡이 = 두 손목 가운데 + 몸통 좌표 (m)
+      F[16] = add(F[15], mul(u3(g('bd')), L.bat));                                                                  // 스위트스폿 = 땅 좌표 방향
+      F[9] = add(F[8], mul(u3(sub(F[15], F[8])), M.HAND)); F[13] = add(F[12], mul(u3(sub(F[15], F[12])), M.HAND));   // 손 = 손목에서 손잡이 쪽
+      return F;
+    }
+    let REF = {};   // 이벤트·지표 평균값 (각도 감김 기준)
+    function metric(k, F, e) { const x = MET[k](F); return ANGK.has(k) ? REF[e][k] + wrap(x - REF[e][k]) : x; }
+    // 조건부 평균: 행 = { i: [자리], w: [무게], y, s } → 평균 + Σ Aᵀ (A Σ Aᵀ + S)⁻¹ (y − A 평균), Σ = Pᵀ Λ P + res I
+    function solve(A, b) { const n = b.length; A = A.map((r, i) => [...r, b[i]]);
+      for (let i = 0; i < n; i++) { let p = i; for (let j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j; [A[i], A[p]] = [A[p], A[i]];
+        for (let j = i + 1; j < n; j++) { const f = A[j][i] / A[i][i]; for (let k = i; k <= n; k++) A[j][k] -= f * A[i][k]; } }
+      const x = new Array(n); for (let i = n - 1; i >= 0; i--) { let s = A[i][n]; for (let k = i + 1; k < n; k++) s -= A[i][k] * x[k]; x[i] = s / A[i][i]; } return x; }
+    function condition(rows) {
+      const m = rows.length; if (!m) return Float64Array.from(mu);
+      const PA = PK.map(p => rows.map(r => r.i.reduce((s, ii, q) => s + p[ii] * r.w[q], 0)));
+      const S = rows.map((r, j) => rows.map((r2, j2) => { let s = 0; for (let k = 0; k < K; k++) s += lam[k] * PA[k][j] * PA[k][j2];
+        if (r2.i[0] >= r.i[0] - NF && r2.i[0] <= r.i[r.i.length - 1] + NF) { const mp = new Map(r2.i.map((ii, q) => [ii, r2.w[q]])); r.i.forEach((ii, q) => { if (mp.has(ii)) s += res * r.w[q] * mp.get(ii); }); }
+        return s + (j === j2 ? r.s * r.s : 0); }));
+      const rhs = rows.map(r => r.y - r.i.reduce((s, ii, q) => s + r.w[q] * mu[ii], 0)), sol = solve(S, rhs);
+      const v = Float64Array.from(mu);
+      for (let k = 0; k < K; k++) { let c = 0; for (let j = 0; j < m; j++) c += PA[k][j] * sol[j]; c *= lam[k]; if (c) { const p = PK[k]; for (let d = 0; d < v.length; d++) v[d] += c * p[d]; } }
+      rows.forEach((r, j) => r.i.forEach((ii, q) => v[ii] += res * r.w[q] * sol[j]));
+      return v;
+    }
+    // 슬라이더 값 (비선형) → 지금 추정 둘레로 선형화해 몇 번 되풀이
+    function linRow(v, e, k, y) {
+      const ti = EV[e], b = ti * NF, g0 = metric(k, frame(v, ti), e), i = [], w = []; const vv = Float64Array.from(v.subarray ? v : v);
+      for (let d = 0; d < NF; d++) { const h = 1e-4; vv[b + d] += h; const g1 = metric(k, frame(vv, ti), e); vv[b + d] -= h; const gr = (g1 - g0) / h; if (Math.abs(gr) > 1e-6) { i.push(b + d); w.push(gr); } }
+      const yl = y - g0 + i.reduce((s, ii, q) => s + w[q] * v[ii], 0);
+      return { i, w, y: yl, s: SL[k][2] === 'cm' ? 2 : 2 };
+    }
+    const st = {}; let bsPin = { on: false, v: 0 };
+    function solveState() {
+      const pins = []; for (const e in EVS) for (const k of EVS[e]) if (st[e][k].on) pins.push([e, k, st[e][k].v]);
+      const base = bsPin.on ? [{ i: [M.IBS], w: [10], y: bsPin.v, s: .3 }] : [];   // 배트 속도 칸 (mph / 10)
+      let v = Float64Array.from(mu); if (!pins.length) return base.length ? condition(base) : v;
+      for (let it = 0; it < 4; it++) v = condition(base.concat(pins.map(([e, k, y]) => linRow(v, e, k, y))));
+      return v;
+    }
+    // 발 고정 (디딘 구간) + 두 마디 IK (무릎 방향 유지)
+    function ik(hip, knee, ank, l1, l2) {
+      let d = sub(ank, hip), dl = Math.hypot(...d); const mx = (l1 + l2) * .999; if (dl > mx) { ank = add(hip, mul(d, mx / dl)); d = sub(ank, hip); dl = mx; }
+      const n = mul(d, 1 / dl), a1 = (l1 * l1 - l2 * l2 + dl * dl) / (2 * dl), h = Math.sqrt(Math.max(0, l1 * l1 - a1 * a1));
+      let p = sub(knee, hip); p = sub(p, mul(n, dot(p, n))); p = u3(p);
+      return [add(add(hip, mul(n, a1)), mul(p, h)), ank];
+    }
+    let X = [], DUR = [], TT = [];
+    function build(v) {
+      X = []; for (let i = 0; i < NT; i++) X.push(frame(v, i).map(p => [p[0], p[1], p[2] - M.floor]));
+      const [r0, r1, r2] = M.pin.rear, R0 = X[r0][0].slice();
+      for (let i = r0; i <= r2; i++) { const w = i <= r1 ? 1 : .5 + .5 * Math.cos(Math.PI * (i - r1) / (r2 - r1)); const tg = add(X[i][0], mul(sub(R0, X[i][0]), w)); [X[i][1], X[i][0]] = ik(X[i][2], X[i][1], tg, L.rth, L.rsh); }
+      const fp = M.pin.lead[0], L0 = X[fp][5].slice();
+      for (let i = fp; i < NT; i++) [X[i][4], X[i][5]] = ik(X[i][3], X[i][4], L0, L.lth, L.lsh);
+      DUR = Array.from(v.slice(NT * NF, NT * NF + M.NSEG.length), Math.exp); BS = v[M.IBS] * 10; TT = [0]; let s = 0;
+      M.NSEG.forEach((n, j) => { for (let q = 1; q <= n; q++) TT.push(s + DUR[j] * q / n); s += DUR[j]; });
+      ANG = X.map(F => [ang3(F, 6, 7, 8), ang3(F, 3, 4, 5), wrap(MET.prot(F) - MET.srot(F))]);
+    }
+    let ANG = [], BS = 0;
+
+    // ── 그리기 (세 겹: 바닥 cvF · 튜브 몸 cvB (투명도) · 위 cv = 흰 뼈대·길·표시) ──
+    const OR = { ortho: true }, cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
+    let persp = true; for (const g of [G, GF, GB]) g.V.ORTHO = false;
+    const HIPC = '#3fd18a', SHC = '#ff6fae';   // 골반선 = 초록 · 어깨선 = 분홍
+    const bodyOf = c => ({ color: c, arm: c, torso: TypeColors.mix(c, '#ffffff', .25) }); let TB = bodyOf(TypeColors.of('pitching', 'A'));
+    const SK = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8], [6, 10]];
+    let showTrail = true, cam = 'front', yawOff = 0, pitch = 0, dist = 5.6, f = 0, playing = false, speed = .25, wall0 = 0, tm0 = 0, droneYaw = 0;
+    const TOPP = Math.PI / 2 - 1e-4, U = [1, 0, 0];
+    let BODY = [0, 0, .95];
+    const lo = () => 0, hi = () => NT - 1;
+    function poseAt(x) { const k = Math.max(0, Math.min(NT - 2, Math.floor(x))), u = Math.max(0, Math.min(1, x - k)), at = i => X[Math.max(0, Math.min(NT - 1, i))];
+      const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2), u2 = u * u, u3_ = u2 * u;
+      return p1.map((P, j) => P.map((v, c) => .5 * (2 * v + (-p0[j][c] + p2[j][c]) * u + (2 * p0[j][c] - 5 * v + 4 * p2[j][c] - p3[j][c]) * u2 + (-p0[j][c] + 3 * v - 3 * p2[j][c] + p3[j][c]) * u3_))); }
+    const timeAt = x => { const k = Math.max(0, Math.min(NT - 2, Math.floor(x))); return TT[k] + (TT[k + 1] - TT[k]) * (x - k); };
+    const frameAtTime = s => { let k = 0; while (k < NT - 2 && TT[k + 1] < s) k++; return k + Math.max(0, Math.min(1, (s - TT[k]) / (TT[k + 1] - TT[k]))); };
+    function baseYaw() { if (cam === 'drone') return droneYaw; if (cam === 'top') return Math.atan2(U[0], -U[1]);
+      const look = cam === 'back' ? U : cam === 'pitch' ? mul(U, -1) : [0, 1, 0]; return Math.atan2(look[1], look[0]); }   // 포수 쪽 = 투수 쪽을 봄 · 홈플레이트 쪽 = 몸 앞에서 봄
+    function setView() { const y0 = baseYaw(); for (const v of [V, GF.V, GB.V]) { v.target = BODY.slice(); v.yaw = y0 + yawOff; v.pitch = pitch; v.dist = dist; v.FK = 1.3; } }
+    const tipOf = F => add(F[16], mul(u3(sub(F[16], F[15])), .15));   // 배트 끝 = 스위트스폿 + 15 cm
+    const knobOf = F => sub(F[15], mul(u3(sub(F[16], F[15])), .16));  // 손잡이 끝 (배트 84 cm)
+    function path(j, col) {
+      const at = typeof j === 'function' ? j : (F => F[j]);
+      const s = lo(), e = Math.min(f, hi()); if (e <= s) return;
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.beginPath(); let on = false;
+      for (let x = s; ; x = Math.min(e, x + .25)) { const q = G.proj(at(poseAt(x))); if (q[2] > .1) { on ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); on = true; } if (x >= e) break; }
+      ctx.stroke();
+      for (const k of KEYS) { const i = EV[k]; if (i < s || i > e) continue; for (const P of [X[i][7], tipOf(X[i])]) { const q = G.proj(P); if (q[2] > .1) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(q[0], q[1], 2.4, 0, 7); ctx.fill(); } } }
+      ctx.restore();
+    }
+    function bat(F) {   // 배트 = 손잡이 가늘게 → 끝 굵게 (4 토막, 프로 페이지와 같게)
+      const A = knobOf(F), B = tipOf(F); ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#d6b48a';
+      for (let i = 0; i < 4; i++) { const a = A.map((v, c) => v + (B[c] - v) * i / 4), b = A.map((v, c) => v + (B[c] - v) * (i + 1) / 4), q = G.proj(b);
+        if (q[2] <= .1) continue; ctx.lineWidth = Math.max(2, q[3] * (.03 + .035 * (i + 1) / 4)); G.line(a, b); }
+      ctx.restore();
+    }
+    function draw() {
+      if (!M) return; setView(); for (const g of [G, GF, GB]) { g.setCam(); g.ctx.clearRect(0, 0, g.V.W, g.V.H); }
+      GF.drawFloor([BODY[0], BODY[1], 0], 2.5, U);
+      const F = poseAt(f); GB.drawBody(F, TB);
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      for (const [a, b] of SK) G.line(F[a], F[b]);
+      { const hm = mid(F[2], F[3]), sm = mid(F[6], F[10]); G.line(hm, F[14]); G.line(F[14], sm); }
+      ctx.lineWidth = 2.6; ctx.strokeStyle = HIPC; G.line(F[2], F[3]); ctx.strokeStyle = SHC; G.line(F[6], F[10]);   // 12-17 사용자: 골반선·어깨선 색 따로
+      ctx.restore();
+      if (showTrail) { path(tipOf, 'rgba(127,180,255,.75)'); path(7, 'rgba(255,154,60,.7)'); }
+      bat(F);
+      const q = G.proj(F[7]); if (q[2] > .1) { ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 7); ctx.fill(); }
+      hud();
+    }
+    function hud() {
+      const i = Math.max(0, Math.min(NT - 1, Math.round(f))); let at = '', cur = KEYS[0];
+      for (const k of KEYS) { if (f >= EV[k] - .5) cur = k; if (Math.abs(f - EV[k]) < .5) at = k; }
+      $('hPhase').textContent = at ? t().ev[at] : '';
+      $('h1').innerHTML = `<span style="color:#ff9a3c">${t().h[0]} <b style="color:#ff9a3c">${Math.round(ANG[i][0])}</b>°</span>`;
+      $('h2').innerHTML = `${t().h[1]} <b>${Math.round(ANG[i][1])}</b>°`;
+      $('h3').innerHTML = `<span style="color:${HIPC}">${t().h[2].split('−')[0]}</span>−<span style="color:${SHC}">${t().h[2].split('−')[1]}</span> <b>${Math.round(ANG[i][2])}</b>°`;
+      $('h4').innerHTML = `${t().h[3]} <b>${Math.round(bsShow(BS))}</b> ${bsUnit()}`;
+      [...$('evRow').children].forEach(b => { b.classList.toggle('cur', b.dataset.k === cur && !at); b.classList.toggle('at', b.dataset.k === at); });
+      const ms = Math.round((timeAt(f) - TT[EV.CT]) * 1000);
+      $('tlab').textContent = ms === 0 ? 'CT' : `CT ${ms > 0 ? '+' : '−'}${Math.abs(ms)} ms`;
+      const sv = Math.round((f - lo()) / Math.max(1, hi() - lo()) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
+    }
+    // ── 조작 ──
+    function seg(id) {
+      const S = { segCam: ['front', 'back', 'pitch', 'top', 'drone'].map(k => [t().cam[k], cam === k, () => { if (k === 'drone') { if (cam !== 'drone') { droneYaw = baseYaw(); cam = 'drone'; } } else { cam = k; yawOff = 0; pitch = k === 'top' ? TOPP : 0; } seg('segCam'); draw(); }]),
+        segSpeed: [.1, .25, 1].map(v => [t().speed[v], speed === v, () => { speed = v; seg('segSpeed'); if (playing) { wall0 = performance.now(); tm0 = timeAt(f); } }]) }[id];
+      const el = $(id); el.innerHTML = ''; S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', on); b.onclick = fn; el.appendChild(b); });
+    }
+    const toDrone = () => { if (cam !== 'drone') { droneYaw = baseYaw(); cam = 'drone'; seg('segCam'); } };
+    function evRow() { const el = $('evRow'); el.style.gridTemplateColumns = `repeat(${KEYS.length}, 1fr)`; el.innerHTML = '';
+      KEYS.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = k; b.title = t().ev[k]; b.onclick = () => { stop(); f = EV[k]; draw(); }; el.appendChild(b); }); }
+    function play() { if (f >= hi() - .01) f = lo(); playing = true; wall0 = performance.now(); tm0 = timeAt(f); $('btnPlay').textContent = t().pause; requestAnimationFrame(loop); }
+    function stop() { playing = false; $('btnPlay').textContent = t().play; }
+    function loop(now) { if (!playing) return;
+      f = frameAtTime(tm0 + (now - wall0) / 1000 * speed);
+      if (f >= hi() - 1e-6) { f = hi(); draw(); stop(); setTimeout(() => { if (!playing) { f = lo(); play(); } }, 1000); return; }
+      draw(); requestAnimationFrame(loop); }
+    $('btnPlay').onclick = () => playing ? stop() : play();
+    $('scrub').oninput = e => { stop(); f = lo() + (+e.target.value / 1000) * (hi() - lo()); draw(); };
+    $('btnTrail').onclick = () => { showTrail = !showTrail; texts(); draw(); };
+    $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; texts(); draw(); };
+    const setAlpha = () => { $('cvB').style.opacity = $('alpha').value / 100; }; setAlpha(); $('alpha').oninput = setAlpha;
+    const PT = new Map(); let drag = null, pinch = 0;
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PT.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: yawOff, pitch, moved: false }; else { const [a, b] = [...PT.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag = null; } });
+    cv.addEventListener('pointermove', e => { if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PT.size >= 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { dist = Math.max(2.2, Math.min(12, dist * pinch / d)); toDrone(); } pinch = d; draw(); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved) { if (Math.hypot(dx, dy) <= 10) return; drag.moved = true; toDrone(); }
+      yawOff = drag.yaw - dx * .01; pitch = Math.max(-.3, Math.min(TOPP, drag.pitch + dy * .006)); draw(); });
+    const up = e => { if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId); if (PT.size === 0) { if (drag && !drag.moved) (playing ? stop() : play()); drag = null; pinch = 0; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { PT.delete(e.pointerId); drag = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(2.2, Math.min(12, dist * (e.deltaY > 0 ? 1.1 : .9))); toDrone(); draw(); }, { passive: false });
+    addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? stop() : play(); } });
+
+    // ── 슬라이더 칸 ──
+    let pend = false;
+    let lastV = null;
+    function recompute() { pend = false; const v = solveState(); lastV = v; build(v); syncSliders(v); draw(); }
+    // 12-17 사용자: 지금 값 모두 고정 → 그다음 하나만 움직이면 그 값만 바뀜 (나머지는 고정값 유지)
+    $('btnLock').onclick = () => { if (!lastV) return; for (const e in EVS) { const F = frame(lastV, EV[e]); for (const k of EVS[e]) if (!st[e][k].on) st[e][k] = { on: true, v: Math.round(metric(k, F, e)) }; } if (!bsPin.on) bsPin = { on: true, v: lastV[M.IBS] * 10 }; ask(); };
+    const ask = () => { if (!pend) { pend = true; requestAnimationFrame(recompute); } };
+    function syncSliders(v) {
+      for (const e in EVS) { const F = frame(v, EV[e]); let any = false;
+        for (const k of EVS[e]) { const s = st[e][k], row = $(`r_${e}_${k}`), val = s.on ? s.v : metric(k, F, e); any = any || s.on;
+          row.classList.toggle('on', s.on); row.querySelector('input').value = val; row.querySelector('b').textContent = Math.round(val); }
+        $(`h_${e}`).classList.toggle('on', any); }
+      const row = $('r_BS'), mph = bsPin.on ? bsPin.v : v[M.IBS] * 10; row.classList.toggle('on', bsPin.on); $('h_BS').classList.toggle('on', bsPin.on);
+      row.querySelector('input').value = bsShow(mph); row.querySelector('b').textContent = Math.round(bsShow(mph));
+    }
+    function cards() {
+      const el = $('cards'); el.innerHTML = '';
+      for (const e in EVS) {
+        const c = document.createElement('div'); c.className = 'mc';
+        c.innerHTML = `<h4 id="h_${e}"><span>${e} ${t().ev[e]}</span></h4>` + EVS[e].map(k => { const [a, b] = (M.rng && M.rng[e] && M.rng[e][k]) || SL[k];   /* 12-17 사용자: 범위 = OBP 최소–최대 */ return `<div class="mrow" id="r_${e}_${k}"><span>${SL[k][lang === 'en' ? 4 : 3]}</span><input type="range" min="${a}" max="${b}" step="1" aria-label="${e} ${SL[k][3]}"><b></b></div>`; }).join('');
+        el.appendChild(c);
+        c.querySelector('h4').onclick = () => { EVS[e].forEach(k => st[e][k].on = false); ask(); };
+        EVS[e].forEach(k => { const row = c.querySelector(`#r_${e}_${k}`);
+          row.querySelector('input').oninput = ev => { st[e][k] = { on: true, v: +ev.target.value }; ask(); };
+          row.querySelector('span').onclick = () => { st[e][k].on = false; ask(); }; });
+      }
+      {   // 결과 = 배트 속도 (한글 km/h · 영어 mph)
+        const c = document.createElement('div'), [a, b] = M.rng.bs; c.className = 'mc'; c.style.gridColumn = '1 / -1';
+        c.innerHTML = `<h4 id="h_BS"><span>${t().res}</span><small>${bsUnit()}</small></h4><div class="mrow" id="r_BS"><span>${t().bs}</span><input type="range" min="${Math.floor(bsShow(a))}" max="${Math.ceil(bsShow(b))}" step="1" aria-label="${t().bs}"><b></b></div>`;
+        el.prepend(c);
+        const off = () => { bsPin.on = false; ask(); }; c.querySelector('h4').onclick = off; c.querySelector('#r_BS span').onclick = off;
+        c.querySelector('input').oninput = ev => { bsPin = { on: true, v: lang === 'en' ? +ev.target.value : +ev.target.value / KMH }; ask(); };
+      }
+    }
+    $('btnReset').onclick = () => { for (const e in EVS) for (const k of EVS[e]) st[e][k].on = false; bsPin.on = false; ask(); };
+    // 12-17 사용자: 제약사항 = 슬라이더 패널 아래
+    function limits() {
+      const el = $('limits'); if (!el) return; const L_ = t().lim;
+      let h = '<b>' + L_.title + '</b><ul>' + L_.base(M).map(x => `<li>${x}</li>`).join('');
+      el.innerHTML = h + '</ul>';
+    }
+    function texts() {
+      document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHS Motion Lab`;
+      $('tTitle').textContent = t().title; $('tLead').innerHTML = t().lead; $('hTip').textContent = t().tip; $('tAlpha').textContent = t().alpha;
+      $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; $('btnTrail').setAttribute('aria-pressed', showTrail);
+      $('btnPersp').textContent = t().persp[persp ? 0 : 1]; $('btnPersp').setAttribute('aria-pressed', persp);
+      $('btnReset').textContent = t().reset; $('btnLock').textContent = t().lock; $('tHow').textContent = t().how; $('btnPlay').textContent = playing ? t().pause : t().play;
+      $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
+      LabUI.mark(lang);
+      if (M) { limits(); $('tNote').textContent = t().note(M.n); seg('segCam'); seg('segSpeed'); evRow(); cards(); recompute(); }
+    }
+    LabUI.onLang(l => { lang = l; texts(); });
+    addEventListener('resize', () => { G.size(); GF.size(); GB.size(); draw(); });
+    texts();
+    fetch(document.getElementById('preD').href).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+      M = d; NT = d.NT; NF = d.NF; O = d.O; EV = d.EV; L = d.L; L.hipw = L.torso * .385; L.shw = L.torso * .853;   /* 몸 비율 = 피칭 연동 모델과 같게 (OBP 관절 중심 폭 → 랩 몸 폭), 각도·배트 값은 그대로 */ lam = d.lam; res = d.res; mu = Float64Array.from(d.mu); K = d.P.length;
+      PK = d.P.map(([s, b64]) => { const bin = atob(b64), n = bin.length / 2, out = new Float64Array(n); for (let i = 0; i < n; i++) { let q = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (q > 32767) q -= 65536; out[i] = q * s; } return out; });
+      for (const e in EVS) { REF[e] = {}; st[e] = {}; const F = frame(mu, EV[e]); for (const k of EVS[e]) { REF[e][k] = MET[k](F); st[e][k] = { on: false, v: 0 }; } }
+      build(mu); let s = [0, 0]; for (let i = lo(); i <= hi(); i++) { const h = mid(X[i][2], X[i][3]); s[0] += h[0]; s[1] += h[1]; } const n = hi() - lo() + 1; BODY = [s[0] / n, s[1] / n, .95];
+      f = EV.FP;
+      const q = new URLSearchParams(location.search);   // ?key=CT&cam=back&pin=FP.stride:80,CT.lknee:170&bs=75 (확인·공유용, bs = mph)
+      if (KEYS.includes(q.get('key'))) f = EV[q.get('key')];
+      if (['front', 'back', 'pitch', 'top'].includes(q.get('cam'))) { cam = q.get('cam'); if (cam === 'top') pitch = TOPP; }
+      (q.get('pin') || '').split(',').forEach(s => { const m = s.match(/^(\w+)\.(\w+):(-?[\d.]+)$/); if (m && st[m[1]] && st[m[1]][m[2]]) st[m[1]][m[2]] = { on: true, v: +m[3] }; });
+      if (+q.get('bs')) bsPin = { on: true, v: +q.get('bs') };
+      G.size(); GF.size(); GB.size(); texts();
+    }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; console.error(e); });
+  })();
+  </script>
+</body>
+</html>
