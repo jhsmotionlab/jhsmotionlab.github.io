@@ -49,7 +49,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -122,7 +122,7 @@
     const wmid = F => mul(add(F[RW], F[LW]), .5);
     function prep() {
       D = ALL.types.find(x => x.key === pro); N = D.X.length; fps = ALL.fps;
-      TC = TypeColors.of('golf', pro); TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .25) };
+      TC = TypeColors.of('golf', pro); TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .5) };
       { const F = D.X[D.ev.ADR || 0], hip = mul(add(F[2], F[3]), .5), sh = mul(add(F[RS], F[LS]), .5), zc = nrm(sub(sh, hip));
         let xc = sub(F[LS], F[RS]); xc = nrm(sub(xc, mul(zc, dot(xc, zc)))); let fw = crs(xc, zc);
         if (dot(sub(wmid(F), sh), fw) < 0) fw = mul(fw, -1); FW0 = nrm([fw[0], fw[1], 0]); }

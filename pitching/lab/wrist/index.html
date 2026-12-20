@@ -49,7 +49,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segMode" role="group"></div><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
@@ -129,7 +129,7 @@
       path(tr, 0, Math.min(e, ev.FP), C_PRE, w, al); path(tr, ev.FP, Math.min(e, ev.BR), C_MID, w, al); path(tr, ev.BR, e, C_POST, w, al);
     }
     function dot(p, r, col) { const q = G.proj(p); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fill(); }
-    function body(F, al) { GB.ctx.save(); GB.ctx.globalAlpha = al; GB.drawBody(F, { color: BODYC, arm: BODYC, torso: '#a9d3ec' }); GB.ctx.restore(); }
+    function body(F, al) { GB.ctx.save(); GB.ctx.globalAlpha = al; GB.drawBody(F, { color: BODYC, arm: BODYC, torso: '#c7e2f3' }); GB.ctx.restore(); }
     function dur(b) { return b.X.length / D.fpsBody; }
     function seqAt(sec) {   // → [몇 번째, 그 사람 안 시간 (s)]
       let s = sec; for (let i = 0; i < B10.length; i++) { const d = dur(B10[i].body) + FADE; if (s < d) return [i, s]; s -= d; } return [B10.length, s];

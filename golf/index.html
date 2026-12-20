@@ -60,7 +60,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -126,7 +126,7 @@
     $('btnSpine').onclick = () => { showSpine = !showSpine; $('btnSpine').setAttribute('aria-pressed', showSpine); $('btnSpine').textContent = t().spine[showSpine ? 0 : 1]; draw(); };
     $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); $('btnPersp').textContent = t().persp[persp ? 0 : 1]; draw(); };
     function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
-    const TC = '#7fb4ff', TB = { color: TC, arm: TC, torso: '#a9cbff' };
+    const TC = '#7fb4ff', TB = { color: TC, arm: TC, torso: '#c4dcff' };
     let ALL = null, D = null, pro = '1', N = 0, fps = 60, BODY = [0, 0, .9], FW0 = [0, -1, 0], U = [1, 0, 0];
     let cam = 'front', yawOff = 0, pitch = 0, dist = 4.7,   /* 12-19 기본 몸 작게 (여백) */ f = 0, playing = false, speed = .25, rng = 'all', wall0 = 0, f0 = 0, key = 'IMP';
     const TOPP = Math.PI / 2 - 1e-4;

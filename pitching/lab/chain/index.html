@@ -77,7 +77,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar"><div class="lab-seg" id="segGrp" role="group"></div></div>
@@ -260,7 +260,7 @@
     const span = () => SP === 'golf' ? [-400, 100] : [-250, 60];
     const OR = { ortho: true }, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR), GS = Lab3D.create($('cvS'), OR);
     const HIPC = '#3fd18a', SHC = '#ff6fae', TOPP = Math.PI / 2 - 1e-4;
-    const TB = (c => ({ color: c, arm: c, torso: TypeColors.mix(c, '#ffffff', .25) }))(TypeColors.of(SP, 'A'));
+    const TB = (c => ({ color: c, arm: c, torso: TypeColors.mix(c, '#ffffff', .5) }))(TypeColors.of(SP, 'A'));
     const SK = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8], [6, 10]];
     // 좌표: 피칭 x = 홈 쪽 · y = x 의 왼쪽 (오른손 투수 세트 때 가슴 = −y) · 골프 x = 타깃 · 공 = −y · 둘 다 z 위
     //   look = 카메라가 보는 방향. 피칭 정면 = 홈에서 투수 · 측면 = 3루 쪽에서 (세트 가슴 쪽) / 골프 정면 = 공 쪽에서 · 측면 = 뒤에서 타깃 쪽

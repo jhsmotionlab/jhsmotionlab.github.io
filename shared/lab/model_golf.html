@@ -65,7 +65,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <div class="mlay"><section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segGrp" role="group"></div><div class="lab-seg" id="segClub" role="group"></div><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp"></button></div>
@@ -262,7 +262,7 @@
     const OR = { ortho: true }, cv = $('cv'), G = Lab3D.create(cv, OR), { ctx, V } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
     let persp = true; for (const g of [G, GF, GB]) g.V.ORTHO = false;
     const HIPC = '#3fd18a', SHC = '#ff6fae';   // 골반선 = 초록 · 어깨선 = 분홍
-    const bodyOf = c => ({ color: c, arm: c, torso: TypeColors.mix(c, '#ffffff', .25) }); let TB = bodyOf(TypeColors.of('golf', 'A'));
+    const bodyOf = c => ({ color: c, arm: c, torso: TypeColors.mix(c, '#ffffff', .5) }); let TB = bodyOf(TypeColors.of('golf', 'A'));
     const SK = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8], [6, 10]];
     let club = '0', showTrail = true, cam = 'front', yawOff = 0, pitch = 0, dist = 5.6, f = 0, playing = false, speed = .25, wall0 = 0, tm0 = 0, droneYaw = 0;
     const TOPP = Math.PI / 2 - 1e-4, U = [1, 0, 0], FW = [0, -1, 0];

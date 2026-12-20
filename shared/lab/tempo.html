@@ -64,7 +64,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar steps" style="margin-top:0"><div class="lab-seg" id="segStep" role="group"></div></div>
@@ -181,7 +181,7 @@
 
     const cv = $('cv'), G = Lab3D.create(cv, { arm: CFG.arm }), { ctx, V } = G;
     let D = null, N = 0, BODY = [0, 0, .85];
-    const TC = TypeColors.of('pitching', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .25) };   // 12-19 사용자: 몸 = 유형 A 색 (프로 페이지와 같음)
+    const TC = TypeColors.of('pitching', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .5) };   // 12-19 사용자: 몸 = 유형 A 색 (프로 페이지와 같음)
     let step = 0, sp = .5, target = CFG.TG[0], sound = true, ph = 0;
     // 상태: idle → hold (세트 1 초) → play → (연속 동작: rest 2 초 → hold …) / (게임: shown → … → done)
     let st = 'idle', tm = 0, wall0 = 0, holdUntil = 0, beeped = 0, round = 0, rounds = [], tapT = null, tapWall = 0, best = {}, lastAvg = null;

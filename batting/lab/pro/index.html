@@ -46,7 +46,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=e74854a5685f"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d44c8c57c13d"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -99,7 +99,7 @@
     for (const g of [G, GF, GB]) g.V.ORTHO = false; $('btnPersp').setAttribute('aria-pressed', 'true');
     let persp = true;
     $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); $('btnPersp').textContent = t().persp[persp ? 0 : 1]; draw(); };
-    const AXP = '#3fc4a8', AXS = '#9af5e2', TC = TypeColors.of('pitching', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .25) };   // 12-16 겨자색 안 씀 → 피칭 랩 프로·테니스와 같은 몸 색
+    const AXP = '#3fc4a8', AXS = '#9af5e2', TC = TypeColors.of('pitching', 'A'), TB = { color: TC, arm: TC, torso: TypeColors.mix(TC, '#ffffff', .5) };   // 12-16 겨자색 안 씀 → 피칭 랩 프로·테니스와 같은 몸 색
     const SK = [[0, 1], [1, 2], [3, 4], [4, 5], [10, 11], [11, 12], [6, 7], [7, 8]];
     let showTrail = true;
     $('btnTrail').onclick = () => { showTrail = !showTrail; $('btnTrail').setAttribute('aria-pressed', showTrail); $('btnTrail').textContent = t().trail[showTrail ? 0 : 1]; draw(); };
