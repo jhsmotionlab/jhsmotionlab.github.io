@@ -192,3 +192,8 @@ body .v3-field .arm-slot-title { margin-left: 0; }   /* 11-12 이름 왼쪽 선�
 .v3-modebtns { display: flex; gap: 8px; }
 .v3-modebtns .v3-primary { flex: 1; min-width: 0; }
 .v3-primary.v3-primary-alt { background: transparent !important; color: var(--v3-acc2) !important; border: 2px solid var(--v3-acc2) !important; }
+
+/* 12-20 분석 첫 화면 샘플 3D 네 컷 (작게, 누르면 샘플 분석) */
+.v3-cut4 { display: block; margin: -6px 2px 14px; text-decoration: none; }
+.v3-cut4 img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--v3-line); }
+.v3-cut4 span { display: block; font-size: 11.5px; color: var(--v3-mut); margin-top: 4px; text-align: right; }
