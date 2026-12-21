@@ -19,7 +19,7 @@
     CONE: { '1-2': [2, .09, .062], '3-4': [3, .09, .062], '6-7': [6, .062, .04], '10-11': [10, .062, .04] },   // 허벅지·위팔 = 잘린 콘 [몸쪽 관절, 몸쪽 반지름, 끝 반지름]
     LIMB_W: { 0: .085, 1: .09, 2: .11, 3: .11, 4: .09, 5: .075, 6: .07, 7: .06, 8: .05, 9: .045, 10: .07, 11: .06, 12: .05, 13: .045, 14: .12 },   // 나머지 팔다리 굵기 = 두 관절 평균 × LIMB_K
     LIMB_K: 1.5,
-    HEAD_R: .105, HEAD_UP: .25,          // 머리 = 어깨 가운데에서 허리→어깨 방향 HEAD_UP, 반지름 HEAD_R
+    HEAD_R: .105, HEAD_UP: .25, HEAD_DZ: .04,          // 머리 = 어깨 가운데에서 허리→어깨 방향 HEAD_UP, 반지름 HEAD_R
     // 11-11 사용자 "3D 뷰어 분석 선분이 강함 → 가늘게": 뷰어 위 덧그림 선 굵기 (화면 px, 유형 뼈대·점은 몸 크기 배율 kz 를 곱함)
     LINE: { ghost: 1.0, ghostDot: 2.3, ghostHead: 1.4, diff: 1.2, diffDot: 3.2, rel: 1.2 },   // diffDot = 차이 표시 내 관절 점 반지름 (11-11: 번호·고리 대신)
   };
@@ -65,6 +65,20 @@
     const sh = mul(add(F[6], F[10]), .5), hp = F[14] || mul(add(F[2], F[3]), .5);
     const d = sub(sh, hp), l = Math.hypot(...d) || 1; return add(sh, mul(d, S.HEAD_UP * (u || 1) / l));
   }
+  /* 12-22 머리가 몸통 판 뒤인지 (사용자: 머리·몸통 그리는 순서) — 어느 어깨가 머리보다 카메라에 HEAD_DZ 넘게 가깝고 화면에서 머리와 겹치면 뒤
+     proj(p) → [x, y, 깊이(클수록 멂), (1 m 당 px)] · o.u = 몸 단위 배율 (headPos 와 같음) · o.ps(p) = 1 m 당 px (없으면 p[3]) */
+  function headBehind(F, proj, o) {
+    o = o || {}; const u = o.u || 1, h = proj(headPos(F, o.u)), ps = o.ps ? o.ps(h) : h[3];
+    for (const j of [6, 10]) { if (!F[j]) continue; const s = proj(F[j]);
+      if (s[2] < h[2] - S.HEAD_DZ * u && Math.hypot(s[0] - h[0], s[1] - h[1]) < (S.HEAD_R + S.CAP.r) * u * ps) return true; }
+    return false;
+  }
+  /* 12-22 머리 색 = 팔다리 색과 몸통 색의 가운데 (사용자) · #rrggbb 아니면 a 그대로 */
+  function mix(a, b, t) {
+    const P = c => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    const x = P(a), y = P(b); if (!x || !y) return a; t = t == null ? .5 : t;
+    return '#' + x.map((v, k) => Math.round(v + (y[k] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
   /* 화면 콘 (허벅지·위팔): j0 몸쪽 [x,y], r0, j1 끝, r1 → ctx 경로 */
   function conePath(ctx, j0, r0, j1, r1) {
     const dx = j1[0] - j0[0], dy = j1[1] - j0[1], d = Math.hypot(dx, dy);
@@ -73,6 +87,6 @@
     else { const an = Math.atan2(dy, dx), f = Math.acos((r0 - r1) / d);
       ctx.arc(j1[0], j1[1], r1, an - f, an + f); ctx.arc(j0[0], j0[1], r0, an + f, an - f + 2 * Math.PI); ctx.closePath(); }
   }
-  S.torsoPolys = torsoPolys; S.headPos = headPos; S.conePath = conePath; S.hull = hull;
+  S.torsoPolys = torsoPolys; S.headPos = headPos; S.headBehind = headBehind; S.mix = mix; S.conePath = conePath; S.hull = hull;
   window.BodyStyle = S;
 })();

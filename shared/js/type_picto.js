@@ -118,8 +118,8 @@
       }
     });
     const far = (u, v) => v.z - u.z;
-    const head = proj(BS.headPos(F3, U), B);
-    return { back: segs.filter(s => !s.front).sort(far), front: segs.filter(s => s.front).sort(far),
+    const head = proj(BS.headPos(F3, U), B), hb = BS.headBehind(F3, p => proj(p, B), { u: U, ps: () => 1 });   // 12-22 앞 어깨에 가리면 머리 = 몸통 뒤
+    return { hb, back: segs.filter(s => !s.front).sort(far), front: segs.filter(s => s.front).sort(far),
       torso: T.polys, tcol: mix(col, '#000000', STYLE.torso), head, hr: BS.HEAD_R * U, col };
   }
 
@@ -164,9 +164,11 @@
       const seg = q => { ctx.fillStyle = q.col; poly(blob(q.a, q.ra, q.b, q.rb)); };
       for (const pp of people2) {
         pp.back.forEach(seg);
+        const hd = () => { ctx.fillStyle = BS.mix(pp.col, pp.tcol); ctx.beginPath(); ctx.arc(X(pp.head), Y(pp.head), pp.hr * s, 0, 2 * Math.PI); ctx.fill(); };
+        if (pp.hb) hd();
         ctx.fillStyle = pp.tcol; ctx.beginPath(); for (const P of pp.torso) { P.forEach((p, i) => i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); ctx.closePath(); } ctx.fill('nonzero');
         pp.front.forEach(seg);
-        ctx.fillStyle = pp.col; ctx.beginPath(); ctx.arc(X(pp.head), Y(pp.head), pp.hr * s, 0, 2 * Math.PI); ctx.fill();
+        if (!pp.hb) hd();
       }
       if (extra) extra(ctx, { X, Y, s, B, proj, cw, ch });
     }

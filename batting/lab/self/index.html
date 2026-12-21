@@ -89,7 +89,7 @@
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
   <script>
   (function () {
     const SP = window.LAB_SPORT;
@@ -203,13 +203,16 @@
       const far = (u, v) => v.z - u.z;
       const back = segs.filter(s => !s.front || THIGH.has(s.a + '-' + s.b));
       back.sort(far).forEach(limb);
+      const h = proj(BodyStyle.headPos(F)), hb = BodyStyle.headBehind(F, proj), hcol = BodyStyle.mix(C.body, C.torso);   // 12-22 앞 어깨에 가리면 몸통 뒤 · 색 = 팔다리·몸통 가운데
+      const head = () => { ctx.fillStyle = hcol; ctx.beginPath(); ctx.arc(h[0], h[1], BodyStyle.HEAD_R * SC, 0, 7); ctx.fill(); };
+      if (hb) head();
       const TP = BodyStyle.torsoPolys(F, proj, { ps: () => SC });
       ctx.beginPath(); for (const P of TP.polys) { P.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
       ctx.lineJoin = 'round'; ctx.fillStyle = C.torso; ctx.fill('nonzero');
       segs.filter(s => s.front && !back.includes(s)).sort(far).forEach(limb);
       for (const s of segs.filter(s => s.front && THIGH.has(s.a + '-' + s.b))) { const [hp, kn] = s.a === 2 || s.a === 3 ? [F[s.a], F[s.b]] : [F[s.b], F[s.a]];
         const m = proj(add(hp, mul(sub(kn, hp), .35))), q = proj(kn); ctx.strokeStyle = C.body; ctx.lineWidth = Math.max(2, BW['1-2'] * SC); ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
-      const h = proj(BodyStyle.headPos(F)); ctx.fillStyle = C.body; ctx.beginPath(); ctx.arc(h[0], h[1], BodyStyle.HEAD_R * SC, 0, 7); ctx.fill();
+      if (!hb) head();
     }
 
     // ---------- 재생·조작 ----------

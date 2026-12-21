@@ -462,7 +462,7 @@
     }));
     render(pickLang());
   </script>
-  <script src="/shared/js/body_style.js?v=08e0b79705e9"></script>
+  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
   <script>
     // 12-06 첫 화면 3D 동작 루프 (위 큰 화면 = 세 종목 차례로 · 종목 줄 = 작은 동작) — 세 종목 유형 3D (피칭 A · 배팅 컨택 · 골프 A + 채) assets/hub_loops.json (tools/build_hub_loops.py)
     //   큰 화면·종목 카드 = 튜브 몸 (앱 3D 뷰어와 같은 body_style.js, 카드 12-19) · 14 관절 (발목·무릎·엉덩이 · 어깨·팔꿈치·손목·손) · 궤적 = 손 (피칭 던지는 손 · 배팅·골프 두 손 가운데) · 느린 재생 0.5 배
@@ -629,12 +629,14 @@
           g.beginPath(); g.moveTo(s.pa[0], s.pa[1]); g.lineTo(s.pb[0], s.pb[1]); g.stroke();
         };
         segs.filter((s) => !s.front).sort((u, v) => v.z - u.z).forEach((s) => limb(s, true));
+        const h = pr(BS.headPos(P)), hb = BS.headBehind(P, pr, { ps: () => sc }), hd = () => { g.fillStyle = BS.mix('#d7e0ec', '#a9b8cc'); g.beginPath(); g.arc(h[0], h[1], BS.HEAD_R * sc, 0, Math.PI * 2); g.fill(); };   // 12-22 앞 어깨에 가리면 머리 = 몸통 뒤
+        if (hb) hd();
         const T = BS.torsoPolys(P, pr, { ps: () => sc });
         g.fillStyle = '#a9b8cc'; g.globalAlpha = 1; g.beginPath();
         for (const poly of T.polys) { poly.forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); }
         g.fill('nonzero');
         segs.filter((s) => s.front).sort((u, v) => v.z - u.z).forEach((s) => limb(s, false));
-        const h = pr(BS.headPos(P)); g.fillStyle = '#d7e0ec'; g.beginPath(); g.arc(h[0], h[1], BS.HEAD_R * sc, 0, Math.PI * 2); g.fill();
+        if (!hb) hd();
       }
       function loopLen(s) { return s.n / s.fps / SPEED + HOLD; }
       function at(s, sec) { const u = sec % loopLen(s); return Math.min(s.n - 1, u * SPEED * s.fps); }   // 끝에서 HOLD 초 멈춤

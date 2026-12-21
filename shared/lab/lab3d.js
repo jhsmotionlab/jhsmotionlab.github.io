@@ -92,15 +92,16 @@
       const far = (u, v) => v.z - u.z;
       const back = segs.filter(s => !s.front || THIGH.has(s.a + '-' + s.b));
       const ex = (o.extra || []).map(e => { const z = proj(e.p)[2]; return { z, front: z < proj(axisNear(F, e.p).q)[2], draw: e.draw }; });
-      back.map(s => ({ z: s.z, draw: () => limb(s) })).concat(ex.filter(e => !e.front)).sort(far).forEach(e => e.draw());
+      const h = proj(BodyStyle.headPos(F)), hb = BodyStyle.headBehind(F, proj), hcol = BodyStyle.mix(body, torso);   // 12-22 머리 = 앞 어깨에 가리면 몸통 뒤 · 색 = 팔다리·몸통 가운데
+      const HD = { z: h[2], draw: () => { ctx.fillStyle = hcol; ctx.beginPath(); ctx.arc(h[0], h[1], BodyStyle.HEAD_R * SC, 0, 7); ctx.fill(); } };
+      back.map(s => ({ z: s.z, draw: () => limb(s) })).concat(ex.filter(e => !e.front), hb ? [HD] : []).sort(far).forEach(e => e.draw());
       const TP = BodyStyle.torsoPolys(F, proj, { ps: () => SC });
       ctx.beginPath(); for (const P of TP.polys) { P.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
       ctx.lineJoin = 'round'; ctx.fillStyle = torso; ctx.fill('nonzero');
       const FR = segs.filter(s => s.front && !back.includes(s)).map(s => ({ z: s.z, draw: () => limb(s) }));
       for (const s of segs.filter(s => s.front && THIGH.has(s.a + '-' + s.b))) { const [hp, kn] = s.a === 2 || s.a === 3 ? [F[s.a], F[s.b]] : [F[s.b], F[s.a]];
         FR.push({ z: s.z, draw: () => { const m = proj(add(hp, mul(sub(kn, hp), .35))), q = proj(kn); ctx.strokeStyle = body; ctx.lineWidth = Math.max(2, BW['1-2'] * SC); ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }); }
-      const h = proj(BodyStyle.headPos(F));
-      FR.push({ z: h[2], draw: () => { ctx.fillStyle = body; ctx.beginPath(); ctx.arc(h[0], h[1], BodyStyle.HEAD_R * SC, 0, 7); ctx.fill(); } });
+      if (!hb) FR.push(HD);
       FR.concat(ex.filter(e => e.front)).sort(far).forEach(e => e.draw());
     }
     function drawFloor(c, r, u) {   // 방이 없는 모델 (유형) = 바닥 격자만, 몸 가운데 c 둘레 r m · 12-09 u = 격자 한 축 방향 (수평 단위, 없으면 세계 축)
