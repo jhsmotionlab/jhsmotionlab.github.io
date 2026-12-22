@@ -65,7 +65,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=5d9e73f44e13"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
     <div class="mlay"><section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp"></button></div>
@@ -89,9 +89,9 @@
     </aside></div>
   </main>
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=ff89079b90c4"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -239,7 +239,7 @@
     const lo = () => ARM ? EV.FP : 0, hi = () => ARM ? EV.FT : NT - 1;
     function poseAt(x) { const k = Math.max(0, Math.min(NT - 2, Math.floor(x))), u = Math.max(0, Math.min(1, x - k)), at = i => X[Math.max(0, Math.min(NT - 1, i))];
       const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2), u2 = u * u, u3_ = u2 * u;
-      return p1.map((P, j) => P.map((v, c) => .5 * (2 * v + (-p0[j][c] + p2[j][c]) * u + (2 * p0[j][c] - 5 * v + 4 * p2[j][c] - p3[j][c]) * u2 + (-p0[j][c] + 3 * v - 3 * p2[j][c] + p3[j][c]) * u3_))); }
+      return p1.map((P, j) => Lab3D.crc(p0[j], P, p2[j], p3[j], u)); }
     const timeAt = x => { const k = Math.max(0, Math.min(NT - 2, Math.floor(x))); return TT[k] + (TT[k + 1] - TT[k]) * (x - k); };
     const frameAtTime = s => { let k = 0; while (k < NT - 2 && TT[k + 1] < s) k++; return k + Math.max(0, Math.min(1, (s - TT[k]) / (TT[k + 1] - TT[k]))); };
     function baseYaw() { if (cam === 'drone') return droneYaw; if (cam === 'top') return Math.atan2(U[0], -U[1]);

@@ -114,7 +114,14 @@
       const c = STYLE.dimBack && zc[ci] > zc[ci ^ 1] + STYLE.dimGap ? dim : col;   // 0↔1 다리, 2↔3 팔
       for (let i = 0; i + 1 < ch.length; i++) {
         const a = ch[i], b = ch[i + 1];
-        segs.push({ a: P[a], ra: radius(a, b, a), b: P[b], rb: radius(a, b, b), z: (P[a][2] + P[b][2]) / 2, front: limbFront(F3, a, b, B), col: c });
+        const ra = radius(a, b, a), rb = radius(a, b, b);
+        if (Math.min(a, b) + '-' + Math.max(a, b) === '1-2' || Math.min(a, b) + '-' + Math.max(a, b) === '3-4') {   // 허벅지 = 한 마디 (예전 그대로)
+          segs.push({ a: P[a], ra, b: P[b], rb, z: (P[a][2] + P[b][2]) / 2, front: limbFront(F3, a, b, B), col: c }); continue; }
+        // 12-22 팔·종아리 = 토막마다 앞뒤 (BodyStyle.limbRuns, 앱 3D 뷰어와 같음 — 머리 뒤로 넘어가는 팔이 몸 앞에 그려지던 것)
+        for (const r of BS.limbRuns(F3, a, b, p => proj(p, B)[2])) {
+          const at = k => proj(V.add(F3[a], V.mul(V.sub(F3[b], F3[a]), k)), B), pa = at(r.k0), pb = at(r.k1);
+          segs.push({ a: pa, ra: ra + (rb - ra) * r.k0, b: pb, rb: ra + (rb - ra) * r.k1, z: (pa[2] + pb[2]) / 2, front: r.front, col: c });
+        }
       }
     });
     const far = (u, v) => v.z - u.z;

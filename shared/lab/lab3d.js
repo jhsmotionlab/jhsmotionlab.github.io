@@ -85,7 +85,11 @@
       const body = o.color || C.body, torso = o.torso || C.torso, arm = o.arm || C.arm;
       const SC = proj(mul(add(F[2], F[3]), .5))[3];
       ctx.lineCap = 'round';
-      const segs = BONES.filter(([a, b]) => !TORSO_BONES.has(a + '-' + b)).map(([a, b]) => { const pa = proj(F[a]), pb = proj(F[b]); return { a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: limbFront(F, a, b) }; });
+      // 12-22 사용자 '몸통에 가려져야 하는데 몸 앞에': 팔·종아리 등은 세 토막마다 앞뒤 따로 (BodyStyle.limbRuns, 같은 판정끼리 묶음) (골프 피니시 뒷위팔 = 어깨 쪽만 앞, 머리 뒤로 넘어간 쪽은 뒤) · 허벅지는 그대로 한 마디
+      const segs = BONES.filter(([a, b]) => !TORSO_BONES.has(a + '-' + b)).flatMap(([a, b]) => {
+        if (THIGH.has(a + '-' + b)) { const pa = proj(F[a]), pb = proj(F[b]); return [{ a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: limbFront(F, a, b) }]; }
+        const P = k => add(F[a], mul(sub(F[b], F[a]), k));
+        return BodyStyle.limbRuns(F, a, b, p => proj(p)[2]).map(r => { const pa = proj(P(r.k0)), pb = proj(P(r.k1)); return { a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: r.front }; }); });
       const limb = s => { const key = s.a + '-' + s.b; ctx.strokeStyle = ARM.has(key) ? arm : body;
         ctx.lineWidth = Math.max(2, (BW[key] || (BodyStyle.LIMB_W[s.a] + BodyStyle.LIMB_W[s.b]) / 2 * BodyStyle.LIMB_K) * SC);
         ctx.beginPath(); ctx.moveTo(s.pa[0], s.pa[1]); ctx.lineTo(s.pb[0], s.pb[1]); ctx.stroke(); };
@@ -116,5 +120,11 @@
     }
     return { ctx, V, C, size, setCam, lookFrom, proj, ray, line, poly, wall, setRoom, drawRoom, drawFloor, drawBody, reflect };
   }
-  window.Lab3D = { create, sub, add, mul, dot };
+  // 12-22 궤적 곡선 = 중심(centripetal) 캣멀-롬: 점 간격이 빠르게 바뀌는 구간(빠른 손·배트 끝)에서 꺾임·고리 없이 (p1→p2 사이 u = 0..1)
+  function crc(p0, p1, p2, p3, u) {
+    const d = (a, b) => Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])) || 1e-4;
+    const t1 = d(p0, p1), t2 = t1 + d(p1, p2), t3 = t2 + d(p2, p3), t = t1 + (t2 - t1) * u;
+    return p1.map((v, c) => { const A1 = ((t1 - t) * p0[c] + t * v) / t1, A2 = ((t2 - t) * v + (t - t1) * p2[c]) / (t2 - t1), A3 = ((t3 - t) * p2[c] + (t - t2) * p3[c]) / (t3 - t2);
+      const B1 = ((t2 - t) * A1 + t * A2) / t2, B2 = ((t3 - t) * A2 + (t - t1) * A3) / (t3 - t1); return ((t2 - t) * B1 + (t - t1) * B2) / (t2 - t1); }); }
+  window.Lab3D = { create, sub, add, mul, dot, crc };
 })();

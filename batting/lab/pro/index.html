@@ -46,7 +46,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=5d9e73f44e13"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -63,9 +63,9 @@
     </section>
   </main>
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=ff89079b90c4"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -142,7 +142,7 @@
       const s = lo(), e = Math.min(f, hi()); if (e <= s) return;
       const at = k => A[Math.max(0, Math.min(N - 1, k))];
       const cr = (k, u) => { const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2), u2 = u * u, u3 = u2 * u;
-        return p1.map((v, c) => .5 * (2 * v + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * v + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * v - 3 * p2[c] + p3[c]) * u3)); };
+        return Lab3D.crc(p0, p1, p2, p3, u); };
       ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.beginPath(); let st = false;
       for (let x = s; x <= e + 1e-9; x = Math.min(e, x + 1 / 8) === x ? x + 1 : Math.min(e, x + 1 / 8)) {
         const k = Math.floor(x), q = G.proj(cr(k, x - k)); if (q[2] <= .1) continue;

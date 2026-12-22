@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>골프 랩 · 프로 1 | JHS Motion Lab</title>
-  <link id="preD" rel="preload" href="/shared/lab/pro2_golf.json?v=20261209b" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
+  <link id="preD" rel="preload" href="/shared/lab/pro2_golf.json?v=20261222a" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
   <meta name="description" content="투어 프로 두 명의 드라이버 스윙 3D — 뒷팔꿈치·손목·헤드가 지나가는 길을 돌려 보며 보기">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -49,7 +49,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=5d9e73f44e13"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -68,9 +68,9 @@
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=ff89079b90c4"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -146,6 +146,11 @@
     }
     function lo() { return rng === 'down' ? K.TOP : 0; } function hi() { return rng === 'down' ? Math.min(N - 1, K.IMP + Math.round(.1 * fps)) : N - 1; }   // 탑→임팩트 = 임팩트 뒤 0.1 초까지 (안→밖 실선 보이게)
     const lerp = (A, B, w) => A.map((p, j) => Array.isArray(p) ? p.map((v, c) => v + (B[j][c] - v) * w) : p + (B[j] - p) * w);
+    function headSet(F, x) {   // 12-22 사용자: 머리 = 어깨 가운데에서 자료 머리 점 방향으로 BodyStyle.HEAD_UP (크기·거리는 규칙 그대로) · 자료 없으면 몸통 축 규칙
+      if (!D.head) return; const a = Math.floor(x), b = Math.min(N - 1, a + 1), w = x - a, h = [0, 1, 2].map(k => D.head[a][k] + (D.head[b][k] - D.head[a][k]) * w);
+      const sm = [0, 1, 2].map(k => (F[6][k] + F[10][k]) / 2), d = h.map((v, k) => v - sm[k]), l = Math.hypot(...d) || 1;
+      F.head = sm.map((v, k) => v + d[k] * BodyStyle.HEAD_UP / l);
+    }
     function poseAt(x) { const a = Math.floor(x), b = Math.min(N - 1, a + 1); return lerp(D.X[a], D.X[b], x - a); }
     function clubAt(x) { const a = Math.floor(x), b = Math.min(N - 1, a + 1); if (!D.club[a] || !D.club[b]) return null; return lerp(D.club[a], D.club[b], x - a); }
     function clubPieces(C) {
@@ -165,7 +170,7 @@
       if (e <= s) return;
       const at = k => A[Math.max(0, Math.min(N - 1, k))];
       const cr = (k, u) => { const p1 = at(k), p2 = at(k + 1); if (!p1 || !p2) return null; const p0 = at(k - 1) || p1, p3 = at(k + 2) || p2, u2 = u * u, u3 = u2 * u;
-        return p1.map((v, c) => .5 * (2 * v + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * v + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * v - 3 * p2[c] + p3[c]) * u3)); };
+        return Lab3D.crc(p0, p1, p2, p3, u); };
       ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.setLineDash(dash ? [5, 4] : []); ctx.beginPath(); let st = false;
       for (let x = s; ; x = Math.min(e, x + 1 / 8)) {
         const k = Math.min(N - 2, Math.floor(x)), p = cr(k, x - k), q = p && G.proj(p);
@@ -183,7 +188,7 @@
     function draw() {
       if (!D) return; setView(); for (const g of [G, GF, GB]) { g.setCam(); g.ctx.clearRect(0, 0, g.V.W, g.V.H); }
       GF.drawFloor(BODY, 2.5, U);   // 12-09 격자 = 두 발 선 방향 (위 시점에서 정사각으로)
-      const F = poseAt(f), C = clubAt(f);
+      const F = poseAt(f), C = clubAt(f); headSet(F, f);   // 12-22 머리 = 자료 머리 방향 (무게중심 페이지와 같은 규칙)
       GB.drawBody(F, Object.assign({ extra: clubPieces(C) }, TB));
       ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
       for (const [a, b] of SK) G.line(F[a], F[b]); if (C) G.line(C[0], C[1]);

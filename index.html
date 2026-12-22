@@ -462,7 +462,7 @@
     }));
     render(pickLang());
   </script>
-  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script>
     // 12-06 첫 화면 3D 동작 루프 (위 큰 화면 = 세 종목 차례로 · 종목 줄 = 작은 동작) — 세 종목 유형 3D (피칭 A · 배팅 컨택 · 골프 A + 채) assets/hub_loops.json (tools/build_hub_loops.py)
     //   큰 화면·종목 카드 = 튜브 몸 (앱 3D 뷰어와 같은 body_style.js, 카드 12-19) · 14 관절 (발목·무릎·엉덩이 · 어깨·팔꿈치·손목·손) · 궤적 = 손 (피칭 던지는 손 · 배팅·골프 두 손 가운데) · 느린 재생 0.5 배
@@ -576,17 +576,17 @@
         g.fillStyle = 'rgba(148,163,184,.10)'; g.beginPath(); g.ellipse(hip[0], hip[1], sc * 0.45, sc * 0.45 * Math.max(0.12, Math.abs(Math.sin(el))), 0, 0, Math.PI * 2); g.fill();
         const drawTrail = () => {                                                        // 손 궤적 (최근 TRAIL_S 초, 끝으로 갈수록 진하게)
           const k0 = Math.max(0, Math.floor(f - TRAIL_S * s.fps * (big ? 1 : 0.5))), raw = [], pts = [];
-          const st = s.trail === 'tool' ? 0.5 : 1;                                        // 12-11 채 헤드 = 반 장마다 (장 사이 채 회전과 같은 길)
-          for (let k = k0; k <= f; k += st) raw.push(pj(trailPt(s, k)));
-          raw.push(pj(trailPt(s, f)));
-          for (let i = 0; i + 1 < raw.length; i++) {                                    // 장 사이 = Catmull-Rom 곡선 (꺾임 없이)
-            const p0 = raw[Math.max(i - 1, 0)], p1 = raw[i], p2 = raw[i + 1], p3 = raw[Math.min(i + 2, raw.length - 1)];
-            for (let u = 0; u < 1; u += 0.125) {
-              const u2 = u * u, u3 = u2 * u;
-              pts.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * u3)));
-            }
+          // 12-22 사용자: 허브 카드 빠른 구간이 직선으로 보임 → 실제 장 점만 (반 장 직선 섞기 뺌) 3D 중심 캣멀-롬으로 잇고 지금 장(소수)까지
+          const fi = Math.floor(f), fr = f - fi, at = (k) => trailPt(s, Math.max(0, Math.min(s.n - 1, k)));
+          const crc = (p0, p1, p2, p3, u) => { const d = (x, y) => Math.sqrt(Math.hypot(y[0] - x[0], y[1] - x[1], y[2] - x[2])) || 1e-4;
+            const t1 = d(p0, p1), t2 = t1 + d(p1, p2), t3 = t2 + d(p2, p3), t = t1 + (t2 - t1) * u;
+            return p1.map((v, c) => { const A1 = ((t1 - t) * p0[c] + t * v) / t1, A2 = ((t2 - t) * v + (t - t1) * p2[c]) / (t2 - t1), A3 = ((t3 - t) * p2[c] + (t - t2) * p3[c]) / (t3 - t2);
+              const B1 = ((t2 - t) * A1 + t * A2) / t2, B2 = ((t3 - t) * A2 + (t - t1) * A3) / (t3 - t1); return ((t2 - t) * B1 + (t - t1) * B2) / (t2 - t1); }); };
+          for (let k = k0; k <= fi; k++) {
+            const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2), ue = k < fi ? 1 : fr;
+            for (let u = 0; u < ue - 1e-9; u += 0.125) pts.push(pj(crc(p0, p1, p2, p3, u)));
+            if (k === fi) pts.push(pj(trailPt(s, f)));   // 끝 = 지금 그린 채 헤드·손과 같은 점
           }
-          if (raw.length) pts.push(raw[raw.length - 1]);
           g.lineCap = 'round'; g.lineJoin = 'round';
           for (let k = 1; k < pts.length; k++) {
             g.strokeStyle = col; g.globalAlpha = 0.85 * k / pts.length; g.lineWidth = (big ? 2.2 : 1.5) * r * (0.4 + 0.6 * k / pts.length);
@@ -619,12 +619,16 @@
             const s = Math.min(1, Math.max(0, [0, 1, 2].reduce((a, c) => a + (p[c] - u[c]) * uv[c], 0) / L2)), q = mid3(u, v, s), d = Math.hypot(...q.map((x, c) => x - p[c]));
             if (d < bd) { bd = d; best = q; } }
           return best; };
-        const segs = TUBE.map(([a, b]) => { const m = mid3(P[a], P[b], 0.6), pa = pr(P[a]), pb = pr(P[b]);
-          return { a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: pr(m)[2] < pr(axisPt(m))[2] }; });
+        const segs = TUBE.flatMap(([a, b]) => {   // 12-22 팔·종아리 = 토막마다 앞뒤 (BodyStyle.limbRuns, 앱 3D 뷰어와 같음) · 허벅지는 한 마디
+          if ((a === 1 && b === 2) || (a === 3 && b === 4)) { const m = mid3(P[a], P[b], 0.6), pa = pr(P[a]), pb = pr(P[b]);
+            return [{ a, b, pa, pb, k0: 0, k1: 1, z: (pa[2] + pb[2]) / 2, front: pr(m)[2] < pr(axisPt(m))[2] }]; }
+          return BS.limbRuns(P, a, b, (p) => pr(p)[2]).map((r) => { const pa = pr(mid3(P[a], P[b], r.k0)), pb = pr(mid3(P[a], P[b], r.k1));
+            return { a, b, pa, pb, k0: r.k0, k1: r.k1, z: (pa[2] + pb[2]) / 2, front: r.front }; }); });
         const limb = (s, back) => {
           const key = s.a + '-' + s.b, cone = BS.CONE[key], c = (key === '6-7' || key === '7-8') ? col : (back ? '#8796ab' : '#d7e0ec');
           g.globalAlpha = 1; g.fillStyle = c; g.strokeStyle = c; g.lineCap = 'round';
-          if (cone) { const [j0, j1] = cone[0] === s.a ? [s.pa, s.pb] : [s.pb, s.pa]; BS.conePath(g, j0, cone[1] * sc, j1, Math.min(cone[2], cone[1] * 0.9) * sc); g.fill(); return; }
+          if (cone) { const fa = cone[0] === s.a, [j0, j1] = fa ? [s.pa, s.pb] : [s.pb, s.pa], [f0, f1] = fa ? [s.k0, s.k1] : [1 - s.k1, 1 - s.k0], r1 = Math.min(cone[2], cone[1] * 0.9);
+            BS.conePath(g, j0, (cone[1] + (r1 - cone[1]) * f0) * sc, j1, (cone[1] + (r1 - cone[1]) * f1) * sc); g.fill(); return; }
           g.lineWidth = Math.max(2, (BS.LIMB_W[s.a] + BS.LIMB_W[s.b]) / 2 * BS.LIMB_K * sc);
           g.beginPath(); g.moveTo(s.pa[0], s.pa[1]); g.lineTo(s.pb[0], s.pb[1]); g.stroke();
         };

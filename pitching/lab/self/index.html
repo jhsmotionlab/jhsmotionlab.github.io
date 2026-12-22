@@ -61,7 +61,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=5d9e73f44e13"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
     <section class="v3-card">
       <h2 id="tSim" class="lab-title"></h2>   <!-- 11-28 사용자: 제목 = 카드 맨 위, 크고 밝게 -->
       <p class="lab-lead" id="tLead"></p>
@@ -89,7 +89,7 @@
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script>
   (function () {
     const SP = window.LAB_SPORT;
@@ -196,7 +196,11 @@
     function drawBody(F, ghost) {
       const sc = proj(mul(add(F[2], F[3]), .5))[3]; SC = sc;
       ctx.lineCap = 'round';
-      const segs = BONES.filter(([a, b]) => !TORSO_BONES.has(a + '-' + b)).map(([a, b]) => { const pa = proj(F[a]), pb = proj(F[b]); return { a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: limbFront(F, a, b) }; });
+      // 12-22 팔·종아리 = 토막마다 앞뒤 (BodyStyle.limbRuns, lab3d 와 같음) · 허벅지는 한 마디
+      const segs = BONES.filter(([a, b]) => !TORSO_BONES.has(a + '-' + b)).flatMap(([a, b]) => {
+        if (THIGH.has(a + '-' + b)) { const pa = proj(F[a]), pb = proj(F[b]); return [{ a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: limbFront(F, a, b) }]; }
+        const P = k => add(F[a], mul(sub(F[b], F[a]), k));
+        return BodyStyle.limbRuns(F, a, b, p => proj(p)[2]).map(r => { const pa = proj(P(r.k0)), pb = proj(P(r.k1)); return { a, b, pa, pb, z: (pa[2] + pb[2]) / 2, front: r.front }; }); });
       const limb = s => { const key = s.a + '-' + s.b; ctx.strokeStyle = ARM.has(key) ? C.arm : C.body;
         ctx.lineWidth = Math.max(2, (BW[key] || (BodyStyle.LIMB_W[s.a] + BodyStyle.LIMB_W[s.b]) / 2 * BodyStyle.LIMB_K) * SC);
         ctx.beginPath(); ctx.moveTo(s.pa[0], s.pa[1]); ctx.lineTo(s.pb[0], s.pb[1]); ctx.stroke(); };

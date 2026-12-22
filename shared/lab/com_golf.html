@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>골프 랩 · 무게중심 | JHS Motion Lab</title>
+  <link id="preD" rel="preload" href="/shared/lab/com_golf.json?v=20261222g" as="fetch" crossorigin>
+  <meta name="description" content="체중이동 · 배치기 · 머리 고정 — 투어 프로 8 명 스윙 3D 의 무게중심·골반·머리, 백스윙 골반 밀림은 일반 골퍼 13 명 (센서 옷) 과 비교">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
+  <style>
+    /* 12-22 골프 랩 '무게중심' (/golf/lab/com) — 배팅 무게중심 페이지 틀, 관심사 조사의 체중이동 · 배치기 · 머리 고정을 한 페이지로
+       프로 = 투어 프로 8 명 영상 3D (연동 모델 1 과 같은 스윙) · 일반 = MultiSenseGolf 13 명 (센서 옷, CC0) 은 탑 골반 옆만 (센서 상체·임팩트 골반은 투어와 안 맞음)
+       무게중심 = 15 관절 + 머리 + de Leva 몸 부위 무게 어림 · build_com_golf.py (연구 01_research/golf_swing_science/com_1222) */
+    .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    .lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; }
+    .g-alpha { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--v3-mut); margin: 8px 0; }
+    .g-side { position: absolute; right: 10px; top: 10px; width: auto; white-space: nowrap; text-align: right; pointer-events: none; color: #dce6f8; text-shadow: 0 1px 4px #000c; font-variant-numeric: tabular-nums; }
+    .g-side .ttl { font-size: 13px; font-weight: 600; color: rgba(255, 214, 90, .85); height: 20px; line-height: 20px; margin-bottom: 6px; }
+    .g-side .row { font-size: 12px; line-height: 1.45; margin-bottom: 3px; } .g-side .row b { font-weight: 600; color: #fff; }
+    .g-side .big { font-size: 12.5px; margin-bottom: 6px; } .g-side .big b { font-size: 20px; color: #ffd23f; }
+    .g-side .pc, .g-side .pc b { color: #ff8fb1; } .g-side .hc, .g-side .hc b { color: #7ef0c0; } .g-side .n { display: inline-block; text-align: right; min-width: 3.2ch; }
+    .g-tip { position: absolute; left: 10px; right: 10px; bottom: 10px; text-align: center; font-size: 12px; color: #c9d5ee; pointer-events: none; text-shadow: 0 2px 8px #000c; }
+    @media (max-width: 440px) { .g-side .ttl { font-size: 12px; } .g-side .row { font-size: 11px; } .g-side .big b { font-size: 17px; } .g-tip { font-size: 11px; } }
+    .g-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+    .g-scrub { width: 100%; margin: 14px 0 6px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
+    .g-legend i.dash { border-top-style: dashed; }
+    .lab-note a { color: var(--v3-mut); }
+    .sec-ttl { font-size: 13px; font-weight: 600; color: var(--v3-tx); margin: 16px 0 6px; }
+    .chart { width: 100%; height: 450px; display: block; background: #18203a; border-radius: 12px; touch-action: pan-y; cursor: crosshair; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 0; }
+    .fc { background: var(--v3-card2); border: 1px solid var(--v3-line); border-radius: 10px; padding: 9px 10px; font-size: 11.5px; color: var(--v3-mut); line-height: 1.45; min-width: 0; }
+    .fc b { display: block; font-size: 18px; font-weight: 700; color: var(--v3-tx); font-variant-numeric: tabular-nums; margin: 1px 0 2px; }
+    .fc b small { font-size: 12px; font-weight: 600; color: var(--v3-mut); }
+    .cmp-wrap { margin: 14px 0 0; overflow-x: auto; }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--v3-mut); }
+    table.cmp th, table.cmp td { padding: 6px 3px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--v3-line); }
+    table.cmp th { font-weight: 600; font-size: 11.5px; } table.cmp td:first-child, table.cmp th:first-child { text-align: left; }
+    table.cmp td b { color: var(--v3-tx); font-weight: 600; font-size: 13px; } table.cmp td.on b { color: #ffd23f; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_golf.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
+    <section class="v3-card">
+      <p class="lab-lead" id="tLead"></p>
+      <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
+      <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov"></canvas><canvas id="cv" class="ov"></canvas>
+        <div class="g-side"><div class="ttl" id="hPhase"></div><div class="row big" id="hFr"></div><div class="row pc" id="hPX"></div><div class="row pc" id="hPY"></div><div class="row hc" id="hHX"></div><div class="row hc" id="hHZ"></div></div>
+        <div class="g-tip" id="hTip"></div>
+      </div>
+      <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
+      <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div>
+        <label class="g-alpha"><span id="tAlpha">몸 진하기</span><input type="range" id="alpha" min="0" max="100" value="70"></label></div>
+      <div class="lab-bar" style="margin-top:12px"><div class="g-keys" id="segKey" role="group"></div></div>
+      <div class="g-legend" id="legend"></div>
+      <div class="facts" id="facts"></div><p class="lab-note" id="tHalf"></p>
+      <div class="sec-ttl" id="tChart"></div>
+      <canvas class="chart" id="cvG" aria-label="시간 그래프"></canvas>
+      <div class="g-legend" id="legend2"></div>
+      <div class="cmp-wrap"><div class="sec-ttl" id="tCmp" style="margin-top:4px"></div><table class="cmp" id="cmp"></table></div>
+      <p class="lab-note" id="tNote"></p>
+    </section>
+  </main>
+
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    let lang = LabUI.lang();
+    const CC = '#ffd23f', BODYC = '#8ec5e6', PC = '#ff8fb1', HC = '#7ef0c0', XC = '#7fb2ff';
+    const KPH = { ko: 3.6, en: 2.237 };
+    const sp = v => (v * KPH[lang]).toFixed(lang === 'en' ? 1 : 0);
+    const sgn = (v, d = 0) => { const r = +v.toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(d); };
+    const R = v => Math.round(v), A = v => Math.abs(v);
+    const T = {
+      ko: { title: '골프 랩', tab: '무게중심',
+        lead: (s, D) => `레슨에서 자주 듣는 세 가지 — <b>체중이동 · 배치기 · 머리 고정</b> — 을 투어 프로 ${D.nP} 명의 스윙 3D 에서 봅니다. 백스윙 탑에서 프로의 골반은 거의 제자리 (<b>${sgn(s.pelXT.pro)} cm</b>) 였고, 센서 옷으로 잰 일반 골퍼 ${D.nA} 명은 타깃 반대로 <b>${A(s.pelXT.am).toFixed(0)} cm</b> 밀렸습니다. 임팩트 때 프로의 골반은 타깃 쪽으로 <b>${R(s.pelXI.pro)} cm</b> 나갔는데 머리는 거의 그대로 — 그 사이를 몸통이 뒤로 기울어 메웁니다. 머리는 고정일까요, 아니면 남아 있는 걸까요?`,
+        cam: { front: '정면', back: '후방', top: '위' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, persp: '원근', alpha: '몸 진하기',
+        keys: { ADDR: '어드레스', TOP: '탑', IMP: '임팩트', FIN: '피니시' },
+        phase: ['', '백스윙', '다운스윙', '팔로스루', ''],
+        hFr: v => `두 발 사이 <b class="n">${v}</b> %`, hPX: v => `골반 옆 <b class="n">${v}</b> cm`, hPY: v => `골반 공 쪽 <b class="n">${v}</b> cm`, hHX: v => `머리 옆 <b class="n">${v}</b> cm`, hHZ: v => `머리 위아래 <b class="n">${v}</b> cm`,
+        ruler: ['뒷발', '앞발'], tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
+        legend: [[CC, '무게중심 · 지나온 길'], [PC, '골반 가운데 (빈 원 = 어드레스 자리)'], [HC, '머리 (빈 원 = 어드레스 자리)']],
+        facts: s => [[`${R(s.frA.pro)} → ${R(s.frT.pro)} → ${R(s.frI.pro)} %`, `무게중심 자리 어드레스 → 탑 → 임팩트 (어드레스 뒷발 0 % · 앞발 100 %) · 피니시 ${R(s.frF.pro)} %`],
+          [`${sgn(s.pelXT.pro)} <small>vs</small> ${sgn(s.pelXT.am)} <small>cm</small>`, `탑 때 골반 옆 이동 (− = 타깃 반대) 프로 vs 일반 — 프로 ${s.pelXT.proR[0]}~${s.pelXT.proR[1]} cm 안, 일반은 골반째 밀림 (스웨이)`],
+          [`${sgn(s.hdXT.pro)} <small>cm</small>`, `탑 때 머리 옆 이동 — 프로마다 ${sgn(s.hdXT.proR[0])}~${sgn(s.hdXT.proR[1])} cm, 크게 뒤로 가지 않음`],
+          [`${sgn(s.pelXI.pro)} <small>cm</small>`, `임팩트 때 골반 옆 이동 — 타깃 쪽으로 (프로마다 ${R(s.pelXI.proR[0])}~${R(s.pelXI.proR[1])} cm)`],
+          [`${sgn(s.hdXI.pro)} <small>→</small> ${sgn(s.hdXF.pro)} <small>cm</small>`, `머리 옆 이동 임팩트 → 피니시 — 임팩트까지 제자리, 그 뒤 몸과 함께 타깃 쪽으로 (8 명 모두 ${R(s.hdXF.proR[0])}~${R(s.hdXF.proR[1])} cm, 그래도 앞발목보다 ${A(s.hdLeadF.pro).toFixed(0)} cm 뒤)`],
+          [`${sgn(s.tiltI.pro)}°`, `임팩트 때 몸통 옆 기울기 변화 (골반→어깨, − = 타깃 반대로 기욺) · 프로마다 ${R(s.tiltI.proR[0])}~${R(s.tiltI.proR[1])}°`],
+          [`${sgn(s.pelYI.pro)} <small>cm</small>`, `임팩트 때 골반 공 쪽 이동 (배치기 = +) — 8 명 모두 오히려 뒤로 (${R(s.pelYI.proR[0])}~${R(s.pelYI.proR[1])} cm)`],
+          [`${sgn(s.hdZI.pro, 1)} <small>cm</small>`, `임팩트 때 머리 높이 (어드레스 기준) — 모두 낮아짐 (${s.hdZI.proR[0]}~${s.hdZI.proR[1]} cm)`]],
+        half: s => `일반 골퍼는 센서 옷 자료 (아이언) 라서 프로와 같은 잣대로 비교할 수 있는 값만 넣었습니다: 탑 골반 옆은 센서로 잰 티칭 프로 (−2 cm) 와 투어 프로가 맞아 비교했고, 상체·머리·임팩트 골반·공 쪽 골반은 센서 프로와 투어 프로가 서로 달라 비교하지 않았습니다. 프로 ${8} 명은 드라이버 6 · 아이언 2 스윙입니다.`,
+        chart: '임팩트 기준 시간 그래프 (프로 가운데값 · 띠 = 가운데 절반 · 점선 = 일반 골반 옆)', gF: '무게중심 두 발 사이 (%)', gP: '골반 이동 (cm, 어드레스 기준)', gH: '머리 이동 (cm, 어드레스 기준)', t: '초',
+        legend2: [[CC, '두 발 사이', ''], [XC, '옆 (+ = 타깃 쪽)', ''], [PC, '골반 공 쪽', ''], [HC, '머리 위아래', ''], [XC, '일반 골반 옆', 'dash']],
+        cmp: '프로 가운데값 (8 명 범위) · 일반', cmpH: ['', '프로', '8 명 범위', '일반'],
+        cmpR: [['frT', '탑 때 두 발 사이', ' %', 0], ['frI', '임팩트 때 두 발 사이', ' %', 0], ['pelXT', '탑 때 골반 옆', ' cm', 's'], ['pelXI', '임팩트 때 골반 옆', ' cm', 's'], ['pelYI', '임팩트 때 골반 공 쪽', ' cm', 's'],
+          ['hdXT', '탑 때 머리 옆', ' cm', 's'], ['hdXI', '임팩트 때 머리 옆', ' cm', 's'], ['hdXF', '피니시 때 머리 옆', ' cm', 's'], ['hdZI', '임팩트 때 머리 위아래', ' cm', 's1'], ['tiltI', '임팩트 때 몸통 옆 기울기', '°', 's']],
+        note: D => `프로 = 공개 영상으로 다시 만든 투어 프로 ${D.nP} 명의 스윙 3D (한 명에 한 스윙, 드라이버 6 · 아이언 2 — 연동 모델 1 과 같은 스윙). 무게중심 = 관절 위치와 몸 부위 무게 비율 (de Leva 1996) 로 어림, 클럽 무게는 뺌. 두 발 사이 % = 어드레스 때 뒷발목 (0 %) 과 앞발목 (100 %) 사이. 골반 = 두 엉덩이 관절 가운데, 머리 = 머리 가운데, 몸통 옆 기울기 = 골반→어깨 가운데 선이 수직에서 타깃 쪽으로 기운 각의 어드레스 대비 변화. 3D 몸 = 대표 프로 한 명 (곡선이 ${D.nP} 명 가운데값에 가장 가까운 사람 — 평균 몸은 피니시 팔 모양이 사람마다 달라 어색해짐), 곡선·숫자 = ${D.nP} 명 가운데값 (그림의 표시와 1–4 쯤 다를 수 있음), 키 ${D.H.toFixed(2)} m 로 맞춤, 어드레스·탑·임팩트·피니시 시각을 맞춤 (피니시 = 손이 가장 높은 곳에 거의 닿을 때). 일반 = MultiSenseGolf 의 일반 골퍼 ${D.nA} 명 (센서 옷, ${D.nSwA} 스윙, 센서 틀린 사람 뺌), 원자료에 골반 이동이 없어 발이 땅에 붙어 있다고 보고 되살림.`,
+        credit: '일반 골퍼 자료: <a href="https://doi.org/10.7910/DVN/LCCLLW" target="_blank" rel="noopener">MultiSenseGolf</a> (Oh 외, Harvard Dataverse, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>) · 프로 = 공개 영상으로 다시 만든 3D 추정' },
+      en: { title: 'Golf Lab', tab: 'Center of mass',
+        lead: (s, D) => `Three things lessons keep repeating — <b>weight shift, early extension, keep your head still</b> — seen in 3D swings of ${D.nP} tour pros. At the top of the backswing the pros' pelvis stayed almost in place (<b>${sgn(s.pelXT.pro)} cm</b>), while ${D.nA} amateurs measured with a sensor suit slid <b>${A(s.pelXT.am).toFixed(0)} cm</b> away from the target. At impact the pros' pelvis had moved <b>${R(s.pelXI.pro)} cm</b> toward the target while the head stayed nearly put — the trunk tilting back fills the gap. Is the head held still, or simply left behind?`,
+        cam: { front: 'Face-on', back: 'Down-the-line', top: 'Top' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, persp: 'Perspective', alpha: 'Body opacity',
+        keys: { ADDR: 'Address', TOP: 'Top', IMP: 'Impact', FIN: 'Finish' },
+        phase: ['', 'Backswing', 'Downswing', 'Follow-through', ''],
+        hFr: v => `Between feet <b class="n">${v}</b> %`, hPX: v => `Pelvis side <b class="n">${v}</b> cm`, hPY: v => `Pelvis to ball <b class="n">${v}</b> cm`, hHX: v => `Head side <b class="n">${v}</b> cm`, hHZ: v => `Head up/down <b class="n">${v}</b> cm`,
+        ruler: ['Trail foot', 'Lead foot'], tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
+        legend: [[CC, 'Center of mass · path'], [PC, 'Pelvis center (hollow = address spot)'], [HC, 'Head (hollow = address spot)']],
+        facts: s => [[`${R(s.frA.pro)} → ${R(s.frT.pro)} → ${R(s.frI.pro)} %`, `Center of mass at address → top → impact (address trail ankle 0 % · lead ankle 100 %) · finish ${R(s.frF.pro)} %`],
+          [`${sgn(s.pelXT.pro)} <small>vs</small> ${sgn(s.pelXT.am)} <small>cm</small>`, `Pelvis side shift at the top (− = away from target), pros vs amateurs — pros within ${s.pelXT.proR[0]} to ${s.pelXT.proR[1]} cm, amateurs slide the pelvis back (sway)`],
+          [`${sgn(s.hdXT.pro)} <small>cm</small>`, `Head side shift at the top — ${sgn(s.hdXT.proR[0])} to ${sgn(s.hdXT.proR[1])} cm across pros, no big move back`],
+          [`${sgn(s.pelXI.pro)} <small>cm</small>`, `Pelvis side shift at impact — toward the target (${R(s.pelXI.proR[0])} to ${R(s.pelXI.proR[1])} cm across pros)`],
+          [`${sgn(s.hdXI.pro)} <small>→</small> ${sgn(s.hdXF.pro)} <small>cm</small>`, `Head side shift impact → finish — in place until impact, then it goes toward the target with the body (all 8: ${R(s.hdXF.proR[0])} to ${R(s.hdXF.proR[1])} cm, still ${A(s.hdLeadF.pro).toFixed(0)} cm behind the lead ankle)`],
+          [`${sgn(s.tiltI.pro)}°`, `Change in trunk side tilt at impact (pelvis → shoulders, − = tilted away from target) · ${R(s.tiltI.proR[0])} to ${R(s.tiltI.proR[1])}° across pros`],
+          [`${sgn(s.pelYI.pro)} <small>cm</small>`, `Pelvis toward the ball at impact (early extension = +) — all 8 actually moved back (${R(s.pelYI.proR[0])} to ${R(s.pelYI.proR[1])} cm)`],
+          [`${sgn(s.hdZI.pro, 1)} <small>cm</small>`, `Head height at impact (from address) — lower for all (${s.hdZI.proR[0]} to ${s.hdZI.proR[1]} cm)`]],
+        half: s => `The amateurs come from sensor-suit data (irons), so only values that can be measured the same way are compared: pelvis side shift at the top matched between sensor-measured teaching pros (−2 cm) and the tour pros, so it is compared; upper body, head, impact pelvis and pelvis-to-ball differed between sensor pros and tour pros, so they are not. The 8 pros are 6 driver and 2 iron swings.`,
+        chart: 'Time from impact (pro median · band = middle half · dashed = amateur pelvis side)', gF: 'Center of mass between feet (%)', gP: 'Pelvis movement (cm, from address)', gH: 'Head movement (cm, from address)', t: 's',
+        legend2: [[CC, 'Between feet', ''], [XC, 'Side (+ = toward target)', ''], [PC, 'Pelvis to ball', ''], [HC, 'Head up/down', ''], [XC, 'Amateur pelvis side', 'dash']],
+        cmp: 'Pro median (range of 8) · amateurs', cmpH: ['', 'Pros', 'Range of 8', 'Amateurs'],
+        cmpR: [['frT', 'Between feet at top', ' %', 0], ['frI', 'Between feet at impact', ' %', 0], ['pelXT', 'Pelvis side at top', ' cm', 's'], ['pelXI', 'Pelvis side at impact', ' cm', 's'], ['pelYI', 'Pelvis to ball at impact', ' cm', 's'],
+          ['hdXT', 'Head side at top', ' cm', 's'], ['hdXI', 'Head side at impact', ' cm', 's'], ['hdXF', 'Head side at finish', ' cm', 's'], ['hdZI', 'Head up/down at impact', ' cm', 's1'], ['tiltI', 'Trunk side tilt at impact', '°', 's']],
+        note: D => `Pros = 3D swings of ${D.nP} tour pros rebuilt from public video (one swing each, 6 driver · 2 iron — the same swings as linked model 1). Center of mass = estimated from joint positions and segment mass ratios (de Leva 1996), club excluded. Between feet % = between the trail ankle (0 %) and lead ankle (100 %) at address. Pelvis = midpoint of the hip joints, head = head center, trunk side tilt = change from address in how far the pelvis → shoulder-center line leans toward the target from vertical. 3D body = one representative pro (the one whose curves are closest to the median of all ${D.nP} — an averaged body gives an unnatural finish because arm positions differ), curves and numbers = median of the ${D.nP} (may differ slightly from the markers in the drawing), scaled to ${D.H.toFixed(2)} m and aligned at address, top, impact and finish (finish = hands nearly at their highest). Amateurs = ${D.nA} amateur golfers from MultiSenseGolf (sensor suit, ${D.nSwA} swings, faulty sensors left out); the raw data has no pelvis travel, so it was rebuilt assuming the feet stay planted.`,
+        credit: 'Amateur data: <a href="https://doi.org/10.7910/DVN/LCCLLW" target="_blank" rel="noopener">MultiSenseGolf</a> (Oh et al., Harvard Dataverse, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>) · pros = 3D estimated from public video' } };
+    const t = () => T[lang];
+    const OR = { ortho: false };
+    const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
+    const TOPP = Math.PI / 2 - 1e-4;
+    let D = null, Q = null, N = 0, cam = 'front', yawOff = 0, pitch = .05, dist = 3.0, free = false, freeYaw = 0, persp = true;
+    let f = 0, playing = false, speed = .25, wall0 = 0, f0 = 0, key = 'ADDR';
+    const KEYS = ['ADDR', 'TOP', 'IMP', 'FIN'];
+    function camYaw() { return { front: Math.PI / 2, back: 0, top: Math.PI / 2 }[cam]; }   // 정면 = 공 쪽에서 골퍼를 봄 · 후방 = 타깃 쪽을 봄
+    function camPitch(k) { return { front: .05, back: .05, top: TOPP }[k]; }
+    function camDist(k) { return { front: 3.0, back: 3.5, top: 3.4 }[k]; }
+    const lerp = (A_, x) => { const a = Math.max(0, Math.min(N - 1, Math.floor(x))), b = Math.min(N - 1, a + 1), w = x - a; return A_[a] + (A_[b] - A_[a]) * w; };
+    const lerp3 = (A_, x) => { const a = Math.max(0, Math.min(N - 1, Math.floor(x))), b = Math.min(N - 1, a + 1), w = x - a; return A_[a].map((v, k) => v + (A_[b][k] - v) * w); };
+    function poseAt(x) { const a = Math.max(0, Math.min(N - 1, Math.floor(x))), b = Math.min(N - 1, a + 1), w = x - a; return Q.body[a].map((p, j) => p.map((v, k) => v + (Q.body[b][j][k] - v) * w)); }
+    function setView() { for (const g of [G, GF, GB]) { const v = g.V; v.target = [0, -.1, .85]; v.yaw = (free ? freeYaw : camYaw()) + yawOff; v.pitch = pitch; v.dist = dist; v.FK = 1.3; } }
+    const md = k => lerp(Q[k][1], f);
+    const headAt = (F, h) => { const sm = [0, 1, 2].map(k => (F[6][k] + F[10][k]) / 2), d = [0, 1, 2].map(k => h[k] - sm[k]), l = Math.hypot(...d) || 1;
+      return sm.map((v, k) => v + d[k] * BodyStyle.HEAD_UP / l); };   // 머리 가운데 = 어깨 가운데에서 자료 머리 점 방향으로 랩 길이 (자료 머리 점 = 어깨 위 15–18 cm, 귀·목 높이)
+    const pel = F => [(F[2][0] + F[3][0]) / 2, (F[2][1] + F[3][1]) / 2, (F[2][2] + F[3][2]) / 2];
+    function dot(p, col, r, hollow) { const q = G.proj(p); if (q[2] <= .1) return; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7);
+      if (hollow) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.strokeStyle = '#18203a'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke(); } }
+    function draw() {
+      if (!D) return; setView(); for (const g of [G, GF, GB]) { g.setCam(); g.ctx.clearRect(0, 0, g.V.W, g.V.H); }
+      if (Math.abs(pitch) > .15) GF.drawFloor([0, -.1, 0], 1.4, [1, 0, 0]);
+      else { GF.ctx.save(); GF.ctx.strokeStyle = GF.C.grid; GF.ctx.lineWidth = 1.5; GF.line([-1.4, 0, 0], [1.4, 0, 0]); GF.ctx.restore(); }
+      const F = poseAt(f), F0 = Q.body[D.ev.ADDR]; F.head = headAt(F, lerp3(Q.headC, f));   // 머리 = 자료 머리 방향
+      GB.drawBody(F, { color: BODYC, arm: BODYC, torso: '#c7e2f3' });
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // 땅 위 자: 어드레스 뒷발목 → 앞발목
+      const ra = [F0[0][0], F0[0][1], 0], la = [F0[5][0], F0[5][1], 0];   // 자 = 어드레스 두 발목 자리
+      const fr = md('fr'), P = k => [ra[0] + (la[0] - ra[0]) * k, ra[1] + (la[1] - ra[1]) * k, 0];
+      ctx.globalAlpha = .75; ctx.strokeStyle = '#c9d5ee'; ctx.lineWidth = 1.5; G.line(ra, la);
+      for (const k of [0, .25, .5, .75, 1]) { const p = G.proj(P(k)); ctx.beginPath(); ctx.moveTo(p[0], p[1] - (k === .5 ? 7 : 4)); ctx.lineTo(p[0], p[1] + (k === .5 ? 7 : 4)); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      const c = lerp3(Q.com, f), cg = [c[0], c[1], 0];
+      // 지나온 길 · 어드레스부터
+      const i0 = D.ev.ADDR; ctx.strokeStyle = CC; ctx.lineWidth = 2; ctx.globalAlpha = .55; ctx.beginPath();
+      for (let i = i0; i <= Math.floor(f); i++) { const p = G.proj(Q.com[i]); i === i0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); }
+      { const p = G.proj(c); if (f > i0) ctx.lineTo(p[0], p[1]); } ctx.stroke();
+      ctx.globalAlpha = .7; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; G.line(c, cg); ctx.setLineDash([]);
+      const pr = G.proj(P(Math.max(-.2, Math.min(1.2, fr / 100)))); ctx.globalAlpha = 1; ctx.fillStyle = CC;
+      ctx.beginPath(); ctx.moveTo(pr[0], pr[1] - 2); ctx.lineTo(pr[0] - 6, pr[1] - 12); ctx.lineTo(pr[0] + 6, pr[1] - 12); ctx.closePath(); ctx.fill();
+      ctx.font = '600 12px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = '#000c'; ctx.shadowBlur = 4;
+      ctx.fillText(Math.round(fr) + ' %', pr[0], pr[1] + 18);
+      ctx.font = '500 10.5px Pretendard, sans-serif'; ctx.fillStyle = '#c9d5ee';
+      { const a = G.proj(ra), b = G.proj(la); if (Math.abs(a[0] - b[0]) > 70) { ctx.fillText(t().ruler[0], a[0], a[1] + 30); ctx.fillText(t().ruler[1], b[0], b[1] + 30); } }
+      ctx.shadowBlur = 0;
+      // 골반·머리: 어드레스 자리 (빈 원) → 지금 (찬 원), 잇는 선
+      const p0 = pel(F0), p1 = pel(F), h0 = headAt(F0, Q.headC[D.ev.ADDR]), h1 = F.head;
+      ctx.globalAlpha = .8; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = PC; G.line(p0, p1); ctx.strokeStyle = HC; G.line(h0, h1);
+      ctx.globalAlpha = 1; dot(p0, PC, 6, true); dot(h0, HC, 7, true); dot(p1, PC, 5); dot(h1, HC, 6);
+      dot(c, CC, 7);
+      ctx.restore();
+      hud(); chart();
+    }
+    function phaseIdx(x) { const e = D.ev; return x < e.ADDR ? 0 : x < e.TOP ? 1 : x < e.IMP ? 2 : x <= e.FIN ? 3 : 4; }
+    function hud() {
+      const i = Math.round(f); let ph = t().phase[phaseIdx(f)]; for (const k of KEYS) if (i === D.ev[k]) ph = t().keys[k];
+      $('hPhase').textContent = ph;
+      $('hFr').innerHTML = t().hFr(R(md('fr'))); $('hPX').innerHTML = t().hPX(sgn(md('pelX'))); $('hPY').innerHTML = t().hPY(sgn(md('pelY')));
+      $('hHX').innerHTML = t().hHX(sgn(md('hdX'))); $('hHZ').innerHTML = t().hHZ(sgn(md('hdZ')));
+      const sv = Math.round(f / (N - 1) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
+    }
+    // ── 시간 그래프 (세 칸: 두 발 사이 · 골반 · 머리), 프로 실선 · 일반 점선 ──
+    const cg = $('cvG'), gx = cg.getContext('2d'); let GW = 0, GH = 0; const PADL = 34, PADR = 10;
+    function gsize() { const r = cg.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); GW = r.width; GH = r.height; cg.width = Math.round(GW * dpr); cg.height = Math.round(GH * dpr); gx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    const X = i => PADL + (GW - PADL - PADR) * i / (N - 1);
+    function chart() {
+      if (!D || !GW) return; gx.clearRect(0, 0, GW, GH);
+      const top = 22, gap = 24, bot = 24, h = (GH - top - 2 * gap - bot) / 3, p1 = [top, top + h], p2 = [top + h + gap, top + 2 * h + gap], p3 = [top + 2 * h + 2 * gap, top + 3 * h + 2 * gap];
+      const e = D.ev, shade = [[e.ADDR, e.TOP, 'rgba(160,170,200,.08)'], [e.TOP, e.IMP, 'rgba(255,190,40,.16)'], [e.IMP, e.FIN, 'rgba(76,201,240,.12)']];
+      for (const [a, b, c] of shade) { gx.fillStyle = c; gx.fillRect(X(a), p1[0], X(b) - X(a), p3[1] - p1[0]); }
+      gx.font = '500 10.5px Pretendard, sans-serif'; gx.textAlign = 'center'; gx.fillStyle = 'rgba(220,230,248,.8)';
+      [[e.ADDR, e.TOP, 1], [e.TOP, e.IMP, 2], [e.IMP, e.FIN, 3]].forEach(([a, b, k]) => { const w = X(b) - X(a), s = t().phase[k]; if (gx.measureText(s).width < w - 4) gx.fillText(s, (X(a) + X(b)) / 2, top - 7); });
+      function panel(pp, series, lo, hi, step, ttl) {
+        const Y = v => pp[1] - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (pp[1] - pp[0]);
+        gx.strokeStyle = 'rgba(255,255,255,.08)'; gx.lineWidth = 1; gx.fillStyle = 'rgba(200,212,236,.65)'; gx.textAlign = 'right'; gx.font = '400 10px Pretendard, sans-serif';
+        for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const y = Y(v); gx.beginPath(); gx.moveTo(PADL, y); gx.lineTo(GW - PADR, y); gx.stroke(); gx.fillText(Math.round(v), PADL - 4, y + 3.5); }
+        if (lo < 0 && hi > 0) { gx.strokeStyle = 'rgba(255,255,255,.3)'; gx.beginPath(); gx.moveTo(PADL, Y(0)); gx.lineTo(GW - PADR, Y(0)); gx.stroke(); }
+        for (const [k, col] of series) {
+          const sel = D.G.pro[k]; gx.fillStyle = col; gx.globalAlpha = .13; gx.beginPath();
+          for (let i = 0; i < N; i++) { const y = Y(sel[2][i]); i ? gx.lineTo(X(i), y) : gx.moveTo(X(i), y); }
+          for (let i = N - 1; i >= 0; i--) gx.lineTo(X(i), Y(sel[0][i])); gx.closePath(); gx.fill(); gx.globalAlpha = 1;
+          const am = k === 'pelX' ? [['am', D.G.am.pelX[1]]] : [];
+          for (const [g, q] of am.concat([['pro', sel[1]]])) { gx.strokeStyle = col; gx.lineWidth = g === 'pro' ? 2.2 : 1.6; gx.globalAlpha = g === 'pro' ? 1 : .8; gx.setLineDash(g === 'am' ? [5, 3] : []);
+            gx.beginPath(); for (let i = 0; i < N; i++) { const y = Y(q[i]); i ? gx.lineTo(X(i), y) : gx.moveTo(X(i), y); } gx.stroke(); gx.setLineDash([]); gx.globalAlpha = 1; }
+        }
+        gx.textAlign = 'left'; gx.fillStyle = 'rgba(230,238,252,.9)'; gx.font = '600 11px Pretendard, sans-serif'; gx.fillText(ttl, PADL + 4, pp[0] + 12);
+      }
+      panel(p1, [['fr', CC]], 0, 120, 20, t().gF);
+      panel(p2, [['pelX', XC], ['pelY', PC]], -15, 25, 5, t().gP);
+      panel(p3, [['hdX', XC], ['hdZ', HC]], -20, 15, 5, t().gH);
+      gx.strokeStyle = 'rgba(255,255,255,.35)'; gx.lineWidth = 1; gx.font = '400 10px Pretendard, sans-serif'; gx.fillStyle = 'rgba(200,212,236,.75)'; gx.textAlign = 'center';
+      for (const kk of ['TOP', 'IMP', 'FIN']) { const x = X(e[kk]); gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(x, p1[0]); gx.lineTo(x, p3[1]); gx.stroke(); gx.setLineDash([]); }
+      for (let s = -1.2; s <= 0.81; s += 0.4) { const i = (s - D.t0) * D.fps; if (i < 0 || i > N - 1) continue; gx.fillText((s > 0.001 ? '+' : '') + (Math.abs(s) < 1e-6 ? '0' : s.toFixed(1)) + (Math.abs(s - 0.8) < 1e-6 ? ' ' + t().t : ''), X(i), GH - 8); }
+      const x = X(f); gx.strokeStyle = CC; gx.lineWidth = 1.6; gx.beginPath(); gx.moveTo(x, p1[0] - 2); gx.lineTo(x, p3[1] + 2); gx.stroke();
+    }
+    let gDrag = false;
+    const gSet = ev => { const r = cg.getBoundingClientRect(); const i = (ev.clientX - r.left - PADL) / (GW - PADL - PADR) * (N - 1); stop(); f = Math.max(0, Math.min(N - 1, i)); key = null; seg('segKey'); draw(); };
+    cg.addEventListener('pointerdown', ev => { if (!D) return; gDrag = true; cg.setPointerCapture(ev.pointerId); gSet(ev); });
+    cg.addEventListener('pointermove', ev => { if (gDrag) gSet(ev); });
+    cg.addEventListener('pointerup', () => gDrag = false); cg.addEventListener('pointercancel', () => gDrag = false);
+    function facts() { $('facts').innerHTML = t().facts(D.stats).map(([b, s]) => `<div class="fc"><b>${b}</b>${s}</div>`).join(''); }
+    const fmtC = (x, d) => d === 's' ? sgn(x) : d === 's1' ? sgn(x, 1) : x.toFixed(d);
+    function table() {
+      const s = D.stats;
+      $('cmp').innerHTML = `<thead><tr>${t().cmpH.map(h_ => `<th>${h_}</th>`).join('')}</tr></thead><tbody>` + t().cmpR.map(([k, lab, u, d]) =>
+        `<tr><td>${lab}</td><td class="on"><b>${fmtC(s[k].pro, d)}</b>${u}</td><td>${fmtC(s[k].proR[0], d)} ~ ${fmtC(s[k].proR[1], d)}</td><td>${k === 'pelXT' ? `<b>${fmtC(s[k].am, d)}</b>${u}` : '—'}</td></tr>`).join('') + '</tbody>';
+    }
+    function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
+    function seg(id) {
+      const S = {
+        segCam: ['front', 'back', 'top'].map(k => [t().cam[k], cam === k && !free, () => { cam = k; free = false; yawOff = 0; pitch = camPitch(k); dist = camDist(k); seg('segCam'); draw(); }]),
+        segSpeed: [.1, .25, 1].map(v => [t().speed[v], speed === v, () => { speed = v; seg('segSpeed'); if (playing) { wall0 = performance.now(); f0 = f; } }]),
+        segKey: KEYS.map(k => [t().keys[k], key === k && !playing, () => setKey(k)]),
+      }[id];
+      const el = $(id); el.innerHTML = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.innerText = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+    }
+    function play() { if (f >= N - 1.01) f = 0; playing = true; wall0 = performance.now(); f0 = f; $('btnPlay').textContent = t().pause; seg('segKey'); requestAnimationFrame(loop); }
+    function stop() { playing = false; $('btnPlay').textContent = t().play; }
+    function loop(now) {
+      if (!playing) return;
+      f = f0 + (now - wall0) / 1000 * speed * D.fps;
+      if (f >= N - 1) { f = N - 1; draw(); stop(); setTimeout(() => { if (!playing) { f = 0; play(); } }, 1200); return; }
+      draw(); requestAnimationFrame(loop);
+    }
+    $('btnPlay').onclick = () => playing ? stop() : play();
+    $('btnPersp').onclick = () => { persp = !persp; for (const g of [G, GF, GB]) g.V.ORTHO = !persp; $('btnPersp').setAttribute('aria-pressed', persp); draw(); };
+    function setAlpha() { $('cvB').style.opacity = $('alpha').value / 100; } setAlpha(); $('alpha').oninput = setAlpha;
+    $('scrub').oninput = e => { stop(); f = (+e.target.value / 1000) * (N - 1); key = null; seg('segKey'); draw(); };
+    const PT = new Map(); let drag = null, pinch = 0;
+    const toFree = () => { if (free) return; freeYaw = camYaw(); free = true; seg('segCam'); };
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PT.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: yawOff, pitch, moved: false }; else { const [a, b] = [...PT.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag = null; } });
+    cv.addEventListener('pointermove', e => { if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
+      if (PT.size >= 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.max(1.6, Math.min(10, dist * pinch / d)); pinch = d; draw(); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved) { if (Math.hypot(dx, dy) <= 10) return; drag.moved = true; toFree(); }
+      yawOff = drag.yaw - dx * .01; pitch = Math.max(-.3, Math.min(TOPP, drag.pitch + dy * .006)); draw(); });
+    const up = e => { if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId); if (PT.size === 0) { if (drag && !drag.moved) (playing ? stop() : play()); drag = null; pinch = 0; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { PT.delete(e.pointerId); drag = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.6, Math.min(10, dist * (e.deltaY > 0 ? 1.1 : .9))); draw(); }, { passive: false });
+    addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? stop() : play(); } });
+    function legends() {
+      $('legend').innerHTML = t().legend.map(([c, s]) => `<span><i style="border-color:${c}"></i>${s}</span>`).join('');
+      $('legend2').innerHTML = t().legend2.map(([c, s, d]) => `<span><i class="${d}" style="border-color:${c}"></i>${s}</span>`).join('');
+    }
+    function texts() {
+      document.documentElement.lang = lang; document.title = t().title + ' · ' + t().tab + ' | JHS Motion Lab';
+      $('tTitle').textContent = t().title; $('hTip').textContent = t().tip; $('btnPersp').textContent = t().persp; $('tAlpha').textContent = t().alpha;
+      $('tChart').textContent = t().chart; $('tCmp').textContent = t().cmp; legends();
+      $('btnPlay').textContent = playing ? t().pause : t().play;
+      LabUI.mark(lang);
+      if (D) { $('tLead').innerHTML = t().lead(D.stats, D); $('tNote').innerHTML = `${t().note(D)}<br>${t().credit}`; ['segCam', 'segSpeed', 'segKey'].forEach(seg); facts(); $('tHalf').textContent = t().half(D.stats); table(); draw(); }
+      else $('tNote').innerHTML = t().credit;
+    }
+    LabUI.onLang(l => { lang = l; texts(); });
+    addEventListener('resize', () => { G.size(); GF.size(); GB.size(); gsize(); draw(); });
+    texts();
+    fetch(document.getElementById('preD').href).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+      D = m; Q = m.G.pro; N = Q.body.length;
+      G.size(); GF.size(); GB.size(); gsize(); texts();
+      const q = new URLSearchParams(location.search);
+      if (['front', 'back', 'top'].includes(q.get('cam'))) { cam = q.get('cam'); pitch = camPitch(cam); dist = camDist(cam); seg('segCam'); }
+      setKey(KEYS.includes(q.get('key')) ? q.get('key') : 'TOP');
+      if (q.get('f')) { f = Math.max(0, Math.min(N - 1, +q.get('f'))); key = null; seg('segKey'); draw(); }   // 확인용: 장 번호
+    }).catch(e => { $('tLead').textContent = (lang === 'en' ? 'Could not load the data: ' : '자료를 못 불러왔습니다: ') + e.message; });
+  })();
+  </script>
+</body>
+</html>

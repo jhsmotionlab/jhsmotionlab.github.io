@@ -58,7 +58,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=5d9e73f44e13"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 6px"><div class="lab-seg" id="segGrp" role="group"></div></div>
@@ -83,9 +83,9 @@
   </main>
 
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/js/body_style.js?v=cc87ecf24dc6"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script src="/shared/js/type_colors.js?v=852b79c6569d"></script>
-  <script src="/shared/lab/lab3d.js?v=ff89079b90c4"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
@@ -173,7 +173,7 @@
     // 12-20 사용자: 궤적 = 곡선 (Catmull-Rom 스플라인, 점 사이 6 토막) — 점을 직선으로 잇던 꺾임 없앰
     const crP = (P, x) => { const n = P.length, k = Math.max(0, Math.min(n - 2, Math.floor(x))), u = Math.max(0, Math.min(1, x - k)), at = i => P[Math.max(0, Math.min(n - 1, i))];
       const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2), u2 = u * u, u3 = u2 * u;
-      return p1.map((v, c) => .5 * (2 * v + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * v + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * v - 3 * p2[c] + p3[c]) * u3)); };
+      return Lab3D.crc(p0, p1, p2, p3, u); };
     function path(P, i0, i1, col, w, dash, alpha) {
       if (i1 <= i0) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath();
       const SUB = 6; let first = true;

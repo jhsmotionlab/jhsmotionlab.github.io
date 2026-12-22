@@ -62,6 +62,7 @@
   }
   /* 머리 가운데 (3D) */
   function headPos(F, u) {
+    if (F.head) return F.head;   // 12-22 자료에 머리 자리가 있으면 그대로 (골프 무게중심: 센서 허리점이 가슴 중간이라 규칙 머리가 크게 흔들림)
     const sh = mul(add(F[6], F[10]), .5), hp = F[14] || mul(add(F[2], F[3]), .5);
     const d = sub(sh, hp), l = Math.hypot(...d) || 1; return add(sh, mul(d, S.HEAD_UP * (u || 1) / l));
   }
@@ -87,6 +88,25 @@
     else { const an = Math.atan2(dy, dx), f = Math.acos((r0 - r1) / d);
       ctx.arc(j1[0], j1[1], r1, an - f, an + f); ctx.arc(j0[0], j0[1], r0, an + f, an - f + 2 * Math.PI); ctx.closePath(); }
   }
+  /* 12-22 팔다리 앞뒤 (사용자 '몸통에 가려져야 하는데 몸 앞에'): 마디 a–b 를 n 토막으로 나눠 토막 가운데가 몸통 축 (골반 가운데–허리–어깨 가운데) 의
+     가장 가까운 점보다 카메라에 가까우면 앞 → 이웃한 같은 판정끼리 묶어 [{ k0, k1, front }] (k = a 에서 b 쪽 비율)
+     depth(p) = 깊이 (클수록 멂) · 대부분 한 묶음 [0, 1] 이라 예전처럼 한 번에 그려짐, 골프 피니시 뒷위팔처럼 머리 뒤로 넘어가는 마디만 나뉨 */
+  function axisNear(F, m) {
+    const hm = mul(add(F[2], F[3]), .5), sm = mul(add(F[6], F[10]), .5), sp = F[14] || mul(add(hm, sm), .5);
+    let q = hm, bd = Infinity;
+    for (const [u, v] of [[hm, sp], [sp, sm]]) { const uv = sub(v, u), t = Math.min(1, Math.max(0, dot(sub(m, u), uv) / (dot(uv, uv) || 1))), c = add(u, mul(uv, t)), d = Math.hypot(...sub(m, c)); if (d < bd) { bd = d; q = c; } }
+    return q;
+  }
+  function limbRuns(F, a, b, depth, n) {
+    n = n || 3; const runs = [], fl = [];
+    for (let i = 0; i < n; i++) { const m = add(F[a], mul(sub(F[b], F[a]), (i + .5) / n)); fl.push(depth(m) < depth(axisNear(F, m))); }
+    // 12-22 사용자 '어깨가 계속 나오네': 어깨에 붙은 토막은 옆 토막 판정을 따름 (어깨 근처는 몸통 축과 깊이가 비슷해 혼자 앞으로 나와 혹처럼 보임)
+    if (n > 1) { if (a === 6 || a === 10) fl[0] = fl[1]; if (b === 6 || b === 10) fl[n - 1] = fl[n - 2]; }
+    for (let i = 0; i < n; i++) { const last = runs[runs.length - 1];
+      if (last && last.front === fl[i]) last.k1 = (i + 1) / n; else runs.push({ k0: i / n, k1: (i + 1) / n, front: fl[i] }); }
+    return runs;
+  }
+  S.axisNear = axisNear; S.limbRuns = limbRuns;
   S.torsoPolys = torsoPolys; S.headPos = headPos; S.headBehind = headBehind; S.mix = mix; S.conePath = conePath; S.hull = hull;
   window.BodyStyle = S;
 })();
