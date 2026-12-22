@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>골프 랩 · 팔·궤적 | JHS Motion Lab</title>
-  <link id="preD" rel="preload" href="/shared/lab/path_golf.json?v=20261222a" as="fetch" crossorigin>
+  <link id="preD" rel="preload" href="/shared/lab/path_golf.json?v=20261222b" as="fetch" crossorigin>
   <meta name="description" content="치킨윙 · 수평 스윙 — 임팩트 뒤 앞팔이 언제 접히는지 (투어 프로 · 센서 옷 프로·일반), 임팩트 때 헤드가 어디로 지나가는지 (투어 프로 스윙 3D)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -40,6 +40,7 @@
     .cmp-wrap { margin: 14px 0 0; overflow-x: auto; }
     table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--v3-mut); }
     table.cmp th, table.cmp td { padding: 6px 3px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--v3-line); }
+    .cw-h { margin: 4px 0 10px; padding: 10px 12px; border-left: 3px solid #ffa24c; background: rgba(255,162,76,.08); border-radius: 6px; font-size: 14px; line-height: 1.55; color: var(--v3-tx); }
     table.cmp th { font-weight: 600; font-size: 11.5px; } table.cmp td:first-child, table.cmp th:first-child { text-align: left; }
     table.cmp td b { color: var(--v3-tx); font-weight: 600; font-size: 13px; }
   </style>
@@ -77,6 +78,8 @@
       <canvas class="chart" id="cvG" aria-label="앞팔꿈치 각 그래프"></canvas>
       <div class="g-legend" id="legend2"></div>
       <div class="cmp-wrap"><div class="sec-ttl" id="tCmp" style="margin-top:4px"></div><table class="cmp" id="cmp"></table></div>
+      <div class="cmp-wrap"><div class="sec-ttl" id="tCw" style="margin-top:14px"></div><p class="cw-h" id="tCwH"></p><table class="cmp" id="cwO"></table><table class="cmp" id="cwR" style="margin-top:10px"></table></div>
+      <p class="lab-note" id="tCwN"></p>
       <p class="lab-note" id="tNote"></p>
     </section>
   </main>
@@ -113,6 +116,12 @@
         cmp: '앞팔꿈치 각 가운데값 [범위]', cmpH: ['', '투어 프로', '센서 프로', '센서 일반'],
         cmpR: [['el0', '임팩트'], ['el50', '임팩트 뒤 0.05 초'], ['el100', '임팩트 뒤 0.1 초'], ['el150', '임팩트 뒤 0.15 초']],
         note: D => `투어 프로 = 공개 영상으로 다시 만든 투어 프로 ${D.nP} 명의 스윙 3D (한 명에 한 스윙, 드라이버 6 · 아이언 2). 3D 몸 = 대표 프로 한 명 (무게중심 페이지와 같은 사람), 채 = 두 시점에서 찍은 채끝 점으로 정한 채 방향을 두 손 가운데에 붙임. 센서 = MultiSenseGolf 의 티칭 프로 ${D.nSP} 명 · 일반 골퍼 ${D.nA} 명 (센서 옷, 아이언, 사람마다 가운데값, 센서 틀린 사람 뺌). 앞팔꿈치 = 앞어깨–앞팔꿈치–앞손목 각. 헤드 진행 방향 = 임팩트 앞뒤 장 사이 헤드 이동이 수평에서 기운 각 (어택 앵글과 비슷한 값), 헤드 면 = 탑 → 임팩트 헤드 점들에 맞춘 평면, 손 = 두 손목 가운데. 키 ${D.H.toFixed(2)} m 로 맞춤.`,
+        cw: { t: '치킨윙 — 정리', h: (o, r) => `<b>치킨윙은 거리 손해가 있다</b> — 임팩트 때 앞팔이 이미 굽어 있는 사람일수록 채가 느리고 공이 덜 나갔습니다 (센서 ${r.n} 명 · 채 속도 ρ ${r.club.r.toFixed(2)} · 캐리 ρ ${r.carry.r.toFixed(2)}, 일반끼리도 비슷). 임팩트 뒤에 접히는 건 프로도 같습니다.`, oH: ['투어 프로 8 명 (임팩트 기준)', '가운데'],
+          o: o => [['앞팔이 가장 펴진 때', `${sgn(o.elMax)} ms`], ['앞팔 5° 접힘', `${sgn(o.el5)} ms`], ['앞팔 10° 접힘', `${sgn(o.el10)} ms`],
+            ['어깨 회전 속도 최고', `${sgn(o.shPeak)} ms`], ['어깨 회전 속도가 절반으로', `${sgn(o.shHalf)} ms`], ['임팩트 뒤 0.1 초 동안 어깨가 더 돈 각', `${o.sh100}° <small>[${o.sh100r[0]}–${o.sh100r[1]}]</small>`]],
+          rH: ['임팩트 앞팔꿈치가 펴진 사람일수록', '센서 21 명', '일반 13 명만'],
+          r: [['club', '채 속도'], ['carry', '캐리'], ['smash', '정타 (공 속도 ÷ 채 속도)'], ['face_sd', '페이스 각 흩어짐'], ['hla_sd', '출발 방향 흩어짐']],
+          n: (o, r) => `공은 임팩트 뒤 1000 분의 1 초도 안 돼 채에서 떠나서, 임팩트 뒤에 접히는 모양은 공에 영향이 없습니다. 투어 프로도 임팩트 ${sgn(o.el5)} ms 무렵부터 앞팔을 접는데, 이때 어깨는 아직 빨리 돌고 있습니다 (${o.armFirst} / ${o.n} 명 모두 어깨 회전이 느려지기 전에 접힘). '회전이 멈춰서 접힌다' 는 순서는 프로에게서 보이지 않았습니다. 문제가 될 수 있는 쪽은 <b>임팩트 전부터 굽은 경우</b>입니다 — 그런 사람일수록 채가 느리고 공이 덜 나갔고, 일반끼리만 봐도 비슷했습니다. 정타와는 관계가 없었고, 방향 흩어짐은 프로·일반 차이가 섞여 일반끼리는 약했습니다. ρ = 사람마다 가운데값의 순위 상관 (+ = 펴진 사람일수록 큼, 흩어짐은 − 가 덜 흩어짐). 센서 ${r.n} 명 ${r.nSw} 스윙 (아이언) · 같은 사람 안에서는 측정 잡음이 커서 사람 사이만 봤습니다. 사람 수가 적어 우연이 섞일 수 있고, 관계는 원인을 말하지 않습니다. 투어 프로 시간은 슬로 영상 가정이라 순서만 봅니다.` },
         credit: '센서 자료: <a href="https://doi.org/10.7910/DVN/LCCLLW" target="_blank" rel="noopener">MultiSenseGolf</a> (Oh 외, Harvard Dataverse, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>) · 투어 프로 = 공개 영상으로 다시 만든 3D 추정' },
       en: { title: 'Golf Lab', tab: 'Arms & path',
         lead: (s, D) => `Two things lessons keep repeating — <b>chicken wing</b> and <b>swing it level</b>. Even the ${D.nP} tour pros start folding the lead arm about 0.1 s after impact (<b>${R(s.el100.tour.md)}°</b>, 180° = straight). Amateurs measured with a sensor suit were already at <b>${R(s.el0.am.md)}°</b> at impact. Is a chicken wing an arm that bends, or one that folds too early? And the club head travels on a plane tilted <b>${R(s.headPlane.md)}°</b> from the ground, yet at impact it moves <b>${sgn(s.headDirI.md)}°</b> — almost level. Where do 'hit down' and 'swing level' part ways?`,
@@ -134,6 +143,12 @@
         cmp: 'Lead elbow median [range]', cmpH: ['', 'Tour pros', 'Sensor pros', 'Sensor amateurs'],
         cmpR: [['el0', 'Impact'], ['el50', 'Impact + 0.05 s'], ['el100', 'Impact + 0.1 s'], ['el150', 'Impact + 0.15 s']],
         note: D => `Tour pros = 3D swings of ${D.nP} tour pros rebuilt from public video (one swing each, 6 driver · 2 iron). 3D body = one representative pro (the same as on the center-of-mass page); club = shaft direction from club-end points marked in two views, attached at the center of the hands. Sensor = ${D.nSP} teaching pros and ${D.nA} amateurs from MultiSenseGolf (sensor suit, irons, per-person median, faulty sensors left out). Lead elbow = lead shoulder–elbow–wrist angle. Head direction = tilt from horizontal of the head travel between the frames around impact (close to attack angle); head plane = plane fitted to the head points top → impact; hands = midpoint of the wrists. Scaled to ${D.H.toFixed(2)} m.`,
+        cw: { t: 'Chicken wing — summary', h: (o, r) => `<b>A chicken wing costs distance</b> — golfers whose lead arm was already bent at impact swung slower and carried the ball shorter (${r.n} sensor golfers · club speed ρ ${r.club.r.toFixed(2)} · carry ρ ${r.carry.r.toFixed(2)}, similar among amateurs alone). Folding after impact is the same in pros.`, oH: ['8 tour pros (from impact)', 'Median'],
+          o: o => [['Lead arm straightest', `${sgn(o.elMax)} ms`], ['Lead arm folded 5°', `${sgn(o.el5)} ms`], ['Lead arm folded 10°', `${sgn(o.el10)} ms`],
+            ['Peak shoulder turn speed', `${sgn(o.shPeak)} ms`], ['Shoulder turn speed down to half', `${sgn(o.shHalf)} ms`], ['Extra shoulder turn in 0.1 s after impact', `${o.sh100}° <small>[${o.sh100r[0]}–${o.sh100r[1]}]</small>`]],
+          rH: ['Straighter lead elbow at impact →', '21 sensor golfers', '13 amateurs only'],
+          r: [['club', 'Club speed'], ['carry', 'Carry'], ['smash', 'Strike (ball ÷ club speed)'], ['face_sd', 'Face angle spread'], ['hla_sd', 'Start direction spread']],
+          n: (o, r) => `The ball leaves the club less than a thousandth of a second after impact, so how the arm folds afterwards cannot affect it. Tour pros also start folding the lead arm about ${sgn(o.el5)} ms after impact, while the shoulders are still turning fast (all ${o.armFirst} of ${o.n} folded before the shoulder turn slowed down), so "it folds because the turn stops" did not show up in pros. What may matter is an arm that is <b>already bent before impact</b> — those golfers swung slower and carried the ball shorter, and the same held among amateurs alone. There was no link with strike quality, and the direction spread mostly reflected the pro/amateur gap, weak among amateurs alone. ρ = rank correlation of per-person medians (+ = larger for straighter arms; for spread, − = tighter). ${r.n} sensor golfers, ${r.nSw} swings (irons); only between-person differences, because within-person measurement noise is large. Few people, so chance may be mixed in, and a correlation does not show cause. Tour pro timing is assumed from slow-motion video, so only the order is used.` },
         credit: 'Sensor data: <a href="https://doi.org/10.7910/DVN/LCCLLW" target="_blank" rel="noopener">MultiSenseGolf</a> (Oh et al., Harvard Dataverse, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>) · tour pros = 3D estimated from public video' } };
     const t = () => T[lang];
     const OR = { ortho: false };
@@ -249,6 +264,13 @@
       $('cmp').innerHTML = `<thead><tr>${t().cmpH.map(h_ => `<th>${h_}</th>`).join('')}</tr></thead><tbody>` + t().cmpR.map(([k, lab]) =>
         `<tr><td>${lab}</td>${['tour', 'sp', 'am'].map(g => `<td><b>${R(s[k][g].md)}</b>° <small>[${R(s[k][g].r[0])}–${R(s[k][g].r[1])}]</small></td>`).join('')}</tr>`).join('') + '</tbody>';
     }
+    function cwTable() {
+      const c = t().cw, o = D.stats.cw.order, r = D.stats.cw.rel, rr = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`;
+      $('tCw').textContent = c.t; $('tCwH').innerHTML = c.h(o, r);
+      $('cwO').innerHTML = `<thead><tr>${c.oH.map(h_ => `<th>${h_}</th>`).join('')}</tr></thead><tbody>` + c.o(o).map(([a, v]) => `<tr><td>${a}</td><td><b>${v}</b></td></tr>`).join('') + '</tbody>';
+      $('cwR').innerHTML = `<thead><tr>${c.rH.map(h_ => `<th>${h_}</th>`).join('')}</tr></thead><tbody>` + c.r.map(([k, a]) => `<tr><td>${a}</td><td><b>ρ ${rr(r[k].r)}</b></td><td>ρ ${rr(r[k].ra)}</td></tr>`).join('') + '</tbody>';
+      $('tCwN').innerHTML = c.n(o, r);
+    }
     function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
     function seg(id) {
       const S = {
@@ -294,7 +316,7 @@
       $('tChart').textContent = t().chart; $('tCmp').textContent = t().cmp; legends();
       $('btnPlay').textContent = playing ? t().pause : t().play;
       LabUI.mark(lang);
-      if (D) { $('tLead').innerHTML = t().lead(D.stats, D); $('tNote').innerHTML = `${t().note(D)}<br>${t().credit}`; ['segCam', 'segSpeed', 'segKey'].forEach(seg); facts(); $('tHalf').textContent = t().half(D.stats); table(); draw(); }
+      if (D) { $('tLead').innerHTML = t().lead(D.stats, D); $('tNote').innerHTML = `${t().note(D)}<br>${t().credit}`; ['segCam', 'segSpeed', 'segKey'].forEach(seg); facts(); $('tHalf').textContent = t().half(D.stats); table(); cwTable(); draw(); }
       else $('tNote').innerHTML = t().credit;
     }
     LabUI.onLang(l => { lang = l; texts(); });
