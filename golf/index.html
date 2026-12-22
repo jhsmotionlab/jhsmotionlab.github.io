@@ -60,7 +60,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=8a566c24cb96"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -140,6 +140,7 @@
         let xc = sub(F[LS], F[RS]); xc = nrm(sub(xc, mul(zc, dot(xc, zc)))); let fw = crs(xc, zc);
         const wm = mul(add(F[8], F[12]), .5); if (dot(sub(wm, sh), fw) < 0) fw = mul(fw, -1); FW0 = nrm([fw[0], fw[1], 0]); }
       U = sub(D.X[0][5], D.X[0][0]); U[2] = 0; U = nrm(U);   // 두 발 선 (뒷발 → 앞발) = 타깃 쪽
+      { const q = [U[1], -U[0], 0]; FW0 = dot(q, FW0) < 0 ? mul(q, -1) : q; }   // 12-22 정면 = 두 발 선에 딱 직각 (몸통 앞 방향은 앞굽힘·옆 기울기에 끌려 아이언 3 이 15° 비스듬 → 앞굽힘이 옆 기울기로 보였음), 손 쪽만 몸통에서
       const s = D.X.reduce((a, F) => add(a, hipM(F)), [0, 0, 0]); BODY = [s[0] / N, s[1] / N, .95];
     }
     function lo() { return rng === 'down' ? K.TOP : 0; } function hi() { return rng === 'down' ? K.IMP : N - 1; }   // 12-12 사용자: 탑→임팩트 = 임팩트에서 끝 (재생바 끝 = 임팩트)

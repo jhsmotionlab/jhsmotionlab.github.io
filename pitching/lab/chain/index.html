@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>랩 · 가속 순서 | JHS Motion Lab</title>
-  <meta name="description" content="몸 아래에서 끝으로 회전 속도가 넘어가는 순서와 굽히고 펴는 시점 — 공개 동작 자료 (피칭 OBP · 골프 MultiSenseGolf)">
+  <meta name="description" content="몸 아래에서 끝으로 회전 속도가 넘어가는 순서와 굽히고 펴는 시점 — 공개 동작 자료 (피칭 OBP)">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
   <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
   <script>
-  window.LAB_SPORT = (location.pathname.match(/^\/(pitching|golf)\//) || [, 'pitching'])[1];
+  window.LAB_SPORT = 'pitching';   // 12-23 골프 가속 순서 뺌 (센서 옷 MultiSenseGolf 자료 못 믿음)
   document.write('<link rel="stylesheet" href="' + { pitching: '/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
   </script>
-  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/chain_${LAB_SPORT}.json?v=20261218h`); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
+  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/chain_${LAB_SPORT}.json?v=20261222h`); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
   <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
   <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
@@ -77,7 +77,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=8a566c24cb96"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar"><div class="lab-seg" id="segGrp" role="group"></div></div>
@@ -129,21 +129,12 @@
         grp: { fast: ['구속 위 1/3', 'Fastest third'], slow: ['아래 1/3', 'Slowest third'], all: ['전체', 'All'] },
         gv: g => sp1(mph(g.mph)),
       },
-      golf: {
-        badge: 'golf', w: [['w_pel', C.pel, '골반 회전', 'Pelvis rotation', 't_pel', 'v_pel'], ['w_sh', C.tr, '어깨선 회전', 'Shoulder-line rotation', 't_sh', 'v_sh'],
-                           ['w_arm', C.mid, '앞팔 회전', 'Lead-arm rotation', 't_arm', 'v_arm'], ['hand', C.end, '손 속도', 'Hand speed', 't_hand', 'v_hand']],
-        a: [['elb', C.mid, '앞팔꿈치 굽힘', 'Lead elbow flexion'], ['knee', C.knee, '앞무릎 굽힘', 'Lead knee flexion']],
-        ev: [['t_top', '탑', 'Top'], [0, '임팩트', 'Impact']], zero: ['임팩트', 'impact'],
-        grp: { fast: ['채 속도 위 1/3', 'Fastest third'], slow: ['아래 1/3', 'Slowest third'], all: ['전체', 'All'] },
-        gv: g => sp1(mps(g.club)),
-      },
     }[SP];
     const T = {
       ko: {
         title: { pitching: '피칭 랩', golf: '골프 랩' }[SP], page: '가속 순서',
         lead: {
           pitching: d => `회전 운동에서 끝이 가장 빨라지려면, 몸 아래쪽이 먼저 돌고 팔은 굽혔다가 알맞은 때 펴야 한다고들 합니다. <b>투수 ${d.n_pitcher} 명 · ${d.n_pitch} 구</b> (OBP 마커 3D) 로 부위마다 가장 빨리 도는 순간과 굽히고 펴는 시점을 <b>릴리스 기준</b>으로 나란히 놓았습니다.`,
-          golf: d => `골프는 몸이 도는 원운동과 채가 손 둘레로 도는 원운동, 두 개가 이어집니다. <b>${d.n_person} 명 · ${d.n_swing} 스윙</b> (MultiSenseGolf 센서 3D, 아이언) 으로 몸 쪽 순서를 <b>임팩트 기준</b>으로 보고, 아래에서는 측정한 팔 움직임에 채를 달아 두 원운동의 타이밍을 시험했습니다.`,
         },
         hW: '각속도 — 각자 최고 = 1', sW: z => `가로 = ${z} 기준 ms · 점 = 가장 빠른 순간`, hA: '굽힘 각도', sA: z => `0° = 다 펴짐 · 가로 = ${z} 기준 ms`,
         th: ['부위', '최고 순간', '최고값', '빠른 · 느린 1/3', '구속 관계 ρ'], thG: ['부위', '최고 순간', '최고값', '빠른 · 느린 1/3', '채 속도 관계 ρ'],
@@ -154,25 +145,10 @@
             `팔꿈치는 착지 뒤 더 굽었다가 (가장 굽음 ${Math.round(t.elb_max.med)}°, ${f0(t.t_elb_bend.med)} ms) 몸통이 가장 빠를 무렵부터 펴져 릴리스 때 ${Math.round(t.elb_br.med)}° 남음.`,
             `앞무릎은 착지 뒤 ${Math.round(t.knee_ext.med)}° 정도 펴짐 (가장 굽음 ${f0(t.t_knee_bend.med)} ms).`,
             `구속 위 1/3 (${sp1(mph(g.fast.mph))}) 과 아래 1/3 (${mph(g.slow.mph).toFixed(1)}) 의 최고 순간 차이는 몇 ms — 훈련된 투수 사이에서 순서는 거의 같음 (시점 ↔ 구속 |ρ| ≤ ${Math.max(...['t_pel', 't_tr', 't_elb', 't_ir'].map(k => Math.abs(t[k].rho))).toFixed(2)}).`]; },
-          golf: d => { const t = d.table, g = d.groups; return [
-            `가장 빠른 순간: 골반 <b>${f0(t.t_pel.med)}</b> · 어깨선 <b>${f0(t.t_sh.med)}</b> → 앞팔 <b>${f0(t.t_arm.med)}</b> · 손 <b>${f0(t.t_hand.med)} ms</b>. 몸 두 마디가 거의 같이 최고에 닿고, 그다음 팔.`,
-            `채 속도 위 1/3 (${sp1(mps(g.fast.club))}) 은 어깨선 최고가 ${f0(g.fast.ev.t_sh)} ms, 아래 1/3 (${mps(g.slow.club).toFixed(1)}) 은 ${f0(g.slow.ev.t_sh)} ms — 느린 쪽은 어깨가 임팩트 가까이까지 가속.`,
-            `채 속도와 가장 크게 같이 가는 것은 앞팔 최고 각속도 (ρ ${t.v_arm.rho.toFixed(2)}) · 손 최고 속도 (${t.v_hand.rho.toFixed(2)}). 순간의 앞뒤 (시점) 는 약함 (|ρ| ≤ ${Math.max(...['t_pel', 't_sh', 't_arm', 't_hand'].map(k => Math.abs(t[k].rho))).toFixed(2)}).`,
-            `앞팔꿈치는 임팩트 때 프로 ${Math.round(t.elb_imp.pro)}° · 일반 ${Math.round(t.elb_imp.am)}° 굽음 (ρ ${t.elb_imp.rho.toFixed(2)}).`]; },
         },
         q: { pitching: '순서가 이렇게 일정하다면, 같은 순서 안에서 구속 차이는 어디서 생길까요?', golf: '몸 두 마디가 같이 도는 골프에서, 순서보다 중요한 것은 무엇일까요?' },
-        hM: '두 원운동 모델 — 채를 언제 풀면 가장 빠를까', sM: d => `측정한 손·앞어깨 움직임을 스윙 면에 놓고, 채 (길이 ${d.club.L} m · ${d.club.m} kg) 를 손에 핀으로 겁니다. 탑의 코킹 90° 를 잡고 있다가 '풀기 시각' 부터 손목 힘 0 — 채는 저절로 풀립니다.`,
-        hR: '풀기 시각에 따른 헤드 속도 (가장 빠른 = 1)', hP: '모델 헤드 속도 ↔ 실제 채 속도 (사람마다 가운데값)',
-        lgR: [['pro', '프로·티칭'], ['am', '일반']], lgP: [['pro', '프로·티칭'], ['am', '일반']],
-        factsM: d => { const r = d.release, P = d.persons, rho = spear(P.map(p => p.pred), P.map(p => p.club)), rh = spear(P.map(p => p.hand), P.map(p => p.club));
-          const at = (arr, ms) => arr[r.t_ms.indexOf(ms)]; return [
-          `모델 예측 ↔ 실제 채 속도 <b>ρ ${rho.toFixed(2)}</b> (손 속도만으로는 ${rh.toFixed(2)}) — 사람 사이 순위를 꽤 맞힘. 단 예측값은 실제보다 약 ${Math.round(100 * (median(P.map(p => p.pred)) / median(P.map(p => p.club)) - 1))} % 큼 (단순한 채·손목).`,
-          `임팩트 약 120 ms 전까지는 언제 풀어도 헤드 차이가 몇 % (프로 ${at(r.pro, -300).toFixed(2)}–${Math.max(...r.pro).toFixed(2)}). 그보다 늦으면 급히 떨어짐: −80 ms ${at(r.pro, -80).toFixed(2)} · −40 ms ${at(r.pro, -40).toFixed(2)}.`,
-          `이 모델 안에서는 '언제 푸느냐' 의 여유가 넓고, 너무 늦게 잡고 있는 쪽이 손해가 큼.`]; },
-        qM: '채가 저절로 풀리는 여유가 이렇게 넓다면, 실제 스윙에서 타이밍이 어렵게 느껴지는 건 어디서 올까요?',
         limits: {
           pitching: d => `<b>읽을 때</b><ul><li>OBP = 고교~프로 훈련된 투수 (일반인 없음). 구속 관계 ρ = 투수 ${d.n_pitcher} 명 평균끼리 순위 상관 — 같이 가는 정도이지 원인은 아님.</li><li>어깨 내회전 = 마커로 계산한 위팔 축 둘레 아래팔 회전 (근사) · 20 Hz 저역 거름 · 곡선 = 무리의 가운데값.</li></ul><b>출처</b><ul><li>Driveline OpenBiomechanics Project (CC BY-NC-SA 4.0) — 이 페이지의 가공 자료도 같은 라이선스.</li></ul>`,
-          golf: d => `<b>읽을 때</b><ul><li>관성 센서 옷 (약 70 Hz → 200 Hz 보간) · 아이언 · 오른손. 손 끝 자료 없음 (손목 + 8 cm). 같은 사람 안 스윙끼리 비교는 측정 흔들림이 커서 안 씀 → ρ = ${d.n_person} 명 가운데값끼리 순위 상관 (원인 아님).</li><li>채는 자료에 없음 → 모델 채: 길이 ${d.club.L} m · ${d.club.m} kg · 손에서 무게중심 ${d.club.d} m · 탑 코킹 90° · 풀면 손목 힘 0 · 앞으로 40° 넘게 못 꺾임 · 스윙 면 2D. 실제 손목은 힘을 씀 — 모델은 '저절로 풀릴 때' 기준.</li></ul><b>출처</b><ul><li>MultiSenseGolf — Oh et al., Harvard Dataverse doi:10.7910/DVN/LCCLLW (CC0 1.0)</li></ul>`,
         },
         err: '자료를 못 불러왔습니다: ',
       },
@@ -180,7 +156,6 @@
         title: { pitching: 'Pitching Lab', golf: 'Golf Lab' }[SP], page: 'Kinetic chain',
         lead: {
           pitching: d => `For the end of a rotating chain to be fastest, the lower body is said to turn first and the arm to bend, then straighten at the right moment. Using <b>${d.n_pitcher} pitchers · ${d.n_pitch} pitches</b> (OBP marker 3D), each segment's peak rotation and the bend/straighten timing are lined up <b>relative to release</b>.`,
-          golf: d => `A golf swing links two circular motions: the body turning and the club turning around the hands. Using <b>${d.n_person} golfers · ${d.n_swing} swings</b> (MultiSenseGolf sensor 3D, irons), the body sequence is shown <b>relative to impact</b>; below, a club is attached to the measured arm motion to test the timing of the two circles.`,
         },
         hW: 'Angular velocity — each peak = 1', sW: z => `x = ms from ${z} · dot = peak`, hA: 'Flexion angles', sA: z => `0° = straight · x = ms from ${z}`,
         th: ['Segment', 'Peak time', 'Peak', 'Fast · slow third', 'Speed ρ'], thG: ['Segment', 'Peak time', 'Peak', 'Fast · slow third', 'Club speed ρ'],
@@ -191,25 +166,10 @@
             `The elbow bends further after foot plant (max ${Math.round(t.elb_max.med)}° at ${f0(t.t_elb_bend.med)} ms), then straightens from about the trunk peak, ${Math.round(t.elb_br.med)}° left at release.`,
             `The lead knee straightens about ${Math.round(t.knee_ext.med)}° after foot plant.`,
             `Fastest third (${sp1(mph(g.fast.mph))}) vs slowest (${mph(g.slow.mph).toFixed(1)}): peak times differ by only a few ms — among trained pitchers the order is almost the same.`]; },
-          golf: d => { const t = d.table, g = d.groups; return [
-            `Peaks: pelvis <b>${f0(t.t_pel.med)}</b> · shoulder line <b>${f0(t.t_sh.med)}</b> → lead arm <b>${f0(t.t_arm.med)}</b> · hands <b>${f0(t.t_hand.med)} ms</b>. The two body segments peak almost together, then the arm.`,
-            `Fastest third (${sp1(mps(g.fast.club))}): shoulder peak ${f0(g.fast.ev.t_sh)} ms; slowest (${mps(g.slow.club).toFixed(1)}): ${f0(g.slow.ev.t_sh)} ms — the slower group keeps accelerating the shoulders close to impact.`,
-            `Club speed goes most with peak lead-arm angular velocity (ρ ${t.v_arm.rho.toFixed(2)}) and peak hand speed (${t.v_hand.rho.toFixed(2)}); peak timing is weak.`,
-            `Lead elbow at impact: pros ${Math.round(t.elb_imp.pro)}° · amateurs ${Math.round(t.elb_imp.am)}° bent (ρ ${t.elb_imp.rho.toFixed(2)}).`]; },
         },
         q: { pitching: 'If the order is this consistent, where does the speed difference come from?', golf: 'When the two body segments turn together, what matters more than the order?' },
-        hM: 'Two-circle model — when should the club release?', sM: d => `The measured hand and lead-shoulder motion is placed on the swing plane and a club (${d.club.L} m · ${d.club.m} kg) is pinned at the hands. The 90° wrist cock at the top is held until the 'release time', then the wrist torque is zero — the club releases by itself.`,
-        hR: 'Head speed by release time (best = 1)', hP: 'Model head speed ↔ measured club speed (per golfer median)',
-        lgR: [['pro', 'Pros & coaches'], ['am', 'Amateurs']], lgP: [['pro', 'Pros & coaches'], ['am', 'Amateurs']],
-        factsM: d => { const r = d.release, P = d.persons, rho = spear(P.map(p => p.pred), P.map(p => p.club)), rh = spear(P.map(p => p.hand), P.map(p => p.club));
-          const at = (arr, ms) => arr[r.t_ms.indexOf(ms)]; return [
-          `Model ↔ measured club speed <b>ρ ${rho.toFixed(2)}</b> (hand speed alone ${rh.toFixed(2)}) — it ranks golfers well, though the model reads about ${Math.round(100 * (median(P.map(p => p.pred)) / median(P.map(p => p.club)) - 1))} % high (simple club and wrist).`,
-          `Releasing any time up to about 120 ms before impact changes head speed by only a few %; later than that it drops fast: −80 ms ${at(r.pro, -80).toFixed(2)} · −40 ms ${at(r.pro, -40).toFixed(2)}.`,
-          `In this model the release window is wide, and holding too long costs the most.`]; },
-        qM: 'If the club has this much room to release by itself, where does the feeling that timing is hard come from?',
         limits: {
           pitching: d => `<b>Reading notes</b><ul><li>OBP = trained pitchers (high school to pro), no beginners. ρ = rank correlation between ${d.n_pitcher} pitcher means — association, not cause.</li><li>Shoulder internal rotation = forearm rotation about the upper-arm axis from markers (approx.) · 20 Hz low-pass · curves = group medians.</li></ul><b>Source</b><ul><li>Driveline OpenBiomechanics Project (CC BY-NC-SA 4.0) — derived data on this page under the same license.</li></ul>`,
-          golf: d => `<b>Reading notes</b><ul><li>Inertial sensor suit (~70 Hz → 200 Hz) · irons · right-handed. No hand-tip data (wrist + 8 cm). Swing-to-swing comparison within a golfer is not used (sensor noise) → ρ = rank correlation between ${d.n_person} golfer medians (not cause).</li><li>No club in the data → model club: ${d.club.L} m · ${d.club.m} kg · centre of mass ${d.club.d} m from hands · 90° cock at the top · zero wrist torque after release · max 40° forward bend · 2D swing plane. Real wrists do apply torque — the model is the 'free release' case.</li></ul><b>Source</b><ul><li>MultiSenseGolf — Oh et al., Harvard Dataverse doi:10.7910/DVN/LCCLLW (CC0 1.0)</li></ul>`,
         },
         err: 'Could not load the data: ',
       },
@@ -290,7 +250,7 @@
         const sc = top ? Math.min(v.W, v.H) * .68 / (2 * FIG.r) : Math.min(v.W * .68 / (2 * FIG.r), v.H * .6 / (FIG.z + .1));   // 12-19 여백 더   // 1 m 당 픽셀 (몸 전체가 들어오게)
         v.dist = Math.min(v.W, v.H) / sc; g.setCam(); g.ctx.clearRect(0, 0, v.W, v.H); }
       GF.drawFloor([FIG.c[0], FIG.c[1], 0], Math.ceil(FIG.r * 2) / 2 + .5, [1, 0, 0]);
-      const F = poseNow(); GB.drawBody(F, TB);
+      const F = poseNow(); if (F[15]) F.head = F[15]; GB.drawBody(F, TB);   /* 12-22 골프 머리 = 자료 머리 방향 (16 번째 점) */
       const ctx = GS.ctx, mid = (a, b) => a.map((v, k) => (v + b[k]) / 2);
       ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
       for (const [a, b] of SK) GS.line(F[a], F[b]);
@@ -370,7 +330,7 @@
     LabUI.onLang(l => { lang = l; texts(); });
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 80); });
     texts();
-    fetch(`/shared/lab/chain_${SP}.json?v=20261218h`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { D = d; texts(); })
+    fetch(`/shared/lab/chain_${SP}.json?v=20261222h`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { D = d; texts(); })
       .catch(e => { $('tLead').textContent = t().err + e.message; console.error(e); });
   })();
   </script>

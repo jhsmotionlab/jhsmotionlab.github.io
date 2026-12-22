@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>골프 랩 · 무게중심 | JHS Motion Lab</title>
-  <link id="preD" rel="preload" href="/shared/lab/com_golf.json?v=20261222g" as="fetch" crossorigin>
-  <meta name="description" content="체중이동 · 배치기 · 머리 고정 — 투어 프로 8 명 스윙 3D 의 무게중심·골반·머리, 백스윙 골반 밀림은 일반 골퍼 13 명 (센서 옷) 과 비교">
+  <link id="preD" rel="preload" href="/shared/lab/com_golf.json?v=20261223a" as="fetch" crossorigin>
+  <meta name="description" content="체중이동 · 배치기 · 머리 고정 — 투어 프로 8 명 스윙 3D 의 무게중심·골반·머리">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
   <style>
     /* 12-22 골프 랩 '무게중심' (/golf/lab/com) — 배팅 무게중심 페이지 틀, 관심사 조사의 체중이동 · 배치기 · 머리 고정을 한 페이지로
-       프로 = 투어 프로 8 명 영상 3D (연동 모델 1 과 같은 스윙) · 일반 = MultiSenseGolf 13 명 (센서 옷, CC0) 은 탑 골반 옆만 (센서 상체·임팩트 골반은 투어와 안 맞음)
+       프로 = 투어 프로 8 명 영상 3D (12-23 센서 옷 일반 골퍼 비교 뺌 — 센서 자료 상체·골반 이동 못 믿음)
        무게중심 = 15 관절 + 머리 + de Leva 몸 부위 무게 어림 · build_com_golf.py (연구 01_research/golf_swing_science/com_1222) */
     .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
     .lab-tabs { display: flex; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--v3-line); overflow-x: auto; scrollbar-width: none; }
@@ -60,7 +60,7 @@
   </header>
 
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=8a566c24cb96"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segCam" role="group"></div><button type="button" class="g-btn sub" id="btnPersp" aria-pressed="true"></button></div>
@@ -96,7 +96,7 @@
     const R = v => Math.round(v), A = v => Math.abs(v);
     const T = {
       ko: { title: '골프 랩', tab: '무게중심',
-        lead: (s, D) => `레슨에서 자주 듣는 세 가지 — <b>체중이동 · 배치기 · 머리 고정</b> — 을 투어 프로 ${D.nP} 명의 스윙 3D 에서 봅니다. 백스윙 탑에서 프로의 골반은 거의 제자리 (<b>${sgn(s.pelXT.pro)} cm</b>) 였고, 센서 옷으로 잰 일반 골퍼 ${D.nA} 명은 타깃 반대로 <b>${A(s.pelXT.am).toFixed(0)} cm</b> 밀렸습니다. 임팩트 때 프로의 골반은 타깃 쪽으로 <b>${R(s.pelXI.pro)} cm</b> 나갔는데 머리는 거의 그대로 — 그 사이를 몸통이 뒤로 기울어 메웁니다. 머리는 고정일까요, 아니면 남아 있는 걸까요?`,
+        lead: (s, D) => `레슨에서 자주 듣는 세 가지 — <b>체중이동 · 배치기 · 머리 고정</b> — 을 투어 프로 ${D.nP} 명의 스윙 3D 에서 봅니다. 백스윙 탑에서 프로의 골반은 거의 제자리 (<b>${sgn(s.pelXT.pro)} cm</b>) 였습니다. 임팩트 때 프로의 골반은 타깃 쪽으로 <b>${R(s.pelXI.pro)} cm</b> 나갔는데 머리는 거의 그대로 — 그 사이를 몸통이 뒤로 기울어 메웁니다. 머리는 고정일까요, 아니면 남아 있는 걸까요?`,
         cam: { front: '정면', back: '후방', top: '위' }, play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' }, persp: '원근', alpha: '몸 진하기',
         keys: { ADDR: '어드레스', TOP: '탑', IMP: '임팩트', FIN: '피니시' },
         phase: ['', '백스윙', '다운스윙', '팔로스루', ''],
@@ -104,23 +104,23 @@
         ruler: ['뒷발', '앞발'], tip: '끌기 = 돌리기 · 휠·두 손가락 = 확대 · 탭 = 재생/멈춤',
         legend: [[CC, '무게중심 · 지나온 길'], [PC, '골반 가운데 (빈 원 = 어드레스 자리)'], [HC, '머리 (빈 원 = 어드레스 자리)']],
         facts: s => [[`${R(s.frA.pro)} → ${R(s.frT.pro)} → ${R(s.frI.pro)} %`, `무게중심 자리 어드레스 → 탑 → 임팩트 (어드레스 뒷발 0 % · 앞발 100 %) · 피니시 ${R(s.frF.pro)} %`],
-          [`${sgn(s.pelXT.pro)} <small>vs</small> ${sgn(s.pelXT.am)} <small>cm</small>`, `탑 때 골반 옆 이동 (− = 타깃 반대) 프로 vs 일반 — 프로 ${s.pelXT.proR[0]}~${s.pelXT.proR[1]} cm 안, 일반은 골반째 밀림 (스웨이)`],
+          [`${sgn(s.pelXT.pro)} <small>cm</small>`, `탑 때 골반 옆 이동 (− = 타깃 반대) — 프로마다 ${s.pelXT.proR[0]}~${s.pelXT.proR[1]} cm, 거의 제자리`],
           [`${sgn(s.hdXT.pro)} <small>cm</small>`, `탑 때 머리 옆 이동 — 프로마다 ${sgn(s.hdXT.proR[0])}~${sgn(s.hdXT.proR[1])} cm, 크게 뒤로 가지 않음`],
           [`${sgn(s.pelXI.pro)} <small>cm</small>`, `임팩트 때 골반 옆 이동 — 타깃 쪽으로 (프로마다 ${R(s.pelXI.proR[0])}~${R(s.pelXI.proR[1])} cm)`],
           [`${sgn(s.hdXI.pro)} <small>→</small> ${sgn(s.hdXF.pro)} <small>cm</small>`, `머리 옆 이동 임팩트 → 피니시 — 임팩트까지 제자리, 그 뒤 몸과 함께 타깃 쪽으로 (8 명 모두 ${R(s.hdXF.proR[0])}~${R(s.hdXF.proR[1])} cm, 그래도 앞발목보다 ${A(s.hdLeadF.pro).toFixed(0)} cm 뒤)`],
           [`${sgn(s.tiltI.pro)}°`, `임팩트 때 몸통 옆 기울기 변화 (골반→어깨, − = 타깃 반대로 기욺) · 프로마다 ${R(s.tiltI.proR[0])}~${R(s.tiltI.proR[1])}°`],
           [`${sgn(s.pelYI.pro)} <small>cm</small>`, `임팩트 때 골반 공 쪽 이동 (배치기 = +) — 8 명 모두 오히려 뒤로 (${R(s.pelYI.proR[0])}~${R(s.pelYI.proR[1])} cm)`],
           [`${sgn(s.hdZI.pro, 1)} <small>cm</small>`, `임팩트 때 머리 높이 (어드레스 기준) — 모두 낮아짐 (${s.hdZI.proR[0]}~${s.hdZI.proR[1]} cm)`]],
-        half: s => `일반 골퍼는 센서 옷 자료 (아이언) 라서 프로와 같은 잣대로 비교할 수 있는 값만 넣었습니다: 탑 골반 옆은 센서로 잰 티칭 프로 (−2 cm) 와 투어 프로가 맞아 비교했고, 상체·머리·임팩트 골반·공 쪽 골반은 센서 프로와 투어 프로가 서로 달라 비교하지 않았습니다. 프로 ${8} 명은 드라이버 6 · 아이언 2 스윙입니다.`,
-        chart: '임팩트 기준 시간 그래프 (프로 가운데값 · 띠 = 가운데 절반 · 점선 = 일반 골반 옆)', gF: '무게중심 두 발 사이 (%)', gP: '골반 이동 (cm, 어드레스 기준)', gH: '머리 이동 (cm, 어드레스 기준)', t: '초',
-        legend2: [[CC, '두 발 사이', ''], [XC, '옆 (+ = 타깃 쪽)', ''], [PC, '골반 공 쪽', ''], [HC, '머리 위아래', ''], [XC, '일반 골반 옆', 'dash']],
-        cmp: '프로 가운데값 (8 명 범위) · 일반', cmpH: ['', '프로', '8 명 범위', '일반'],
+        half: s => `프로 8 명은 드라이버 6 · 아이언 2 스윙입니다.`,
+        chart: '임팩트 기준 시간 그래프 (프로 가운데값 · 띠 = 가운데 절반)', gF: '무게중심 두 발 사이 (%)', gP: '골반 이동 (cm, 어드레스 기준)', gH: '머리 이동 (cm, 어드레스 기준)', t: '초',
+        legend2: [[CC, '두 발 사이', ''], [XC, '옆 (+ = 타깃 쪽)', ''], [PC, '골반 공 쪽', ''], [HC, '머리 위아래', '']],
+        cmp: '프로 가운데값 (8 명 범위)', cmpH: ['', '프로', '8 명 범위'],
         cmpR: [['frT', '탑 때 두 발 사이', ' %', 0], ['frI', '임팩트 때 두 발 사이', ' %', 0], ['pelXT', '탑 때 골반 옆', ' cm', 's'], ['pelXI', '임팩트 때 골반 옆', ' cm', 's'], ['pelYI', '임팩트 때 골반 공 쪽', ' cm', 's'],
           ['hdXT', '탑 때 머리 옆', ' cm', 's'], ['hdXI', '임팩트 때 머리 옆', ' cm', 's'], ['hdXF', '피니시 때 머리 옆', ' cm', 's'], ['hdZI', '임팩트 때 머리 위아래', ' cm', 's1'], ['tiltI', '임팩트 때 몸통 옆 기울기', '°', 's']],
-        note: D => `프로 = 공개 영상으로 다시 만든 투어 프로 ${D.nP} 명의 스윙 3D (한 명에 한 스윙, 드라이버 6 · 아이언 2 — 연동 모델 1 과 같은 스윙). 무게중심 = 관절 위치와 몸 부위 무게 비율 (de Leva 1996) 로 어림, 클럽 무게는 뺌. 두 발 사이 % = 어드레스 때 뒷발목 (0 %) 과 앞발목 (100 %) 사이. 골반 = 두 엉덩이 관절 가운데, 머리 = 머리 가운데, 몸통 옆 기울기 = 골반→어깨 가운데 선이 수직에서 타깃 쪽으로 기운 각의 어드레스 대비 변화. 3D 몸 = 대표 프로 한 명 (곡선이 ${D.nP} 명 가운데값에 가장 가까운 사람 — 평균 몸은 피니시 팔 모양이 사람마다 달라 어색해짐), 곡선·숫자 = ${D.nP} 명 가운데값 (그림의 표시와 1–4 쯤 다를 수 있음), 키 ${D.H.toFixed(2)} m 로 맞춤, 어드레스·탑·임팩트·피니시 시각을 맞춤 (피니시 = 손이 가장 높은 곳에 거의 닿을 때). 일반 = MultiSenseGolf 의 일반 골퍼 ${D.nA} 명 (센서 옷, ${D.nSwA} 스윙, 센서 틀린 사람 뺌), 원자료에 골반 이동이 없어 발이 땅에 붙어 있다고 보고 되살림.`,
-        credit: '일반 골퍼 자료: <a href="https://doi.org/10.7910/DVN/LCCLLW" target="_blank" rel="noopener">MultiSenseGolf</a> (Oh 외, Harvard Dataverse, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>) · 프로 = 공개 영상으로 다시 만든 3D 추정' },
+        note: D => `프로 = 공개 영상으로 다시 만든 투어 프로 ${D.nP} 명의 스윙 3D (한 명에 한 스윙, 드라이버 6 · 아이언 2). 무게중심 = 관절 위치와 몸 부위 무게 비율 (de Leva 1996) 로 어림, 클럽 무게는 뺌. 두 발 사이 % = 어드레스 때 뒷발목 (0 %) 과 앞발목 (100 %) 사이. 골반 = 두 엉덩이 관절 가운데, 머리 = 머리 가운데, 몸통 옆 기울기 = 골반→어깨 가운데 선이 수직에서 타깃 쪽으로 기운 각의 어드레스 대비 변화. 3D 몸 = 대표 프로 한 명 (곡선이 ${D.nP} 명 가운데값에 가장 가까운 사람 — 평균 몸은 피니시 팔 모양이 사람마다 달라 어색해짐), 곡선·숫자 = ${D.nP} 명 가운데값 (그림의 표시와 1–4 쯤 다를 수 있음), 키 ${D.H.toFixed(2)} m 로 맞춤, 어드레스·탑·임팩트·피니시 시각을 맞춤 (피니시 = 손이 가장 높은 곳에 거의 닿을 때).`,
+        credit: '프로 = 공개 영상으로 다시 만든 3D 추정' },
       en: { title: 'Golf Lab', tab: 'Center of mass',
-        lead: (s, D) => `Three things lessons keep repeating — <b>weight shift, early extension, keep your head still</b> — seen in 3D swings of ${D.nP} tour pros. At the top of the backswing the pros' pelvis stayed almost in place (<b>${sgn(s.pelXT.pro)} cm</b>), while ${D.nA} amateurs measured with a sensor suit slid <b>${A(s.pelXT.am).toFixed(0)} cm</b> away from the target. At impact the pros' pelvis had moved <b>${R(s.pelXI.pro)} cm</b> toward the target while the head stayed nearly put — the trunk tilting back fills the gap. Is the head held still, or simply left behind?`,
+        lead: (s, D) => `Three things lessons keep repeating — <b>weight shift, early extension, keep your head still</b> — seen in 3D swings of ${D.nP} tour pros. At the top of the backswing the pros' pelvis stayed almost in place (<b>${sgn(s.pelXT.pro)} cm</b>). At impact the pros' pelvis had moved <b>${R(s.pelXI.pro)} cm</b> toward the target while the head stayed nearly put — the trunk tilting back fills the gap. Is the head held still, or simply left behind?`,
         cam: { front: 'Face-on', back: 'Down-the-line', top: 'Top' }, play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' }, persp: 'Perspective', alpha: 'Body opacity',
         keys: { ADDR: 'Address', TOP: 'Top', IMP: 'Impact', FIN: 'Finish' },
         phase: ['', 'Backswing', 'Downswing', 'Follow-through', ''],
@@ -128,21 +128,21 @@
         ruler: ['Trail foot', 'Lead foot'], tip: 'Drag = rotate · wheel / pinch = zoom · tap = play/pause',
         legend: [[CC, 'Center of mass · path'], [PC, 'Pelvis center (hollow = address spot)'], [HC, 'Head (hollow = address spot)']],
         facts: s => [[`${R(s.frA.pro)} → ${R(s.frT.pro)} → ${R(s.frI.pro)} %`, `Center of mass at address → top → impact (address trail ankle 0 % · lead ankle 100 %) · finish ${R(s.frF.pro)} %`],
-          [`${sgn(s.pelXT.pro)} <small>vs</small> ${sgn(s.pelXT.am)} <small>cm</small>`, `Pelvis side shift at the top (− = away from target), pros vs amateurs — pros within ${s.pelXT.proR[0]} to ${s.pelXT.proR[1]} cm, amateurs slide the pelvis back (sway)`],
+          [`${sgn(s.pelXT.pro)} <small>cm</small>`, `Pelvis side shift at the top (− = away from target) — ${s.pelXT.proR[0]} to ${s.pelXT.proR[1]} cm across pros, nearly in place`],
           [`${sgn(s.hdXT.pro)} <small>cm</small>`, `Head side shift at the top — ${sgn(s.hdXT.proR[0])} to ${sgn(s.hdXT.proR[1])} cm across pros, no big move back`],
           [`${sgn(s.pelXI.pro)} <small>cm</small>`, `Pelvis side shift at impact — toward the target (${R(s.pelXI.proR[0])} to ${R(s.pelXI.proR[1])} cm across pros)`],
           [`${sgn(s.hdXI.pro)} <small>→</small> ${sgn(s.hdXF.pro)} <small>cm</small>`, `Head side shift impact → finish — in place until impact, then it goes toward the target with the body (all 8: ${R(s.hdXF.proR[0])} to ${R(s.hdXF.proR[1])} cm, still ${A(s.hdLeadF.pro).toFixed(0)} cm behind the lead ankle)`],
           [`${sgn(s.tiltI.pro)}°`, `Change in trunk side tilt at impact (pelvis → shoulders, − = tilted away from target) · ${R(s.tiltI.proR[0])} to ${R(s.tiltI.proR[1])}° across pros`],
           [`${sgn(s.pelYI.pro)} <small>cm</small>`, `Pelvis toward the ball at impact (early extension = +) — all 8 actually moved back (${R(s.pelYI.proR[0])} to ${R(s.pelYI.proR[1])} cm)`],
           [`${sgn(s.hdZI.pro, 1)} <small>cm</small>`, `Head height at impact (from address) — lower for all (${s.hdZI.proR[0]} to ${s.hdZI.proR[1]} cm)`]],
-        half: s => `The amateurs come from sensor-suit data (irons), so only values that can be measured the same way are compared: pelvis side shift at the top matched between sensor-measured teaching pros (−2 cm) and the tour pros, so it is compared; upper body, head, impact pelvis and pelvis-to-ball differed between sensor pros and tour pros, so they are not. The 8 pros are 6 driver and 2 iron swings.`,
-        chart: 'Time from impact (pro median · band = middle half · dashed = amateur pelvis side)', gF: 'Center of mass between feet (%)', gP: 'Pelvis movement (cm, from address)', gH: 'Head movement (cm, from address)', t: 's',
-        legend2: [[CC, 'Between feet', ''], [XC, 'Side (+ = toward target)', ''], [PC, 'Pelvis to ball', ''], [HC, 'Head up/down', ''], [XC, 'Amateur pelvis side', 'dash']],
-        cmp: 'Pro median (range of 8) · amateurs', cmpH: ['', 'Pros', 'Range of 8', 'Amateurs'],
+        half: s => `The 8 pros are 6 driver and 2 iron swings.`,
+        chart: 'Time from impact (pro median · band = middle half)', gF: 'Center of mass between feet (%)', gP: 'Pelvis movement (cm, from address)', gH: 'Head movement (cm, from address)', t: 's',
+        legend2: [[CC, 'Between feet', ''], [XC, 'Side (+ = toward target)', ''], [PC, 'Pelvis to ball', ''], [HC, 'Head up/down', '']],
+        cmp: 'Pro median (range of 8)', cmpH: ['', 'Pros', 'Range of 8'],
         cmpR: [['frT', 'Between feet at top', ' %', 0], ['frI', 'Between feet at impact', ' %', 0], ['pelXT', 'Pelvis side at top', ' cm', 's'], ['pelXI', 'Pelvis side at impact', ' cm', 's'], ['pelYI', 'Pelvis to ball at impact', ' cm', 's'],
           ['hdXT', 'Head side at top', ' cm', 's'], ['hdXI', 'Head side at impact', ' cm', 's'], ['hdXF', 'Head side at finish', ' cm', 's'], ['hdZI', 'Head up/down at impact', ' cm', 's1'], ['tiltI', 'Trunk side tilt at impact', '°', 's']],
-        note: D => `Pros = 3D swings of ${D.nP} tour pros rebuilt from public video (one swing each, 6 driver · 2 iron — the same swings as linked model 1). Center of mass = estimated from joint positions and segment mass ratios (de Leva 1996), club excluded. Between feet % = between the trail ankle (0 %) and lead ankle (100 %) at address. Pelvis = midpoint of the hip joints, head = head center, trunk side tilt = change from address in how far the pelvis → shoulder-center line leans toward the target from vertical. 3D body = one representative pro (the one whose curves are closest to the median of all ${D.nP} — an averaged body gives an unnatural finish because arm positions differ), curves and numbers = median of the ${D.nP} (may differ slightly from the markers in the drawing), scaled to ${D.H.toFixed(2)} m and aligned at address, top, impact and finish (finish = hands nearly at their highest). Amateurs = ${D.nA} amateur golfers from MultiSenseGolf (sensor suit, ${D.nSwA} swings, faulty sensors left out); the raw data has no pelvis travel, so it was rebuilt assuming the feet stay planted.`,
-        credit: 'Amateur data: <a href="https://doi.org/10.7910/DVN/LCCLLW" target="_blank" rel="noopener">MultiSenseGolf</a> (Oh et al., Harvard Dataverse, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a>) · pros = 3D estimated from public video' } };
+        note: D => `Pros = 3D swings of ${D.nP} tour pros rebuilt from public video (one swing each, 6 driver · 2 iron). Center of mass = estimated from joint positions and segment mass ratios (de Leva 1996), club excluded. Between feet % = between the trail ankle (0 %) and lead ankle (100 %) at address. Pelvis = midpoint of the hip joints, head = head center, trunk side tilt = change from address in how far the pelvis → shoulder-center line leans toward the target from vertical. 3D body = one representative pro (the one whose curves are closest to the median of all ${D.nP} — an averaged body gives an unnatural finish because arm positions differ), curves and numbers = median of the ${D.nP} (may differ slightly from the markers in the drawing), scaled to ${D.H.toFixed(2)} m and aligned at address, top, impact and finish (finish = hands nearly at their highest).`,
+        credit: 'Pros = 3D estimated from public video' } };
     const t = () => T[lang];
     const OR = { ortho: false };
     const cv = $('cv'), G = Lab3D.create(cv, OR), { ctx } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR);
@@ -206,7 +206,7 @@
       $('hHX').innerHTML = t().hHX(sgn(md('hdX'))); $('hHZ').innerHTML = t().hHZ(sgn(md('hdZ')));
       const sv = Math.round(f / (N - 1) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
     }
-    // ── 시간 그래프 (세 칸: 두 발 사이 · 골반 · 머리), 프로 실선 · 일반 점선 ──
+    // ── 시간 그래프 (세 칸: 두 발 사이 · 골반 · 머리), 프로 가운데값 실선 · 띠 ──
     const cg = $('cvG'), gx = cg.getContext('2d'); let GW = 0, GH = 0; const PADL = 34, PADR = 10;
     function gsize() { const r = cg.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); GW = r.width; GH = r.height; cg.width = Math.round(GW * dpr); cg.height = Math.round(GH * dpr); gx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     const X = i => PADL + (GW - PADL - PADR) * i / (N - 1);
@@ -226,8 +226,7 @@
           const sel = D.G.pro[k]; gx.fillStyle = col; gx.globalAlpha = .13; gx.beginPath();
           for (let i = 0; i < N; i++) { const y = Y(sel[2][i]); i ? gx.lineTo(X(i), y) : gx.moveTo(X(i), y); }
           for (let i = N - 1; i >= 0; i--) gx.lineTo(X(i), Y(sel[0][i])); gx.closePath(); gx.fill(); gx.globalAlpha = 1;
-          const am = k === 'pelX' ? [['am', D.G.am.pelX[1]]] : [];
-          for (const [g, q] of am.concat([['pro', sel[1]]])) { gx.strokeStyle = col; gx.lineWidth = g === 'pro' ? 2.2 : 1.6; gx.globalAlpha = g === 'pro' ? 1 : .8; gx.setLineDash(g === 'am' ? [5, 3] : []);
+          for (const [g, q] of [['pro', sel[1]]]) { gx.strokeStyle = col; gx.lineWidth = g === 'pro' ? 2.2 : 1.6; gx.globalAlpha = g === 'pro' ? 1 : .8; gx.setLineDash(g === 'am' ? [5, 3] : []);
             gx.beginPath(); for (let i = 0; i < N; i++) { const y = Y(q[i]); i ? gx.lineTo(X(i), y) : gx.moveTo(X(i), y); } gx.stroke(); gx.setLineDash([]); gx.globalAlpha = 1; }
         }
         gx.textAlign = 'left'; gx.fillStyle = 'rgba(230,238,252,.9)'; gx.font = '600 11px Pretendard, sans-serif'; gx.fillText(ttl, PADL + 4, pp[0] + 12);
@@ -250,7 +249,7 @@
     function table() {
       const s = D.stats;
       $('cmp').innerHTML = `<thead><tr>${t().cmpH.map(h_ => `<th>${h_}</th>`).join('')}</tr></thead><tbody>` + t().cmpR.map(([k, lab, u, d]) =>
-        `<tr><td>${lab}</td><td class="on"><b>${fmtC(s[k].pro, d)}</b>${u}</td><td>${fmtC(s[k].proR[0], d)} ~ ${fmtC(s[k].proR[1], d)}</td><td>${k === 'pelXT' ? `<b>${fmtC(s[k].am, d)}</b>${u}` : '—'}</td></tr>`).join('') + '</tbody>';
+        `<tr><td>${lab}</td><td class="on"><b>${fmtC(s[k].pro, d)}</b>${u}</td><td>${fmtC(s[k].proR[0], d)} ~ ${fmtC(s[k].proR[1], d)}</td></tr>`).join('') + '</tbody>';
     }
     function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
     function seg(id) {

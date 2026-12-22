@@ -1,65 +1,14 @@
-/* 12-19 랩 비교 (골프 /golf/lab/compare · 피칭 /pitching/lab/compare, 한 파일) — 연동 모델 슬라이더 지표 ↔ 속도 원자료
+/* 12-19 랩 비교 (피칭 /pitching/lab/compare · 12-23 골프는 뺌 — 센서 옷 자료 못 믿음) — 연동 모델 슬라이더 지표 ↔ 속도 원자료
    종목 = 주소 (LabUI.sport) → CFG[종목] 에 이름·문장·그룹·속도 단위만 다르고, 카드·산점도·표 그리기는 같음
-   자료: compare_golf.json (msg_compare.py, 그룹 pro·am, 함께 바뀌는 값 = 그룹마다) · compare_pitching.json (obp_compare.py, 그룹 fast·slow, 체중 뺀 r, 함께 바뀌는 값 = 하나) */
+   자료: compare_pitching.json (obp_compare.py, 그룹 fast·slow, 체중 뺀 r, 함께 바뀌는 값 = 하나) */
 (function () {
   const $ = id => document.getElementById(id);
-  const SP = LabUI.sport === 'pitching' ? 'pitching' : 'golf';
+  const SP = 'pitching';
   let lang = LabUI.lang();
   const r2 = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
 
   // ── 종목 설정 ──
   const CFG = {
-    golf: {
-      G: ['pro', 'am'], C: { pro: '#7cc4ff', am: '#ff9e8a' }, coSeg: true, showOk: true,
-      kmh: p => p.kmh,
-      // [단위, 한글, 영어] — 연동 모델 페이지 SL 과 같은 이름
-      LB: { flex: ['°', '앞 굽힘', 'Trunk flex'], arch: ['°', '허리 젖힘', 'Spine arch'], tilt: ['°', '옆 기울기', 'Side tilt'], srot: ['°', '어깨선 회전', 'Shoulder turn'],
-        prot: ['°', '골반선 회전', 'Hip turn'], lknee: ['°', '앞무릎 각', 'Lead knee'], rknee: ['°', '뒷무릎 각', 'Trail knee'], stride: ['cm', '스탠스 폭', 'Stance width'],
-        w2: ['cm', '뒷손목 높이', 'Trail wrist height'], abd: ['°', '뒷팔꿈치 높이', 'Trail elbow height'], hab: ['°', '뒷팔꿈치 앞뒤', 'Trail elbow fwd/back'],
-        back: ['s', '백스윙 시간', 'Backswing time'], down: ['s', '다운스윙 시간', 'Downswing time'], tempo: ['', '템포 (백 ÷ 다운)', 'Tempo (back ÷ down)'] },
-      EVN: { ko: { ADDR: '어드레스', TOP: '탑', IMP: '임팩트', FIN: '피니시', T: '시간' }, en: { ADDR: 'Address', TOP: 'Top', IMP: 'Impact', FIN: 'Finish', T: 'Timing' } },
-      // 등급 A·B 문장 (원자료 숫자에서) — 강요 말고 관찰로
-      SAY: {
-        'T.down': ['빠른 사람은 다운스윙(탑 → 임팩트)이 짧았습니다. 이 자료에서 클럽 속도와 가장 강하게 묶인 값입니다. 연동 모델에는 막대가 없고, 다른 값을 움직이면 함께 바뀝니다.', 'Faster swingers had shorter downswings (top → impact) — the strongest link to club speed here. The linked model has no slider for it; it changes along with the other values.'],
-        'ADDR.tilt': ['빠른 사람은 어드레스 때 몸통이 타깃 반대쪽으로 조금 기울어 있었습니다 (− = 뒤쪽).', 'Faster swingers set up with the trunk tilted slightly away from the target (− = trail side).'],
-        'TOP.tilt': ['빠른 사람은 탑에서 몸통 축이 앞어깨 쪽으로 더 기울어 있었습니다. 앞어깨가 더 내려간 모습입니다.', 'At the top, faster swingers had the trunk tilted more toward the lead shoulder — the lead shoulder sits lower.'],
-        'IMP.tilt': ['빠른 사람은 임팩트 때 몸통이 타깃 반대쪽으로 더 기울어 있었습니다 (− = 뒤쪽).', 'At impact, faster swingers had the trunk tilted more away from the target (− = trail side).'],
-        'TOP.srot': ['탑에서 어깨가 더 돌아간 사람이 빨랐습니다 (− = 타깃 반대로 돈 양). 다만 일반 골퍼 사이에서만이고, 프로 사이에서는 관계가 없습니다.', 'More shoulder turn at the top went with more speed (− = turned away) — among amateurs only, not among pros.'],
-        'IMP.prot': ['임팩트 때 골반이 더 열린 쪽이 빨랐습니다. 전체로는 약하고, 프로 사이에서는 오히려 반대입니다.', 'More open hips at impact went with more speed — weak overall, and reversed among pros.'],
-        'FIN.srot': ['피니시에서 어깨가 더 돌아간 쪽이 빨랐습니다. 약하고, 프로 사이에서는 반대입니다.', 'More shoulder turn at the finish went with more speed — weak, and reversed among pros.'],
-        'T.back': ['빠른 사람은 백스윙도 짧은 편이었습니다.', 'Faster swingers also tended to have shorter backswings.'] },
-      link: o => o.e === 'T' ? null : [`/golf/lab/model?g=am&key=${o.e}&pin=${o.e}.${o.k}:${Math.round(o.med.pro)}`, o.med.pro],
-      T: {
-        ko: { title: '골프 랩', page: '비교',
-          lead: D => `<b>연동 모델의 값을 원자료에 대 봤습니다.</b> 연동 모델 막대에 있는 값과 스윙 시간을 MultiSenseGolf 센서 스윙 ${D.people} 명 (프로 8 · 일반 13, ${D.n} 스윙) 에서 다시 재고, <b>클럽 속도가 빠른 사람에게 함께 나타난 값</b>을 골랐습니다. 카드마다 연동 모델이 그 값과 함께 바뀌는 몸 부위를 원자료와 같게 옮기는지도 적었습니다.`,
-          warn: () => '같은 사람의 스윙끼리는 어느 값도 클럽 속도와 관계가 없었습니다 (같은 사람 안 r ≈ 0). 그래서 아래는 <b>“빠른 사람의 스윙은 이렇다”</b>는 관찰이지 <b>“이것을 바꾸면 빨라진다”</b>는 근거는 아닙니다. 바꿔 보려면 연동 모델에서 그 값과 <b>함께 바뀌는 부위</b>까지 같이 보는 것이 좋습니다.',
-          leg: ['프로·티칭 (사람 가운데값)', '일반 (사람 가운데값)', '점선 = 전체 추세선'],
-          hA: '근거 A', sA: '두 그룹 같은 방향 · 전체 |r| ≥ 0.4', hB: '근거 B', sB: '전체 |r| ≥ 0.3 · 한 그룹만 같은 방향', hAll: '모든 값', sAll: '클럽 속도와의 관계가 큰 순서',
-          num: ['프로 가운데', '일반 가운데', 'r 전체 · 프로 · 일반'], within: '같은 사람 안 r', ok: '모델 재현 ✓',
-          co: (sd, u) => `이 값이 사람 사이 차이만큼 (1 SD = ${sd}${u}) 커질 때 함께 바뀌는 값 · 굵은 글씨 = 연동 모델, 옅은 글씨 = 원자료 스윙`,
-          coH: ['함께 바뀌는 값', '모델', '원자료'], grpB: { pro: '프로', am: '일반' },
-          link: v => `연동 모델: 일반 모델에 프로 값 ${v} 고정`,
-          axY: '클럽 속도', th: ['값', '등급', 'r 전체', 'r 프로', 'r 일반', 'r 같은 사람 안', '프로 가운데', '일반 가운데', '모델 재현'],
-          lim: { title: '제약사항', items: D => [`자료 = ${D.src} 관성 센서 옷 · 아이언 · 센서 방향이 틀린 ${D.bad.length} 명 (${D.bad.join(' · ')}) 뺌 · 모션캡처 마커가 아니라 몸 방향·길이 오차 있음`,
-            '클럽 속도 = 자료의 측정값 (사람 평균) · 다른 값 = 사람마다 스윙 가운데값 · 사람 수가 적어 (프로 8 · 일반 13) r 은 ±0.3 쯤 흔들릴 수 있음',
-            '연동 모델에는 클럽 속도 칸이 없음 → 모델 재현 = 각 값과 다운스윙 시간의 관계, 함께 바뀌는 값의 크기가 원자료 스윙과 0.2 (r) 안에서 같은가',
-            '회전 = 어드레스에서 돌아간 양 (+ = 타깃 쪽) · 옆 기울기 = 몸통 축이 어깨선 방향으로 기운 각 (+ = 앞어깨 쪽) · 허리 젖힘 + = 가슴이 뒤로',
-            '관계 = 함께 나타난 경향이지 원인이 아님 · 이벤트·처리 = 연동 모델과 같음'] } },
-        en: { title: 'Golf Lab', page: 'Compare',
-          lead: D => `<b>The linked model's values, checked against the raw data.</b> Each slider value and the swing timing were re-measured in ${D.people} MultiSenseGolf sensor golfers (8 pros · 13 amateurs, ${D.n} swings), and the values that <b>came with higher club speed</b> are listed. Each card also shows whether the linked model moves the other body parts the way the raw swings do.`,
-          warn: () => 'Within the same golfer, no value tracked club speed (within-golfer r ≈ 0). So these are observations — <b>“faster swingers look like this”</b> — not evidence that <b>“changing this makes you faster”</b>. If you try a change, look at what <b>moves along with it</b> in the linked model too.',
-          leg: ['Pros & coaches (golfer median)', 'Amateurs (golfer median)', 'dashed = overall trend'],
-          hA: 'Evidence A', sA: 'same direction in both groups · overall |r| ≥ 0.4', hB: 'Evidence B', sB: 'overall |r| ≥ 0.3 · one group only', hAll: 'All values', sAll: 'sorted by link to club speed',
-          num: ['Pro median', 'Amateur median', 'r all · pro · am'], within: 'within-golfer r', ok: 'model matches ✓',
-          co: (sd, u) => `When this value grows by one between-golfer SD (${sd}${u}), these change with it · bold = linked model, faint = raw swings`,
-          coH: ['Changes with it', 'Model', 'Raw'], grpB: { pro: 'Pros', am: 'Amateurs' },
-          link: v => `Linked model: amateur model at pro value ${v}`,
-          axY: 'Club speed', th: ['Value', 'Grade', 'r all', 'r pro', 'r am', 'r within', 'Pro median', 'Am median', 'Model'],
-          lim: { title: 'Limitations', items: D => [`Data = ${D.src}, inertial sensor suit · irons · ${D.bad.length} golfers with faulty sensors (${D.bad.join(' · ')}) removed · sensors, not mocap markers, so body direction and length carry error`,
-            'Club speed = measured value (golfer mean) · other values = each golfer\'s median swing · few golfers (8 pros · 13 amateurs), so r can move by about ±0.3',
-            'The linked model has no club-speed slot → “model matches” = each value\'s link to downswing time and the size of what changes with it agree with the raw swings within 0.2 (r)',
-            'Turns = amount turned from address (+ = toward target) · side tilt = trunk axis leaning along the shoulder line (+ = toward lead shoulder) · spine arch + = chest back',
-            'A link is a co-occurring tendency, not a cause · events and processing = same as the linked model'] } } } },
     pitching: {
       G: ['fast', 'slow'], C: { fast: '#7cc4ff', slow: '#ff9e8a' }, coSeg: false, showOk: false, kg: true,
       kmh: p => p.mph * 1.609,
@@ -149,7 +98,7 @@
     return g + '</svg>';
   }
   function coTable(o) {
-    if (!o.co) return '';
+    if (!o.co || S.noCo) return '';
     const L = (Array.isArray(o.co) ? o.co : o.co[coG]).slice(0, 4), u0 = unit(o.k);
     const sd = u0 === 'ms' ? (o.sd * 1000).toFixed(0) : (u0 === 's' || u0 === '') ? o.sd.toFixed(2) : o.sd.toFixed(1);
     const grp = S.coSeg ? ` · ${t().grpB[coG]}` : '';
@@ -192,7 +141,39 @@
         + G.map(g => `<td class="n" style="color:${C[g]}">${fmt(o.k, o.med[g])}</td>`).join('') + (S.showOk ? `<td>${okOf(o) ? '✓' : '–'}</td>` : '') + '</tr>';
     });
     $('tbl').innerHTML = tb;
+    relSec();
     $('limits').innerHTML = `<b>${t().lim.title}</b><ul>${t().lim.items(D).map(x => `<li>${x}</li>`).join('')}</ul>`;
+  }
+  // ── 12-22 지표 ↔ 결과 관계 (골프만, 자료 rel) ──
+  const cm = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' cm';
+  function relGet(R, k) {
+    if (k === 'o') return { txt: S.RT[lang].ord(R.o.armFirst, R.o.n) };
+    const a = k.split('.');
+    if (a[0] === 'c') { const o = D.metrics.find(m => m.e === a[1] && m.k === a[2]); return { r: o.r, ra: o.r_am }; }
+    if (a[0] === 'm') return { r: R.m[a[1]][a[2]], dag: true };
+    const v = a[0] === 'e' ? R.e[a[1]] : R.s[a[1]][a[2]]; return { r: v.r, ra: v.ra, star: v.pa < .05 };
+  }
+  function relSec() {
+    const el = $('rel'); if (!el) return;
+    if (!S.REL || !D || !D.rel) { el.innerHTML = ''; return; }
+    const R = D.rel, T = S.RT[lang], L = lang === 'en' ? 1 : 0, th = T.th(R);
+    const tx = x => typeof x === 'function' ? x(R) : x;
+    let h = `<h2 class="c-h" id="relH">${T.h} <small>${T.s}</small></h2><p class="lab-lead">${T.lead(R)}</p>`;
+    for (const G0 of S.REL) {
+      h += `<h3 class="r-g ${G0.g}">${T.grp[G0.g]}</h3><div class="c-wrap"><table class="c-tbl r-tbl"><tr><th>${th[0]}</th><th>${th[1]}</th><th class="n">${th[2]}</th><th class="n">${th[3]}</th></tr>`;
+      for (const it of G0.items) {
+        const nt = it.note ? tx(it.note[L]) : '', lk = it.href ? `<a href="${it.href}" data-jhs-same-tab>${nt}</a>` : nt;
+        it.rows.forEach((rw, i) => {
+          const v = relGet(R, rw[1]);
+          const all = v.txt ? v.txt : `${bar(v.r)}${r2(v.r)}${v.dag ? '<sup>†</sup>' : ''}`;
+          const am = v.txt || v.ra === undefined ? '–' : `${r2(v.ra)}${v.star ? '<b>*</b>' : ''}`;
+          h += `<tr>${i ? '' : `<td class="r-lb" rowspan="${it.rows.length}"><b>${it.lb[L]}</b>${nt ? `<span>${lk}</span>` : ''}</td>`}<td class="r-out">${rw[0][L]}</td><td class="n">${all}</td><td class="n">${am}</td></tr>`;
+        });
+      }
+      h += '</table></div>';
+    }
+    h += `<ul class="r-notes">${T.notes(R).map(x => `<li>${x}</li>`).join('')}</ul>`;
+    el.innerHTML = h;
   }
   function texts() {
     document.documentElement.lang = lang; document.title = `${t().title} · ${t().page} | JHS Motion Lab`; $('tTitle').textContent = t().title;

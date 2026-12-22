@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>랩 · 비교 | JHS Motion Lab</title>
   <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
-  <script>(function () { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = { golf: '/shared/lab/compare_golf.json?v=20261219a', pitching: '/shared/lab/compare_pitching.json?v=20261219a' }[LabUI.sport] || ''; k.id = 'preD'; if (k.href) document.head.appendChild(k); })();   /* 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 preD 주소를 읽음) */</script>
+  <script>(function () { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = '/shared/lab/compare_pitching.json?v=20261219a'; k.id = 'preD'; if (k.href) document.head.appendChild(k); })();   /* 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 preD 주소를 읽음) */</script>
   <meta name="description" content="연동 모델 지표를 원자료에 대 보기 — 빠른 선수에게 함께 나타난 동작">
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
   <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
   <style>
-    /* 12-19 랩 비교 (골프·피칭 한 파일, 종목 = 주소) = 연동 모델 슬라이더 지표 ↔ 속도 원자료 · 자료 = compare_golf.json (golf_swing_science/linked_model/msg_compare.py) · compare_pitching.json (pitching_science/roto3d/obp_compare.py) */
+    /* 12-19 랩 비교 (피칭, 12-23 골프 뺌) = 연동 모델 슬라이더 지표 ↔ 속도 원자료 · 자료 = compare_pitching.json (pitching_science/roto3d/obp_compare.py) */
     .v3-main { width: 100%; min-width: 0; max-width: 1180px; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
     .lab-lead { font-size: 13px; color: var(--v3-mut); line-height: 1.6; margin: 0 0 8px; } .lab-lead b { color: var(--v3-tx); font-weight: 600; }
     .c-warn { font-size: 12.5px; line-height: 1.55; color: var(--v3-tx); background: var(--v3-card2); border: 1px solid var(--v3-line); border-left: 3px solid #8ec5e6; border-radius: 8px; padding: 8px 10px; margin: 8px 0 0; }
@@ -51,6 +51,10 @@
     .c-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
     .mlimits { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 14px 2px 0; border-top: 1px solid var(--v3-line); padding-top: 8px; }
     .mlimits b { color: var(--v3-tx); font-weight: 600; } .mlimits ul { margin: 4px 0 0; padding-left: 16px; } .mlimits li { margin: 2px 0; }
+    .r-g { font-size: 13px; font-weight: 700; color: var(--v3-tx); margin: 14px 2px 6px; padding-left: 8px; border-left: 3px solid #8fd3a8; } .r-g.weak { border-left-color: #b9a6e6; } .r-g.none { border-left-color: #6b7488; }
+    .r-tbl td.r-lb { white-space: normal; min-width: 170px; max-width: 300px; vertical-align: top; line-height: 1.4; } .r-tbl td.r-lb span { display: block; font-size: 11.5px; color: var(--v3-mut); margin-top: 2px; } .r-tbl td.r-lb a { color: #8ec5e6; text-decoration: none; }
+    .r-tbl td.r-out { white-space: normal; min-width: 90px; color: var(--v3-mut); } .r-tbl sup { color: var(--v3-mut); } .r-tbl b { font-weight: 700; }
+    .r-notes { font-size: 11.5px; color: var(--v3-mut); line-height: 1.5; margin: 8px 2px 0; padding-left: 16px; } .r-notes li { margin: 2px 0; } .r-notes b { color: var(--v3-tx); font-weight: 600; }
     @media (max-width: 400px) { .c-grid { grid-template-columns: 1fr; } .c-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   </style>
 </head>
@@ -65,7 +69,7 @@
     </div>
   </header>
   <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=8a566c24cb96"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="c-warn" id="tWarn"></div>
@@ -73,10 +77,11 @@
       <div id="cards"></div>
       <h2 class="c-h" id="hAll"></h2>
       <div class="c-wrap"><table class="c-tbl" id="tbl"></table></div>
+      <div id="rel"></div>
       <div class="mlimits" id="limits"></div>
     </section>
   </main>
   <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
-  <script src="/shared/lab/compare.js?v=2bcc3e389280"></script>
+  <script src="/shared/lab/compare.js?v=d377795aebab"></script>
 </body>
 </html>

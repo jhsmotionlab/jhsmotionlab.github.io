@@ -49,7 +49,7 @@
   </header>
 
     <main class="v3-main">
-    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=436f3c85aef4"></script>
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=8a566c24cb96"></script>
     <section class="v3-card">
       <p class="lab-lead" id="tLead"></p>
       <div class="lab-bar" style="margin:0 0 10px"><div class="lab-seg" id="segType" role="group"></div><div class="lab-seg" id="segCam" role="group"></div></div>
@@ -127,6 +127,7 @@
         let xc = sub(F[LS], F[RS]); xc = nrm(sub(xc, mul(zc, dot(xc, zc)))); let fw = crs(xc, zc);
         if (dot(sub(wmid(F), sh), fw) < 0) fw = mul(fw, -1); FW0 = nrm([fw[0], fw[1], 0]); }
       U = sub(P(0, 5), P(0, 0)); U[2] = 0; U = nrm(U);   // 두 발 선 (뒷발 → 앞발) = 측면 (뒤) 카메라 방향
+      { const q = [U[1], -U[0], 0]; FW0 = dot(q, FW0) < 0 ? mul(q, -1) : q; }   // 12-22 정면 = 두 발 선에 딱 직각 (몸통 앞 방향은 앞굽힘·옆 기울기에 끌림), 손 쪽만 몸통에서
       const hip = D.X.map(F => mul(add(F[2], F[3]), .5)), s = hip.reduce((a, p) => add(a, p), [0, 0, 0]); BODY = [s[0] / N, s[1] / N, .95];
       ANG = []; DST = [];
       for (let i = 0; i < N; i++) {
