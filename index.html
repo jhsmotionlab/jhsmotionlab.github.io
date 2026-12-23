@@ -423,9 +423,9 @@
         en: ['Pitching AI Studio', 'Pro pitcher delivery in 3D · set-to-release tempo game · analysis of your pitching video'],
         nm: { ko: '피칭', en: 'Pitching' }, game: { href: '/pitching?step=3', ko: '템포 게임', en: 'Tempo game' }, pro: '/pitching/lab/pro' },   // 11-12 사용자: 유형 보기를 포털에
       { id: 'Batting', ver: 'batting_version', c: '#f59e0b', href: '/batting/analysis', home: '/batting',
-        ko: ['배팅 AI 스튜디오', '프로 타자 스윙 3D · 타자 눈 타이밍 게임 · 내 스윙 영상 분석'],
-        en: ['Batting AI Studio', "Pro hitter swing in 3D · hitter's-eye timing game · analysis of your swing video"],
-        nm: { ko: '배팅', en: 'Batting' }, game: { href: '/batting?step=3', ko: '타이밍 게임', en: 'Timing game' }, pro: '/batting/lab/pro' },
+        ko: ['배팅 AI 스튜디오', '손·배트 궤적 · 타자 눈 타이밍 게임 · 내 스윙 영상 분석'],
+        en: ['Batting AI Studio', "Hand and bat paths · hitter's-eye timing game · analysis of your swing video"],
+        nm: { ko: '배팅', en: 'Batting' }, game: { href: '/batting?step=3', ko: '타이밍 게임', en: 'Timing game' } },   // 12-23 배팅 프로 페이지 뺌
       { id: 'Golf', ver: 'golf_version', c: '#a78bfa', href: '/golf/analysis', home: '/golf/',
         ko: ['골프 AI 스튜디오', '투어 프로 드라이버 스윙 3D · 템포 게임 · 내 스윙 영상 분석'],
         en: ['Golf AI Studio', "Tour pro driver swing in 3D · tempo game · analysis of your swing video"],   // 11-12 사용자: 3D 스윙 뷰어 버튼 뺌
@@ -450,7 +450,7 @@
       document.querySelectorAll('.lang-sw button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
       document.getElementById('sportList').innerHTML = SPORTS.map((x) => `<div class="sport-row" style="--c:${x.c}">
       <canvas class="mini" data-sport="${x.id.toLowerCase()}" data-c="${x.c}" aria-hidden="true"></canvas>
-      <div><h2><a class="ttl" id="btnGo${x.id}" href="${x.home}">${esc(x.nm[lang] + (lang === 'en' ? ' Lab' : ' 랩'))}</a>${x.pro ? `<a class="sub" href="${x.pro}">${lang === 'en' ? 'Pro analysis' : '프로 분석'}</a>` : ''}<a class="sub" href="${x.game.href}">${esc(x.game[lang])}</a>${x.pro ? `<a class="sub" href="${x.href}">${lang === 'en' ? 'My analysis' : '사용자 분석'}</a>` : ''}</h2><p>${esc(x[lang][1])}</p></div></div>`).join('');
+      <div><h2><a class="ttl" id="btnGo${x.id}" href="${x.home}">${esc(x.nm[lang] + (lang === 'en' ? ' Lab' : ' 랩'))}</a>${x.pro ? `<a class="sub" href="${x.pro}">${lang === 'en' ? 'Pro analysis' : '프로 분석'}</a>` : ''}<a class="sub" href="${x.game.href}">${esc(x.game[lang])}</a><a class="sub" href="${x.href}">${lang === 'en' ? 'My analysis' : '사용자 분석'}</a></h2><p>${esc(x[lang][1])}</p></div></div>`).join('');
       if (VER) fillVer();
     }
     function fillVer() {
