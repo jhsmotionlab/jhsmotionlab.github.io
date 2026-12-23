@@ -13,7 +13,7 @@
   window.LAB_SPORT = (location.pathname.match(/^\/(pitching|batting|golf)(\/|$)/) || [, 'pitching'])[1];   // 12-03 세 종목 (종목 = 주소)
   document.write('<link rel="stylesheet" href="' + { pitching: '/static', batting: '/batting/static', golf: '/golf/static' }[LAB_SPORT] + '/css/style.css?v=20261104_skel1">');
   </script>
-  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/tempo_${LAB_SPORT}.json?v=20261219a`); if (LAB_SPORT === 'batting') a('/shared/lab/tempo_pitching.json?v=20261219a'); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
+  <script>(function () { const a = l => { const k = document.createElement('link'); k.rel = 'preload'; k.as = 'fetch'; k.crossOrigin = 'anonymous'; k.href = l; document.head.appendChild(k); }; a(`/shared/lab/tempo_${LAB_SPORT}.json?v=20261223a`); if (LAB_SPORT === 'batting') a('/shared/lab/tempo_pitching.json?v=20261223a'); })();   /* 12-19 자료 미리 받기 — 주소는 아래 fetch 와 같게 */</script>
   <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
   <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
   <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
@@ -126,20 +126,20 @@
         note: ['시간은 프로 스윙 영상(슬로)을 같은 선수의 실제 속도 영상으로 맞춘 추정값 · 채 = 같은 스윙 영상에서 찾은 채 방향 · 화면·터치 지연으로 대부분 조금 늦게 나옵니다.',
           'Times are estimates scaled to a real-speed video of the same pro · club direction from the same swing video · screen and touch delay make most taps a little late.'] },
       batting: { PH: ['SET', 'LD', 'HP', 'CT', 'END'], BEEP: ['SET', 'LD', 'CT'], HI: 'CT', TG: ['HP', 'CT'], REF: 'LD', arm: false,
-        PN: { SET: ['스탠스', 'Stance'], LD: ['로드', 'Load'], HP: ['힐 플랜트', 'Heel plant'], CT: ['콘택트', 'Contact'], END: ['팔로스루', 'Follow-through'] },
+        PN: { SET: ['스탠스', 'Stance'], LD: ['로드', 'Load'], HP: ['착지', 'Foot plant'], CT: ['콘택트', 'Contact'], END: ['팔로스루', 'Follow-through'] },
         PD: {
           SET: ['멈춘 준비 자세. 투수를 보며 균형을 잡습니다.', 'A still, balanced stance, eyes on the pitcher.'],
           LD: ['체중과 손을 뒤로 모으는 순간. 앞다리를 들거나 끌며 힘을 모읍니다.', 'Weight and hands gather back; the front leg lifts or slides to load.'],
-          HP: ['앞발 뒤꿈치가 땅을 딛는 순간. 하체가 만든 속도를 골반·몸통으로 넘기기 시작합니다.', 'Front heel plants. Speed made by the legs starts passing to the hips and trunk.'],
-          CT: ['공을 맞히는 순간. 힐 플랜트 뒤 0.2 초 안쪽, 골반 → 몸통 → 팔 → 배트 순서로 빨라진 끝입니다.', 'Bat meets ball, under 0.2 s after heel plant — the end of the hips → trunk → arms → bat chain.'],
-          END: ['배트가 몸을 감으며 속도를 줄이는 구간 (이 모델은 피니시 앞까지만 있습니다).', 'The bat wraps around and slows down (this model stops before the finish).'] },
+          HP: ['앞발이 땅을 딛는 순간. 하체가 만든 속도를 골반·몸통으로 넘기기 시작합니다.', 'The front foot plants. Speed made by the legs starts passing to the hips and trunk.'],
+          CT: ['공을 맞히는 순간. 착지 뒤 0.2 초 안쪽, 골반 → 몸통 → 팔 → 배트 순서로 빨라진 끝입니다.', 'Bat meets ball, under 0.2 s after foot plant — the end of the hips → trunk → arms → bat chain.'],
+          END: ['배트가 몸을 감으며 속도를 줄이는 구간 (이 모델은 콘택트 0.15 초 뒤까지만 있습니다).', 'The bat wraps around and slows down (this model stops 0.15 s after contact).'] },
         noun: ['스윙', 'swing'],
-        lead: ['<b>템포</b> = 동작 사이의 시간. 힐 플랜트에서 콘택트까지는 0.2 초 안쪽 — 하체 → 골반 → 몸통 → 배트 순서로 이어질 때 배트 속도가 납니다.',
-          '<b>Tempo</b> = timing between phases. Heel plant to contact takes under 0.2 s — bat speed comes when legs → hips → trunk → bat flow in order.'],
-        note: ['시간은 프로 스윙 영상에서 맞춘 추정값 · 배트 = 같은 타자 영상 두 개에서 찾은 배트 방향 · 화면·터치 지연으로 대부분 조금 늦게 나옵니다.',
-          'Times are estimates from pro swing video · bat direction from two videos of the same hitter · screen and touch delay make most taps a little late.'] } }[SP];
+        lead: ['<b>템포</b> = 동작 사이의 시간. 착지에서 콘택트까지는 0.2 초 안쪽 — 하체 → 골반 → 몸통 → 배트 순서로 이어질 때 배트 속도가 납니다.',
+          '<b>Tempo</b> = timing between phases. Foot plant to contact takes under 0.2 s — bat speed comes when legs → hips → trunk → bat flow in order.'],
+        note: ['자료: Driveline OpenBiomechanics Project 타격 모션캡처 (97 명, CC BY-NC-SA 4.0) 의 연동 모델 평균 스윙 · 시간 = 그 평균 · 화면·터치 지연으로 대부분 조금 늦게 나옵니다.',
+          'Data: Driveline OpenBiomechanics Project hitting motion capture (97 hitters, CC BY-NC-SA 4.0), the linked model\'s average swing · times = that average · screen and touch delay make most taps a little late.'] } }[SP];
     CFG.intro = { pitching: ['프로 투수 투구 3D (순간마다 멈춤) · 실제 속도에서 그 순간을 맞히는 게임', 'A pro pitch in 3D, paused at each key moment · a game to tap each moment at real speed'],
-      batting: ['프로 타자 스윙 3D (순간마다 멈춤) · 타자 눈으로 투수 공에 타이밍을 맞히는 게임', 'A pro swing in 3D, paused at each key moment · a game to time the pitch from the hitter\'s eye'],
+      batting: ['타자 평균 스윙 3D (모션캡처 97 명 연동 모델, 순간마다 멈춤) · 타자 눈으로 투수 공에 타이밍을 맞히는 게임', 'An average hitter swing in 3D (linked model from 97 motion-capture hitters), paused at each key moment · a game to time the pitch from the hitter\'s eye'],
       golf: ['투어 프로 스윙 3D (순간마다 멈춤) · 실제 속도에서 그 순간을 맞히는 게임', 'A tour pro swing in 3D, paused at each key moment · a game to tap each moment at real speed'] }[SP];   // 12-09 랩 첫 문장
     const { PH, PN, PD } = CFG;
     const T = {
@@ -394,7 +394,7 @@
     addEventListener('resize', () => { G.size(); draw(); });
     texts();
     $('labBadge').src = `/shared/img/badge_${SP}.svg?v=20261112`;
-    const getJ = f => fetch(`/shared/lab/${f}?v=20261219a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const getJ = f => fetch(`/shared/lab/${f}?v=20261223a`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     Promise.all([getJ(`tempo_${SP}.json`), BG ? getJ('tempo_pitching.json') : null]).then(([m, pt]) => {
       if (pt) { PT = pt; pitchSetup(); }
       D = m; N = m.X.length;

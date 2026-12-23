@@ -5,7 +5,7 @@
   <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JHS MOTION LAB | AI 동작 분석 플랫폼</title>
-  <link id="preD" rel="preload" href="/assets/hub_loops.json?v=20261219a" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
+  <link id="preD" rel="preload" href="/assets/hub_loops.json?v=20261223a" as="fetch" crossorigin>   <!-- 12-19 자료 = 화면과 같이 받기 시작 (아래 fetch 가 이 주소를 읽음) -->
   <meta name="description" content="JHS Motion Lab AI 동작 분석 연구실 - 폰 영상으로 보는 3D 동작 (피칭·배팅·골프)">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png?v=20261112">
   <link rel="shortcut icon" href="/favicon.ico?v=20261112">
@@ -464,7 +464,7 @@
   </script>
   <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
   <script>
-    // 12-06 첫 화면 3D 동작 루프 (위 큰 화면 = 세 종목 차례로 · 종목 줄 = 작은 동작) — 세 종목 유형 3D (피칭 A · 배팅 컨택 · 골프 A + 채) assets/hub_loops.json (tools/build_hub_loops.py)
+    // 12-06 첫 화면 3D 동작 루프 (위 큰 화면 = 세 종목 차례로 · 종목 줄 = 작은 동작) — 세 종목 3D (피칭 A · 배팅 = 12-23 연동 모델 평균 스윙 + 배트 · 골프 A + 채) assets/hub_loops.json (tools/build_hub_loops.py)
     //   큰 화면·종목 카드 = 튜브 몸 (앱 3D 뷰어와 같은 body_style.js, 카드 12-19) · 14 관절 (발목·무릎·엉덩이 · 어깨·팔꿈치·손목·손) · 궤적 = 손 (피칭 던지는 손 · 배팅·골프 두 손 가운데) · 느린 재생 0.5 배
     //   움직임 줄이기 설정 = 멈춘 한 장 · 화면 밖·숨은 탭 = 안 그림
     (function () {
