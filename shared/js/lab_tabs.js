@@ -14,7 +14,7 @@
                 G('model', '/pitching/lab/model', '연동 모델', 'Linked model'), G('cmp', '/pitching/lab/compare', '비교', 'Compare'), G('chain', '/pitching/lab/chain', '가속 순서', 'Kinetic chain')],
                [G('tempo', '/pitching/lab/tempo', '동작', 'Motion')], MINE('pitching')],
     batting: [[G('path', '/batting/lab/path', '궤적', 'Path', ['/batting', '/batting/lab']), G('turn', '/batting/lab/turn', '회전', 'Rotation'), G('com', '/batting/lab/com', '무게중심', 'Center of mass'), G('model', '/batting/lab/model', '연동 모델', 'Linked model')], [G('tempo', '/batting/lab/tempo', '동작', 'Motion')], MINE('batting')],
-    golf: [[G('imp', '/golf/', '프로 2', 'Pro 2', ['/golf', '/golf/lab', '/golf/lab/impact']), G('pro2', '/golf/lab/pro1', '프로 1', 'Pro 1', ['/golf/lab/pro2']), G('pro', '/golf/lab/pro', '프로', 'Pro'), G('com', '/golf/lab/com', '무게중심', 'Center of mass')],
+    golf: [[G('imp', '/golf/', '프로 2', 'Pro 2', ['/golf', '/golf/lab', '/golf/lab/impact']), G('pro2', '/golf/lab/pro1', '프로 1', 'Pro 1', ['/golf/lab/pro2']), G('pro', '/golf/lab/pro', '프로', 'Pro'), G('com', '/golf/lab/com', '무게중심', 'Center of mass'), G('hip', '/golf/lab/early-extension', '배치기', 'Early extension')],
            [G('tempo', '/golf/lab/tempo', '동작', 'Motion')], MINE('golf')],
     tennis: [[G('serve', '/tennis/lab/serve', '서브', 'Serve', ['/tennis', '/tennis/lab'])]],
   };
@@ -56,8 +56,8 @@
         nav.appendChild(a);
       });
     });
+    arrows(nav);   // 12-24 먼저: 처음 한 번 nav 를 감싸며 옮기면 밀어 둔 자리가 0 으로 돌아감 (폰에서 지금 탭이 끝에 잘림)
     if (cur) nav.scrollLeft = Math.max(0, cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
-    arrows(nav);
   }
   // 12-17 넘칠 때 양 끝 화살표 (누르면 한 화면의 70 % 밀기) · 마우스 휠 = 옆으로
   function arrows(nav) {

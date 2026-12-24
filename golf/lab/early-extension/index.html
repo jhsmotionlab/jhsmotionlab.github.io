@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>골프 배치기란? 프로 6명의 골반은 어디로 갔을까 | JHS Motion Lab</title>
+  <link id="preD" rel="preload" href="/shared/lab/com_golf.json?v=20261224b" as="fetch" crossorigin>
+  <meta name="description" content="배치기는 다운스윙 때 골반이 공 쪽으로 나오는 움직임입니다. 투어 프로 6명의 드라이버 스윙을 3D로 보고, 폰으로 내 스윙을 확인하는 방법을 정리했습니다.">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
+  <style>
+    /* 12-24 골프 랩 '배치기' (/golf/lab/early-extension) — 질문 하나 = 페이지 하나 첫 번째 (검색으로 오는 아마추어 골퍼)
+       글 = HTML 에 그대로 (검색 엔진이 읽게), 두 말은 .ko/.en 으로 켜고 끔 · 3D 자료 = 무게중심 페이지와 같은 com_golf.json (대표 프로 한 명 몸)
+       근거 (투어 프로 드라이버 6 명 모두): 탑 = 뒷다리 쪽 엉덩이가 12–14 cm 더 뒤, 임팩트 = 앞다리 쪽 엉덩이가 10–13 cm 더 뒤 · 골반 가운데는 임팩트 때 공 쪽으로 안 나감 (−1.7 ~ −12.9 cm,
+       큰 값은 정면·후방이 다른 스윙인 선수 → 숫자는 글에 안 씀) · 원인·교정은 자료 없음 → 안 씀 */
+    .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    html[lang="ko"] .en, html[lang="en"] .ko { display: none !important; }
+    .q h2 { font-size: 21px; line-height: 1.35; font-weight: 700; color: var(--v3-tx); margin: 4px 0 10px; text-wrap: balance; word-break: keep-all; }
+    .q h3 { font-size: 16px; font-weight: 700; color: var(--v3-tx); margin: 28px 0 8px; word-break: keep-all; }
+    .q p, .q li { font-size: 14.5px; line-height: 1.7; color: #c3cde0; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+    .q p b, .q li b { color: var(--v3-tx); font-weight: 600; }
+    .q .ans { font-size: 15.5px; color: var(--v3-tx); }
+    .q ol, .q ul { margin: 0; padding-left: 22px; } .q li { margin-bottom: 6px; } .q ol { list-style: decimal; } .q ul { list-style: disc; }
+    .q a { color: var(--v3-acc); }
+    .q p.lab-note { font-size: 12px; line-height: 1.55; color: var(--v3-mut); margin: 8px 2px 0; text-wrap: balance; }
+    .hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; font-size: 12.5px; color: #dce6f8; pointer-events: none; text-shadow: 0 1px 4px #000c; }
+    .hud b { color: #ffd65a; font-weight: 600; }
+    .lab-stage canvas { cursor: default; touch-action: pan-y; } .lab-stage.top canvas { aspect-ratio: 16 / 10; }
+    .ctl { max-width: min(100%, 50vh); margin: 0 auto; }
+    .g-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; margin-top: 8px; }
+    .g-scrub { width: 100%; margin: 14px 0 6px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
+    .g-legend .d { width: 9px; height: 9px; border: 0; border-radius: 50%; } .g-legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_golf.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">골프 랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=d1ff3a467e65"></script>
+    <section class="v3-card q">
+      <div class="ko">
+        <h2>배치기, 프로의 골반은 어디로 갈까?</h2>
+        <p class="ans">배치기는 다운스윙 때 골반이 공 쪽으로 나오는 움직임입니다. 투어 프로 6명의 드라이버 스윙을 3D로 보니, <b>임팩트 때 골반이 공 쪽으로 나온 사람은 없었습니다.</b></p>
+      </div>
+      <div class="en">
+        <h2>Early extension: where do pros' hips go?</h2>
+        <p class="ans">Early extension is the pelvis moving toward the ball in the downswing. In 3D driver swings of 6 tour pros, <b>no one's pelvis had moved toward the ball at impact.</b></p>
+      </div>
+
+      <div class="lab-stage"><canvas id="cvF"></canvas><canvas id="cvB" class="ov" style="opacity:.7"></canvas><canvas id="cv" class="ov" role="img" aria-label="뒤에서 본 프로 스윙 3D와 엉덩이 세로선"></canvas>
+        <div class="hud"><b id="hPhase"></b><span id="hWho"></span></div></div>
+      <div class="ctl">
+        <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
+        <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div></div>
+        <div class="g-keys" id="segKey" role="group"></div>
+      </div>
+      <div class="g-legend">
+        <span><i class="d" style="background:#ff8fb1"></i><span class="ko">오른 엉덩이</span><span class="en">Right hip</span></span>
+        <span><i class="d" style="background:#7ef0c0"></i><span class="ko">왼 엉덩이</span><span class="en">Left hip</span></span>
+        <span><i class="dash" style="border-color:#ffd23f"></i><span class="ko">어드레스 때 엉덩이 맨 뒤</span><span class="en">Back of the hips at address</span></span>
+      </div>
+      <p class="lab-note" style="text-align:center"><span class="ko">타깃 반대쪽에서 본 모습 · 오른손잡이 · 3D 몸 = 대표 프로 한 명</span><span class="en">Seen from behind, looking at the target · right-handed · 3D body = one representative pro</span></p>
+
+      <div class="ko">
+        <h3>엉덩이를 뒤로 뺀 걸까?</h3>
+        <p>꼭 그렇지는 않아 보입니다. 백스윙 탑에서는 <b>오른 엉덩이</b>가 뒤에 있고, 임팩트에서는 <b>왼 엉덩이</b>가 뒤에 있습니다. 골반이 돌면서 두 엉덩이가 자리를 바꾼 셈입니다. 6명 모두 그랬습니다.</p>
+      </div>
+      <div class="en">
+        <h3>Are they pushing their hips back?</h3>
+        <p>Not necessarily. At the top the <b>right hip</b> is the one at the back; at impact it is the <b>left hip</b>. The pelvis turns and the two hips trade places. All 6 pros did this.</p>
+      </div>
+      <div class="lab-stage top"><canvas id="cvT" role="img" aria-label="위에서 본 골반 회전"></canvas><div class="hud"><b id="hTop"></b><span></span></div></div>
+      <p class="lab-note" style="text-align:center"><span class="ko">위에서 본 골반 · 위 화면과 같이 움직입니다</span><span class="en">The pelvis from above · moves together with the view above</span></p>
+
+      <div class="ko">
+        <h3>내 스윙은 어떨까?</h3>
+        <ol>
+          <li>폰을 <b>타깃 반대쪽</b>, 손 높이에 세우고 스윙을 찍습니다. 폰은 움직이지 않게 둡니다.</li>
+          <li>어드레스에서 멈추고, <b>엉덩이 맨 뒤에 세로선</b>을 긋습니다. 사진 편집의 그리기나 화면에 댄 자로도 충분합니다.</li>
+          <li>임팩트로 넘겨 엉덩이가 선에 닿아 있는지, 공 쪽으로 떨어졌는지 봅니다.</li>
+          <li>떨어졌다면 언제부터 떨어지기 시작했는지 천천히 돌려 봅니다.</li>
+        </ol>
+        <p style="margin-top:10px">카메라가 옆으로 비켜 있으면 엉덩이가 선에서 떨어져 보일 수 있습니다. 여러 번 찍을 때는 같은 자리에서 찍어 비교해 보세요.</p>
+        <h3>이 자료로 알 수 없는 것</h3>
+        <ul>
+          <li>배치기가 왜 생기는지, 어떻게 고치는지는 이 자료에 없습니다.</li>
+          <li>공개 영상으로 다시 만든 3D라 몇 cm는 틀릴 수 있습니다. 그래서 얼마나 움직였는지보다 방향을 봤습니다.</li>
+          <li>다운스윙 초반에는 골반이 공 쪽으로 조금 나와 있던 프로도 있었습니다.</li>
+        </ul>
+        <p style="margin-top:10px">프로와 다르다고 꼭 잘못된 스윙은 아닙니다. 그 움직임이 내 공에 어떤 영향을 주는지 함께 보면 어떨까요?</p>
+        <p class="lab-note">투어 프로 6명, 한 명에 드라이버 스윙 하나. 골반 = 두 엉덩이 관절의 가운데, 어드레스 자리와 비교. 머리와 무게중심이 어떻게 움직이는지는 <a href="/golf/lab/com" data-jhs-same-tab>무게중심</a>에서 볼 수 있습니다.</p>
+      </div>
+      <div class="en">
+        <h3>What about my swing?</h3>
+        <ol>
+          <li>Set your phone <b>behind you, facing the target</b>, at hand height, and film a swing. Keep the phone still.</li>
+          <li>Pause at address and draw a <b>vertical line at the very back of your hips</b>. A photo markup tool or a ruler on the screen is enough.</li>
+          <li>Move to impact and see whether your hips still touch the line or have come off it toward the ball.</li>
+          <li>If they came off, play it slowly and find when it started.</li>
+        </ol>
+        <p style="margin-top:10px">If the camera is off to one side, the hips can look as if they left the line. When you film more than once, film from the same spot.</p>
+        <h3>What this data can't tell you</h3>
+        <ul>
+          <li>Why early extension happens or how to fix it is not in this data.</li>
+          <li>The 3D is rebuilt from public video and can be off by a few centimeters, so we looked at direction rather than distance.</li>
+          <li>Early in the downswing, some pros did have the pelvis slightly toward the ball.</li>
+        </ul>
+        <p style="margin-top:10px">Being different from a pro does not make a swing wrong. How about looking at what that movement does to your own ball flight, too?</p>
+        <p class="lab-note">6 tour pros, one driver swing each. Pelvis = midpoint of the two hip joints, compared with address. See <a href="/golf/lab/com" data-jhs-same-tab>Center of mass</a> for how the head and center of mass move.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    let lang = LabUI.lang();
+    const RC = '#ff8fb1', LC = '#7ef0c0', LINE = '#ffd23f', BODYC = '#8ec5e6';
+    const T = {
+      ko: { doc: '골프 배치기란? 프로 6명의 골반은 어디로 갔을까 | JHS Motion Lab', title: '골프 랩', play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' },
+        keys: { ADDR: '어드레스', TOP: '탑', IMP: '임팩트' }, phase: ['', '백스윙', '다운스윙', '팔로스루'], ball: '공 쪽 →', ballT: '공 쪽 ↓', tgt: '타깃 →', back: '더 뒤에 있는 쪽: ', r: '오른 엉덩이', l: '왼 엉덩이', err: '자료를 못 불러왔습니다' },
+      en: { doc: "What is early extension? Where 6 pros' hips went | JHS Motion Lab", title: 'Golf Lab', play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' },
+        keys: { ADDR: 'Address', TOP: 'Top', IMP: 'Impact' }, phase: ['', 'Backswing', 'Downswing', 'Follow-through'], ball: 'Ball →', ballT: 'Ball ↓', tgt: 'Target →', back: 'Further back: ', r: 'Right hip', l: 'Left hip', err: 'Could not load the data' } };
+    const t = () => T[lang], KEYS = ['ADDR', 'TOP', 'IMP'];
+    const OR = { ortho: true };   // 원근 없음 = 세로선과 엉덩이를 바로 견줄 수 있게
+    const G = Lab3D.create($('cv'), OR), { ctx } = G, GF = Lab3D.create($('cvF'), OR), GB = Lab3D.create($('cvB'), OR), cT = $('cvT'), tx = cT.getContext('2d');
+    let D = null, Q = null, f = 0, end = 0, start = 0, playing = false, speed = .25, wall0 = 0, f0 = 0, key = 'ADDR', yBack = .11, TW = 0, TH = 0;
+    const mix = (A_, x) => { const a = Math.max(0, Math.min(A_.length - 1, Math.floor(x))), b = Math.min(A_.length - 1, a + 1), w = x - a; return [A_[a], A_[b], w]; };
+    const v3 = (A_, x) => { const [p, q, w] = mix(A_, x); return p.map((v, k) => v + (q[k] - v) * w); };
+    const pose = x => { const [p, q, w] = mix(Q.body, x); return p.map((j, i) => j.map((v, k) => v + (q[i][k] - v) * w)); };
+    const headAt = (F, h) => { const sm = [0, 1, 2].map(k => (F[6][k] + F[10][k]) / 2), d = [0, 1, 2].map(k => h[k] - sm[k]), l = Math.hypot(...d) || 1; return sm.map((v, k) => v + d[k] * BodyStyle.HEAD_UP / l); };   // 무게중심 페이지와 같은 머리 규칙
+    // 골반 겉면 맨 뒤 (y 최대) = 그려지는 몸의 골반 단면들에서
+    const pelvisPolys = (F, pr) => BodyStyle.torsoPolys(F, pr, { ps: () => 1, zmin: -1e9 }).polys.slice(0, 3);
+    const rear = F => Math.max(...pelvisPolys(F, p => [p[1], p[2], 0, 1]).flat().map(p => p[0]));
+    const phaseText = () => { const i = Math.round(f), e = D.ev; for (const k of KEYS) if (i === e[k]) return t().keys[k]; return t().phase[f < e.ADDR ? 0 : f < e.TOP ? 1 : f < e.IMP ? 2 : 3]; };
+    function dot(c, x, y, col, r) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.strokeStyle = '#18203a'; c.lineWidth = 2; c.fill(); c.stroke(); }
+    function draw() {
+      if (!D) return;
+      for (const g of [G, GF, GB]) { const v = g.V; v.target = [0, -.12, .87]; v.yaw = 0; v.pitch = 0; v.dist = 2.75; v.FK = 1.3; g.setCam(); g.ctx.clearRect(0, 0, v.W, v.H); }
+      GF.ctx.strokeStyle = GF.C.grid; GF.ctx.lineWidth = 1.5; GF.line([0, -1.4, 0], [0, 1.4, 0]);
+      const F = pose(f); F.head = headAt(F, v3(Q.headC, f));
+      GB.drawBody(F, { color: BODYC, arm: BODYC, torso: '#c7e2f3' });
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); G.line([0, yBack, .02], [0, yBack, 1.32]); ctx.setLineDash([]);
+      // 먼 쪽 (왼) 먼저, 가까운 쪽 (오른) 나중
+      for (const [j, c] of [[3, LC], [2, RC]]) { const p = G.proj(F[j]); dot(ctx, p[0], p[1], c, 7); }
+      ctx.font = '600 12px Pretendard, sans-serif'; ctx.fillStyle = '#c9d5ee'; ctx.textAlign = 'right'; ctx.fillText(t().ball, G.V.W - 12, G.V.H - 12); ctx.restore();
+      drawTop(F);
+      $('hPhase').textContent = $('hTop').textContent = phaseText();
+      const d = F[3][1] - F[2][1]; $('hWho').innerHTML = Math.abs(d) < .03 ? '' : `${t().back}<span style="color:${d > 0 ? LC : RC};font-weight:600">${d > 0 ? t().l : t().r}</span>`;
+      const sv = Math.round((f - start) / (end - start) * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
+    }
+    function drawTop(F) {
+      const s = TW / .86, X = x => TW / 2 + (x - .06) * s, Y = y => TH * .47 - y * s;   // 오른쪽 = 타깃, 아래 = 공
+      tx.clearRect(0, 0, TW, TH); tx.save(); tx.lineCap = 'round'; tx.lineJoin = 'round';
+      tx.fillStyle = '#c7e2f3'; tx.globalAlpha = .6; tx.beginPath();
+      { const H = BodyStyle.hull(pelvisPolys(F, p => [p[0], p[1], 0, 1]).flat().map(p => [X(p[0]), Y(p[1])])); H.forEach((p, i) => i ? tx.lineTo(p[0], p[1]) : tx.moveTo(p[0], p[1])); tx.closePath(); tx.fill(); }
+      tx.globalAlpha = 1; tx.strokeStyle = LINE; tx.lineWidth = 2; tx.setLineDash([6, 5]); tx.beginPath(); tx.moveTo(X(-.34), Y(yBack)); tx.lineTo(X(.46), Y(yBack)); tx.stroke(); tx.setLineDash([]);
+      tx.lineWidth = 2; tx.globalAlpha = .55;   // 어드레스부터 지나온 길
+      for (const [j, c] of [[2, RC], [3, LC]]) { tx.strokeStyle = c; tx.beginPath(); for (let i = start; i <= Math.floor(f); i++) { const p = Q.body[i][j]; i === start ? tx.moveTo(X(p[0]), Y(p[1])) : tx.lineTo(X(p[0]), Y(p[1])); } tx.lineTo(X(F[j][0]), Y(F[j][1])); tx.stroke(); }
+      tx.globalAlpha = 1; tx.strokeStyle = '#fff'; tx.lineWidth = 3; tx.beginPath(); tx.moveTo(X(F[2][0]), Y(F[2][1])); tx.lineTo(X(F[3][0]), Y(F[3][1])); tx.stroke();
+      dot(tx, X(F[2][0]), Y(F[2][1]), RC, 8); dot(tx, X(F[3][0]), Y(F[3][1]), LC, 8);
+      tx.font = '600 12px Pretendard, sans-serif'; tx.fillStyle = '#c9d5ee'; tx.textAlign = 'center'; tx.fillText(t().ballT, TW / 2, TH - 12); tx.textAlign = 'right'; tx.fillText(t().tgt, TW - 12, TH - 12); tx.restore();
+    }
+    function size() { G.size(); GF.size(); GB.size(); const d = devicePixelRatio || 1; TW = cT.clientWidth; TH = cT.clientHeight; cT.width = TW * d; cT.height = TH * d; tx.setTransform(d, 0, 0, d, 0, 0); }
+    function seg(id) {
+      const S = { segSpeed: [.1, .25, 1].map(v => [t().speed[v], speed === v, () => { speed = v; seg('segSpeed'); if (playing) { wall0 = performance.now(); f0 = f; } }]),
+        segKey: KEYS.map(k => [t().keys[k], key === k && !playing, () => setKey(k)]) }[id], el = $(id); el.textContent = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+    }
+    function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
+    function stop() { playing = false; $('btnPlay').textContent = t().play; }
+    function play() { if (!D) return; if (f >= end - .01) f = start; playing = true; key = null; wall0 = performance.now(); f0 = f; $('btnPlay').textContent = t().pause; seg('segKey'); requestAnimationFrame(loop); }
+    function loop(now) { if (!playing) return; f = Math.max(start, f0 + (now - wall0) / 1000 * speed * D.fps); if (f >= end) { f = end; key = 'IMP'; stop(); seg('segKey'); draw(); return; } draw(); requestAnimationFrame(loop); }   // 임팩트에서 멈춤 = 볼 장면
+    $('btnPlay').onclick = () => playing ? stop() : play();
+    $('scrub').oninput = e => { if (!D) return; stop(); f = start + e.target.value / 1000 * (end - start); key = null; seg('segKey'); draw(); };
+    function texts() { document.documentElement.lang = lang; document.title = t().doc; $('tTitle').textContent = t().title; $('btnPlay').textContent = playing ? t().pause : t().play; LabUI.mark(lang); seg('segSpeed'); seg('segKey'); draw(); }
+    LabUI.onLang(l => { lang = l; texts(); });
+    addEventListener('resize', () => { size(); draw(); });
+    texts();
+    fetch($('preD').href).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+      D = m; Q = m.G.pro; start = D.ev.ADDR; end = D.ev.IMP; yBack = rear(Q.body[start]); size();
+      const q = new URLSearchParams(location.search).get('key'); setKey(KEYS.includes(q) ? q : 'IMP');
+    }).catch(() => { $('hWho').textContent = t().err; });
+  })();
+  </script>
+</body>
+</html>
