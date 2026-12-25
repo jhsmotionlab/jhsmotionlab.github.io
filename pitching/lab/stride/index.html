@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>투구 보폭, 길게 디디면 구속이 빨라질까? 투수 94명 3D 자료 | JHS Motion Lab</title>
+  <link id="preD" rel="preload" href="/shared/lab/stride_pitching.json?v=20261225a" as="fetch" crossorigin>
+  <meta name="description" content="투구 보폭을 늘리면 공이 빨라질까요? 투수 94명의 3D 자료로 보폭과 구속을 비교하고, 내 키에 견준 보폭 범위와 재는 방법을 정리했습니다.">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
+  <style>
+    /* 12-25 피칭 랩 '보폭' (/pitching/lab/stride) — 질문 하나 = 페이지 하나 네 번째 (틀 = 팔꿈치 elbow_pitch.html, 글 = HTML 에 그대로)
+       OBP 94 명, 보폭 = 다리 최고점 때 뒷발목 → 착지 때 앞발목 홈 방향 거리 / 키 · 두 몸 = 긴·짧은 31 명씩 가운데값 · 자료·숫자 = 연구 01_research/pitching_science/stride_1225
+       답 = 관계 약함 (0.22), 같은 투수 안에서는 없음 → '보폭은 상관없다'가 아니라 '이 범위 안에서는 차이가 안 보인다'로 씀 */
+    .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    html[lang="ko"] .en, html[lang="en"] .ko { display: none !important; }
+    .q h2 { font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--v3-tx); margin: 4px 0 10px; text-wrap: balance; word-break: keep-all; }
+    .q h3 { font-size: 14.5px; font-weight: 700; color: var(--v3-tx); margin: 22px 0 6px; word-break: keep-all; }
+    .q p, .q li { font-size: 13px; line-height: 1.6; color: #c3cde0; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+    .q p b, .q li b { color: var(--v3-tx); font-weight: 600; }
+    .q .ans { font-size: 13.5px; color: var(--v3-tx); }
+    .q ol, .q ul { margin: 0; padding-left: 22px; } .q li { margin-bottom: 6px; } .q ol { list-style: decimal; } .q ul { list-style: disc; }
+    .q a { color: var(--v3-acc); }
+    .q p.lab-note { font-size: 11.5px; line-height: 1.55; color: var(--v3-mut); margin: 8px 2px 0; text-wrap: balance; }
+    .hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; font-size: 12.5px; color: #dce6f8; pointer-events: none; text-shadow: 0 1px 4px #000c; }
+    .hud b { color: #ffd65a; font-weight: 600; }
+    .lab-stage canvas { cursor: default; touch-action: pan-y; } .lab-stage.plot canvas { aspect-ratio: 4 / 3; }
+    .ctl { max-width: min(100%, 50vh); margin: 0 auto; }
+    .g-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; margin-top: 8px; } .sbar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: #18203a; text-align: center; } .sbar div { display: flex; align-items: center; justify-content: center; min-width: 0; }
+    .calc { background: #18213c; border-radius: 12px; padding: 12px 14px; margin: 10px 0; } .calc label { display: flex; justify-content: space-between; font-size: 13px; color: #c3cde0; } .calc b { color: var(--v3-tx); } .calc output { display: block; font-size: 15px; font-weight: 700; color: #ffd65a; }
+    .g-scrub { width: 100%; margin: 14px 0 6px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
+    .g-legend .d { width: 9px; height: 9px; border: 0; border-radius: 50%; } .g-legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_pitching.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">피칭 랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=993b2c99ad7f"></script>
+    <section class="v3-card q">
+      <div class="ko">
+        <h2>보폭을 늘리면 공이 빨라질까?</h2>
+        <p class="ans">투수 94명을 보면 <b>보폭과 구속의 관계는 약했습니다.</b> 보폭이 긴 31명과 짧은 31명의 가운데 구속은 <b>둘 다 138km/h</b>였습니다. 같은 투수가 조금 더 길게 디딘 공도 더 빠르지 않았습니다.</p>
+      </div>
+      <div class="en">
+        <h2>Does a longer stride add velocity?</h2>
+        <p class="ans">Across 94 pitchers, <b>stride length and velocity were only weakly linked.</b> The 31 longest and the 31 shortest strides had the <b>same median velocity, 86 mph</b>. When the same pitcher strode a little longer, that pitch was not faster either.</p>
+      </div>
+
+      <div class="lab-stage"><canvas id="cvB"></canvas><canvas id="cvA" class="ov" style="opacity:.8"></canvas><canvas id="cv" class="ov" role="img" aria-label="보폭이 긴 투수들과 짧은 투수들의 3D 겹침"></canvas>
+        <div class="hud"><b id="hPhase"></b><span id="hVal"></span></div></div>
+      <div class="ctl">
+        <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
+        <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div></div>
+        <div class="g-keys" id="segKey" role="group"></div>
+      </div>
+      <div class="g-legend">
+        <span><i class="d" style="background:#7ef0c0"></i><span class="ko">보폭이 긴 31명</span><span class="en">31 longest strides</span></span>
+        <span><i class="d" style="background:#ff8fb1"></i><span class="ko">짧은 31명</span><span class="en">31 shortest</span></span>
+      </div>
+      <p class="lab-note" style="text-align:center"><span class="ko">3루 쪽에서 본 모습 · 키를 같게 맞춘 두 무리의 가운데 자세 · 보폭 = 키의 몇 %인지</span><span class="en">Seen from the third-base side · median pose of each group, scaled to the same height · stride as % of height</span></p>
+
+      <div class="ko">
+        <h3>얼마나 달랐을까?</h3>
+        <p>긴 무리는 키의 <b>87%</b>, 짧은 무리는 <b>76%</b>를 디뎠습니다. 키 185cm라면 약 20cm 차이입니다. 그런데 구속은 같았습니다.</p>
+        <p>가장 빠른 31명은 보폭이 긴 쪽에 11명, 가운데에 13명, 짧은 쪽에 7명이었습니다. 긴 쪽이 조금 많지만 짧게 디디고도 빠른 투수가 있습니다.</p>
+      </div>
+      <div class="en">
+        <h3>How different were they?</h3>
+        <p>The long group strode <b>87%</b> of their height, the short group <b>76%</b>. For a 6'1" pitcher that is about 8 inches. Yet velocity was the same.</p>
+        <p>Of the 31 fastest pitchers, 11 were in the long group, 13 in the middle and 7 in the short group. Slightly more on the long side, but some throw hard with a short stride.</p>
+      </div>
+      <div class="lab-stage plot"><canvas id="cvP" role="img" aria-label="투수 94명의 보폭과 구속"></canvas></div>
+      <p class="lab-note" style="text-align:center"><span class="ko">점 하나 = 투수 한 명 · 회색 = 가운데 32명</span><span class="en">One dot = one pitcher · gray = the 32 in between</span></p>
+
+      <div class="ko">
+        <h3>같은 투수가 더 길게 디디면?</h3>
+        <p>여러 공을 던진 87명에서 가장 길게 디딘 공과 가장 짧게 디딘 공을 비교했습니다. 긴 공이 더 빨랐던 투수와 더 느렸던 투수가 거의 반반입니다.</p>
+      </div>
+      <div class="en">
+        <h3>What if the same pitcher strides longer?</h3>
+        <p>For 87 pitchers with several pitches, we compared each one's longest-stride pitch with the shortest. It was faster for about half and slower for the other half.</p>
+      </div>
+      <div class="sbar" role="img" aria-label="긴 공이 빨랐던 투수 40명, 같음 8명, 느렸던 투수 39명"><div style="flex:40;background:#7ef0c0"><span class="ko">더 빠름 40명</span><span class="en">Faster 40</span></div><div style="flex:8;background:#8b98b8"><span>8</span></div><div style="flex:39;background:#ff8fb1"><span class="ko">더 느림 39명</span><span class="en">Slower 39</span></div></div>
+      <p class="lab-note" style="text-align:center"><span class="ko">가운데 회색 = 구속이 같았던 8명 · 한 투수 안에서 보폭 차이는 보통 4~5cm</span><span class="en">Gray = 8 with equal velocity · within one pitcher, strides usually differed by about 2 inches</span></p>
+
+      <div class="ko">
+        <h3>내 키라면 어느 정도일까?</h3>
+        <p>94명 중 가운데 절반은 키의 <b>78~85%</b>를 디뎠습니다. 맞춰야 할 목표가 아니라 이 투수들이 있던 범위입니다.</p>
+      </div>
+      <div class="en">
+        <h3>What would that be at my height?</h3>
+        <p>The middle half of the 94 strode <b>78 to 85%</b> of their height. This is where these pitchers were, not a target to hit.</p>
+      </div>
+      <div class="calc"><label for="hSl"><span class="ko">키</span><span class="en">Height</span><b id="hTx"></b></label><input type="range" class="g-scrub" id="hSl" min="140" max="205" value="175"><output id="hOut" for="hSl"></output></div>
+
+      <div class="ko">
+        <h3>내 보폭 재기</h3>
+        <ol>
+          <li>투수판에 댄 <b>뒷발 발목 자리</b>를 땅에 표시합니다.</li>
+          <li>평소처럼 던지고 <b>앞발이 멈춘 발목 자리</b>를 표시합니다.</li>
+          <li>홈 쪽으로 잰 두 표시 사이 거리를 키로 나눕니다.</li>
+          <li>공 여러 개를 던져 매번 비슷한지 봅니다.</li>
+        </ol>
+        <p style="margin-top:10px">발끝이나 뒤꿈치로 재면 숫자가 달라집니다. 매번 같은 곳으로 재세요.</p>
+        <h3>이 자료로 알 수 없는 것</h3>
+        <ul>
+          <li>보폭을 일부러 크게 바꾸면 어떻게 되는지는 알 수 없습니다. 모두 평소 보폭으로 던진 공입니다.</li>
+          <li>94명 모두 키의 약 70% 이상을 디뎠습니다. 그보다 훨씬 짧은 보폭은 이 자료에 없습니다.</li>
+          <li>제구나 타자가 느끼는 공은 보지 않았습니다.</li>
+          <li>대부분 대학 투수입니다(94명 중 72명). 어린 선수나 사회인 투수는 다를 수 있습니다.</li>
+        </ul>
+        <p style="margin-top:10px">보폭을 몇 cm 늘리는 것보다, 디딘 다음 앞다리가 몸을 잘 받아 주는지를 먼저 보면 어떨까요? 앞발이 땅을 미는 힘은 구속과 조금 더 뚜렷한 관계가 있었습니다. <a href="/pitching/lab/lead-leg" data-jhs-same-tab>앞다리</a>에서 볼 수 있습니다.</p>
+        <p class="lab-note">투수 94명, 한 명에 가장 빠른 공 하나. 왼손 투수 21명은 좌우를 뒤집었습니다. 보폭 = 다리를 가장 높이 들었을 때 뒷발목에서 착지 때 앞발목까지 홈 방향 거리. 보폭과 구속의 관계 0.22 = 키와 몸무게 영향을 뺀 순위 상관(1에 가까울수록 강함). 같은 투수 비교는 3개 이상 던진 투수만 넣고, 평소 보폭에서 15cm 넘게 벗어난 공은 뺐습니다.<br>자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.</p>
+      </div>
+      <div class="en">
+        <h3>Measure my stride</h3>
+        <ol>
+          <li>Mark where your <b>back ankle</b> is when that foot is set on the rubber.</li>
+          <li>Throw as usual and mark where your <b>front ankle</b> stops.</li>
+          <li>Measure between the marks toward home plate and divide by your height.</li>
+          <li>Throw several pitches and see whether it is similar each time.</li>
+        </ol>
+        <p style="margin-top:10px">Measuring from the toe or heel gives a different number. Use the same point every time.</p>
+        <h3>What this data can't tell you</h3>
+        <ul>
+          <li>What happens if you deliberately change your stride a lot. Everyone threw with their usual stride.</li>
+          <li>All 94 strode about 70% of their height or more. Much shorter strides are not in this data.</li>
+          <li>Control, and how the pitch looks to a hitter, were not studied.</li>
+          <li>Most are college pitchers (72 of 94). Youth and recreational pitchers may differ.</li>
+        </ul>
+        <p style="margin-top:10px">Rather than adding a few inches, how about first checking whether your front leg takes your weight well after landing? How hard the front foot pushes on the ground was linked a little more clearly to velocity. See <a href="/pitching/lab/lead-leg" data-jhs-same-tab>Front leg</a>.</p>
+        <p class="lab-note">94 pitchers, the fastest pitch of each. 21 left-handers mirrored. Stride = distance toward home from the back ankle at peak leg lift to the front ankle at landing. The stride–velocity link of 0.22 is a rank correlation with height and weight removed (closer to 1 = stronger). The same-pitcher comparison uses pitchers with 3 or more pitches and leaves out pitches more than 15 cm from their usual stride.<br>Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    let lang = LabUI.lang();
+    const MC = '#7ef0c0', LC = '#ff8fb1', KMH = 1.609344;
+    const T = {
+      ko: { doc: '투구 보폭, 길게 디디면 구속이 빨라질까? 투수 94명 3D 자료 | JHS Motion Lab', title: '피칭 랩', play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' },
+        keys: { PKH: '다리 최고점', FP: '착지', BR: '공 놓기' }, phase: ['', '앞으로 나감', '착지 → 공 놓기', '공 놓은 뒤'], val: '보폭 ', x: '보폭 (키의 %) →', y: '구속 (km/h)', v: m => m * KMH, ticks: [120, 130, 140, 150],
+        len: c => Math.round(c) + 'cm', range: (a, b) => `보폭 약 ${a}~${b}`, err: '자료를 못 불러왔습니다' },
+      en: { doc: 'Does a longer stride add velocity? 3D data from 94 pitchers | JHS Motion Lab', title: 'Pitching Lab', play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' },
+        keys: { PKH: 'Leg lift', FP: 'Landing', BR: 'Release' }, phase: ['', 'Stride', 'Landing → release', 'After release'], val: 'Stride ', x: 'Stride (% of height) →', y: 'Velocity (mph)', v: m => m, ticks: [75, 80, 85, 90, 95],
+        len: c => { const i = Math.round(c / 2.54); return `${Math.floor(i / 12)}'${i % 12}"`; }, range: (a, b) => `Stride about ${a} to ${b}`, err: 'Could not load the data' } };
+    const t = () => T[lang], KEYS = ['PKH', 'FP', 'BR'];
+    const OR = { ortho: true };
+    const G = Lab3D.create($('cv'), OR), { ctx } = G, GA = Lab3D.create($('cvA'), OR), GB = Lab3D.create($('cvB'), OR), cP = $('cvP'), px = cP.getContext('2d');
+    let D = null, f = 0, end = 0, playing = false, speed = .1, wall0 = 0, f0 = 0, key = 'FP', PW = 0, PH = 0, top0 = 0, low = 0;
+    const mix = (A_, x) => { const a = Math.max(0, Math.min(A_.length - 1, Math.floor(x))), b = Math.min(A_.length - 1, a + 1); return [A_[a], A_[b], x - a]; };
+    const pose = (Q, x) => { const [p, q, w] = mix(Q.body, x); return p.map((j, i) => j.map((v, k) => v + (q[i][k] - v) * w)); };
+    const phaseText = () => { const i = Math.round(f), e = D.ev; for (const k of KEYS) if (i === e[k]) return t().keys[k]; return t().phase[f < e.PKH ? 0 : f < e.FP ? 1 : f < e.BR ? 2 : 3]; };
+    function legs(F, col) {
+      const P = [0, 1, 2, 3, 4, 5].map(j => G.proj(F[j]));
+      ctx.lineCap = ctx.lineJoin = 'round';
+      for (const [c, w] of [['#18203a', 6], [col, 3]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+      for (const p of [P[0], P[5]]) { ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, 7); ctx.fillStyle = col; ctx.strokeStyle = '#18203a'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke(); }
+    }
+    function ruler(Q, z, col) {   // 땅 아래 자: 출발 뒷발목 → 앞발목 (착지 뒤 = 착지 자리에 고정)
+      const x = Math.max(0, pose(Q, Math.min(f, D.ev.FP))[5][0]), a = G.proj([0, 0, z]), b = G.proj([x, 0, z]);
+      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.lineWidth = 2; for (const p of [a, b]) { ctx.beginPath(); ctx.moveTo(p[0], p[1] - 6); ctx.lineTo(p[0], p[1] + 6); ctx.stroke(); }
+      if (f >= D.ev.FP - .5) { ctx.fillStyle = col; ctx.font = '600 13px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(Math.round(Q.pct) + '%', b[0] + 8, b[1]); }
+    }
+    function draw() {
+      if (!D) return;
+      for (const g of [G, GA, GB]) { const v = g.V; Object.assign(v, { target: [.96, 0, .72], yaw: Math.PI / 2, pitch: 0, dist: 3.65, FK: 1.3 }); g.setCam(); g.ctx.clearRect(0, 0, v.W, v.H); }   // 출발 자리가 기준 = 카메라 고정
+      GB.ctx.strokeStyle = GB.C.grid; GB.ctx.lineWidth = 1.5; GB.line([-3, 0, top0], [.12, 0, top0]); GB.line([.12, 0, top0], [1.35, 0, low]); GB.line([1.35, 0, low], [5, 0, low]);   // 마운드 (대략)
+      const A = pose(D.more, f), B = pose(D.less, f);
+      GB.drawBody(B, { color: '#b9768f', arm: '#b9768f', torso: '#dcb9c6' }); GA.drawBody(A, { color: '#5aa88c', arm: '#5aa88c', torso: '#abd5c5' });
+      legs(B, LC); legs(A, MC); ruler(D.more, low - .12, MC); ruler(D.less, low - .25, LC);
+      $('hPhase').textContent = phaseText();
+      $('hVal').innerHTML = f < D.ev.FP - .5 ? '' : `${t().val}<b style="color:${MC}">${Math.round(D.more.pct)}%</b> · <b style="color:${LC}">${Math.round(D.less.pct)}%</b>`;
+      const sv = Math.round(f / end * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
+    }
+    function plot() {
+      if (!D) return;
+      const l = 40, r = 14, tp = 26, b = 44, x0 = 68, x1 = 95.5, ys = D.pts.map(p => t().v(p[1])), y0 = Math.min(t().ticks[0], ...ys) - 1, y1 = Math.max(...ys) + 2;
+      const X = v => l + (v - x0) / (x1 - x0) * (PW - l - r), Y = v => PH - b - (v - y0) / (y1 - y0) * (PH - tp - b);
+      px.clearRect(0, 0, PW, PH); px.font = '12px Pretendard, sans-serif'; px.lineWidth = 1; px.fillStyle = '#9aa7c2';
+      px.textAlign = 'right'; px.textBaseline = 'middle'; for (const v of t().ticks) { if (v < y0 || v > y1) continue; px.strokeStyle = '#2a3658'; px.beginPath(); px.moveTo(l, Y(v)); px.lineTo(PW - r, Y(v)); px.stroke(); px.fillText(v, l - 7, Y(v)); }
+      px.textAlign = 'center'; for (const v of [70, 75, 80, 85, 90]) px.fillText(v + '%', X(v), PH - b + 13);
+      px.fillText(t().x, (l + PW - r) / 2, PH - 12); px.textAlign = 'left'; px.fillText(t().y, 10, 13);
+      const o = D.pts.map((p, i) => i).sort((a, c) => D.pts[a][0] - D.pts[c][0]);
+      o.forEach((i, k) => { px.beginPath(); px.arc(X(D.pts[i][0]), Y(ys[i]), 4.5, 0, 7); px.fillStyle = k < D.g ? LC : k >= D.n - D.g ? MC : '#8b98b8'; px.strokeStyle = '#18203a'; px.lineWidth = 1.5; px.fill(); px.stroke(); });
+    }
+    function calc() { const h = +$('hSl').value, p = (h - 140) / 65 * 100; $('hSl').style.background = `linear-gradient(to right, #ffd23f ${p}%, #3a4256 ${p}%)`; $('hTx').textContent = t().len(h); $('hOut').textContent = t().range(t().len(h * .78), t().len(h * .85)); }
+    $('hSl').oninput = calc;
+    function size() { G.size(); GA.size(); GB.size(); const d = devicePixelRatio || 1; PW = cP.clientWidth; PH = cP.clientHeight; cP.width = PW * d; cP.height = PH * d; px.setTransform(d, 0, 0, d, 0, 0); }
+    function seg(id) {
+      const S = { segSpeed: [.1, .25, 1].map(v => [t().speed[v], speed === v, () => { speed = v; seg('segSpeed'); if (playing) { wall0 = performance.now(); f0 = f; } }]),
+        segKey: KEYS.map(k => [t().keys[k], key === k && !playing, () => setKey(k)]) }[id], el = $(id); el.textContent = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+    }
+    function setKey(k) { if (!D) return; key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
+    function stop() { playing = false; $('btnPlay').textContent = t().play; }
+    function play() { if (!D) return; if (f >= D.ev.FP - .01) f = D.ev.PKH; playing = true; key = null; wall0 = performance.now(); f0 = f; $('btnPlay').textContent = t().pause; seg('segKey'); requestAnimationFrame(loop); }
+    function loop(now) { if (!playing) return; f = Math.max(0, f0 + (now - wall0) / 1000 * speed * D.fps); if (f >= D.ev.FP) { setKey('FP'); return; } draw(); requestAnimationFrame(loop); }   // 착지에서 멈춤 = 볼 장면
+    $('btnPlay').onclick = () => { if (playing) stop(); else play(); };
+    $('scrub').oninput = e => { if (!D) return; stop(); f = e.target.value / 1000 * end; key = null; seg('segKey'); draw(); };
+    function texts() { document.documentElement.lang = lang; document.title = t().doc; $('tTitle').textContent = t().title; $('btnPlay').textContent = playing ? t().pause : t().play; LabUI.mark(lang); seg('segSpeed'); seg('segKey'); draw(); plot(); calc(); }
+    LabUI.onLang(l => { lang = l; texts(); });
+    addEventListener('resize', () => { size(); draw(); plot(); });
+    texts();
+    fetch($('preD').href).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+      D = m; end = m.more.body.length - 1; top0 = m.more.body[m.ev.PKH][0][2] - .09; low = m.more.body[m.ev.FP][5][2] - .09; size(); plot();
+      const q = new URLSearchParams(location.search).get('key'); setKey(KEYS.includes(q) ? q : 'FP');
+    }).catch(() => { $('hVal').textContent = t().err; });
+  })();
+  </script>
+</body>
+</html>
