@@ -169,7 +169,7 @@
     const t = () => T[lang], KEYS = ['PKH', 'FP', 'BR'], MODES = ['back', 'high'];
     const OR = { ortho: true };
     const G = Lab3D.create($('cv'), OR), { ctx } = G, GA = Lab3D.create($('cvA'), OR), GB = Lab3D.create($('cvB'), OR), PL = MODES.map((m, i) => ({ m, cv: $('cvP' + i) }));
-    const CAM = { back: { target: [0, .1, .9], yaw: Math.PI / 2, pitch: Math.PI / 2 - 1e-4, dist: 2.35 }, high: { target: [.06, 0, .86], yaw: Math.PI / 2, pitch: 0, dist: 3.3 } };   // 바로 위 · 3루 쪽 수평
+    const CAM = { back: { target: [.12, .06, .9], yaw: Math.PI / 2, pitch: Math.PI / 2 - 1e-4, dist: 2.9 }, high: { target: [.06, 0, .86], yaw: Math.PI / 2, pitch: 0, dist: 3.3 } };   // 바로 위 · 3루 쪽 수평 · 크기 = 공 놓은 뒤 뻗은 팔까지 안 잘리게 (골반 기준 x −0.79~1.03 m)
     let D = null, mode = 'back', f = 0, end = 0, playing = false, speed = .1, wall0 = 0, f0 = 0, key = 'FP', top0 = 0;
     const mix = (A_, x) => { const a = Math.max(0, Math.min(A_.length - 1, Math.floor(x))), b = Math.min(A_.length - 1, a + 1); return [A_[a], A_[b], x - a]; };
     const pose = (Q, x) => { const [p, q, w] = mix(Q.body, x); return p.map((j, i) => j.map((v, k) => v + (q[i][k] - v) * w)); };
