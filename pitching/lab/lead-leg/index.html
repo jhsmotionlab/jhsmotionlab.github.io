@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>투구 앞다리 버티기, 구속이 빨라질까? 투수 94명 3D 자료 | JHS Motion Lab</title>
+  <link id="preD" rel="preload" href="/shared/lab/leg_pitching.json?v=20261225a" as="fetch" crossorigin>
+  <meta name="description" content="디딤발 착지 뒤 앞무릎을 펴며 버티는 투수가 정말 더 빠를까요? 투수 94명의 3D 자료로 무릎과 구속을 비교하고, 폰으로 내 앞다리를 확인하는 방법을 정리했습니다.">
+  <link rel="stylesheet" href="/shared/fonts/pretendard-1.3.9/pretendard.css?v=154fb4be7916">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=20261112">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=20261112">
+  <script src="/shared/js/icons.js?v=2a07f14aa76f"></script>
+  <link rel="stylesheet" href="/golf/static/css/style.css?v=7d0f7c087de7">
+  <link rel="stylesheet" href="/shared/css/studio_v3.css?v=d8f1321bfb14">
+  <script src="/shared/lab/lab_ui.js?v=f523648c1240"></script>
+  <link rel="stylesheet" href="/shared/lab/lab.css?v=4f5afd8a2941">
+  <style>
+    /* 12-25 피칭 랩 '앞다리' (/pitching/lab/lead-leg) — 질문 하나 = 페이지 하나 두 번째 (틀 = 골프 배치기 hip_golf.html, 글 = HTML 에 그대로)
+       OBP 94 명 (무게중심 페이지와 같은 투구), 두 몸 = 앞무릎이 많이·적게 펴진 31 명씩 가운데값 · 자료·숫자 = 연구 01_research/pitching_science/lead_leg_1225 (check.py · build_page.py)
+       글 숫자는 모두 그 자료에서 나옴 → 자료를 다시 만들면 글도 볼 것 · 상관이라 '펴면 빨라진다'로 쓰지 않음 */
+    .v3-main { width: 100%; min-width: 0; } .v3-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    html[lang="ko"] .en, html[lang="en"] .ko { display: none !important; }
+    .q h2 { font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--v3-tx); margin: 4px 0 10px; text-wrap: balance; word-break: keep-all; }
+    .q h3 { font-size: 14.5px; font-weight: 700; color: var(--v3-tx); margin: 22px 0 6px; word-break: keep-all; }
+    .q p, .q li { font-size: 13px; line-height: 1.6; color: #c3cde0; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+    .q p b, .q li b { color: var(--v3-tx); font-weight: 600; }
+    .q .ans { font-size: 13.5px; color: var(--v3-tx); }
+    .q ol, .q ul { margin: 0; padding-left: 22px; } .q li { margin-bottom: 6px; } .q ol { list-style: decimal; } .q ul { list-style: disc; }
+    .q a { color: var(--v3-acc); }
+    .q p.lab-note { font-size: 11.5px; line-height: 1.55; color: var(--v3-mut); margin: 8px 2px 0; text-wrap: balance; }
+    .hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; font-size: 12.5px; color: #dce6f8; pointer-events: none; text-shadow: 0 1px 4px #000c; }
+    .hud b { color: #ffd65a; font-weight: 600; }
+    .lab-stage canvas { cursor: default; touch-action: pan-y; } .lab-stage.plot canvas { aspect-ratio: 4 / 3; }
+    .ctl { max-width: min(100%, 50vh); margin: 0 auto; }
+    .g-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; margin-top: 8px; }
+    .g-scrub { width: 100%; margin: 14px 0 6px; -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: #3a4256; outline: none; }
+    .g-legend .d { width: 9px; height: 9px; border: 0; border-radius: 50%; } .g-legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+  </style>
+</head>
+<body class="v3">
+  <header class="app-header">
+    <a class="brand-wrapper" href="/" data-jhs-same-tab title="랩 허브 · Lab Hub" style="text-decoration:none;color:inherit;">
+      <div class="brand-badge-icon md-badge"><img src="/shared/img/badge_pitching.svg?v=20261112" alt=""></div>
+      <div class="brand-info"><h1 id="tTitle">피칭 랩</h1></div>
+    </a>
+    <div class="header-right-actions">
+      <div class="lang-toggle-wrap" title="언어 선택 / Language">
+        <button type="button" class="lang-btn" data-lang="ko">KR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="lab-tabs" data-lab-tabs aria-label="랩"></nav><script src="/shared/js/lab_tabs.js?v=23c3257ba076"></script>
+    <section class="v3-card q">
+      <div class="ko">
+        <h2>앞다리로 버티면 공이 빨라질까?</h2>
+        <p class="ans">투수 94명을 보면 <b>조금 그런 편이지만, 꼭 그렇지는 않습니다.</b> 착지부터 공을 놓을 때까지 앞무릎을 많이 편 31명은 가운데 구속이 140km/h, 거의 안 편 31명은 137km/h였습니다.</p>
+      </div>
+      <div class="en">
+        <h2>Does bracing the front leg add velocity?</h2>
+        <p class="ans">Across 94 pitchers, <b>a little, but not always.</b> The 31 who straightened the front knee most from landing to release had a median of 87 mph; the 31 who barely did, 85 mph.</p>
+      </div>
+
+      <div class="lab-stage"><canvas id="cvB"></canvas><canvas id="cvA" class="ov" style="opacity:.8"></canvas><canvas id="cv" class="ov" role="img" aria-label="앞무릎을 많이 편 투수들과 거의 안 편 투수들의 3D 겹침"></canvas>
+        <div class="hud"><b id="hPhase"></b><span id="hKnee"></span></div></div>
+      <div class="ctl">
+        <input type="range" class="g-scrub" id="scrub" min="0" max="1000" value="0" aria-label="장면">
+        <div class="lab-bar"><button type="button" class="g-btn sub" id="btnPlay"></button><div class="lab-seg" id="segSpeed" role="group"></div></div>
+        <div class="g-keys" id="segKey" role="group"></div>
+      </div>
+      <div class="g-legend">
+        <span><i class="d" style="background:#7ef0c0"></i><span class="ko">무릎을 많이 편 31명</span><span class="en">31 who straightened most</span></span>
+        <span><i class="d" style="background:#ff8fb1"></i><span class="ko">거의 안 편 31명</span><span class="en">31 who barely did</span></span>
+      </div>
+      <p class="lab-note" style="text-align:center"><span class="ko">3루 쪽에서 본 모습 · 무릎 굽힘은 0°가 쭉 편 다리 · 두 무리의 가운데 자세</span><span class="en">Seen from the third-base side · knee bend 0° = straight leg · median pose of each group</span></p>
+
+      <div class="ko">
+        <h3>무엇이 다를까?</h3>
+        <p>착지 때는 두 무리 모두 무릎이 굽어 있습니다. 차이는 그다음에 납니다. 한쪽은 <b>54°에서 32°로</b> 펴지고, 다른 쪽은 <b>46°에서 52°로</b> 오히려 조금 더 굽습니다.</p>
+        <h3>빠른 투수는 모두 무릎을 폈을까?</h3>
+        <p>아닙니다. 가장 빠른 31명 중 <b>13명은 많이 편 무리</b>, <b>11명은 거의 안 편 무리</b>였습니다. 무릎을 펴는 것 말고도 빠른 공을 던지는 길이 있는 셈입니다.</p>
+      </div>
+      <div class="en">
+        <h3>What is different?</h3>
+        <p>Both groups land on a bent knee. The difference comes next: one group goes <b>from 54° to 32°</b>, the other sinks slightly <b>from 46° to 52°</b>.</p>
+        <h3>Did every hard thrower straighten the knee?</h3>
+        <p>No. Of the 31 fastest pitchers, <b>13 were in the straightening group</b> and <b>11 were in the group that barely did</b>. There seems to be more than one way to throw hard.</p>
+      </div>
+      <div class="lab-stage plot"><canvas id="cvP" role="img" aria-label="투수 94명의 앞무릎이 펴진 각도와 구속"></canvas></div>
+      <p class="lab-note" style="text-align:center"><span class="ko">점 하나 = 투수 한 명 · 오른쪽일수록 무릎을 많이 폄 · 회색 = 가운데 32명</span><span class="en">One dot = one pitcher · further right = knee straightened more · gray = the 32 in between</span></p>
+
+      <div class="ko">
+        <h3>앞발이 땅을 미는 힘</h3>
+        <p>구속과의 관계는 무릎보다 <b>앞발이 땅을 미는 힘</b> 쪽이 조금 더 뚜렷했습니다. 이 힘은 보통 체중의 2.3배까지 올라갔습니다. 키와 몸무게가 같다고 보고 비교하면 구속과의 관계는 힘이 0.39, 무릎 펴짐이 0.26입니다(1에 가까울수록 강함).</p>
+        <h3>팔꿈치도 함께 봐야 합니다</h3>
+        <p>무릎을 많이 편 투수는 <b>팔꿈치에 걸리는 부담도 큰 편</b>이었습니다(관계 0.36). 구속이 같다고 보고 비교해도 0.29가 남았습니다. 그래서 무릎을 억지로 펴 보라고 권하기는 어렵습니다.</p>
+        <h3>내 앞다리는 어떨까?</h3>
+        <ol>
+          <li>폰을 <b>가슴이 보이는 옆쪽</b>에 세웁니다. 오른손 투수는 3루 쪽, 왼손 투수는 1루 쪽입니다. 높이는 허리쯤, 폰은 움직이지 않게 둡니다.</li>
+          <li><b>앞발이 땅에 멈춘 장면</b>과 <b>공을 놓는 장면</b>을 각각 캡처합니다.</li>
+          <li>두 장면에서 엉덩이–무릎–발목을 선으로 잇고 무릎이 펴졌는지, 그대로인지, 더 굽었는지 봅니다.</li>
+          <li>공 여러 개를 찍어 매번 비슷한지도 봅니다.</li>
+        </ol>
+        <p style="margin-top:10px">앞발이 카메라 쪽이나 반대쪽을 향하면 각도가 다르게 보일 수 있습니다. 숫자보다 두 장면의 차이를 보세요.</p>
+        <h3>이 자료로 알 수 없는 것</h3>
+        <ul>
+          <li>무릎을 펴서 빨라진 것인지, 힘이 좋은 투수가 무릎도 잘 펴는 것인지는 알 수 없습니다.</li>
+          <li>무릎 펴는 연습을 하면 구속이 오르는지도 이 자료에 없습니다.</li>
+          <li>대부분 대학 투수입니다(94명 중 72명). 어린 선수나 사회인 투수는 다를 수 있습니다.</li>
+        </ul>
+        <p style="margin-top:10px">내 무릎이 그대로 굽어 있어도 꼭 고칠 점은 아닙니다. 착지한 뒤 앞다리가 흔들리지 않고 몸을 받아 주는지부터 보면 어떨까요?</p>
+        <p class="lab-note">투수 94명, 한 명에 가장 빠른 공 하나. 왼손 투수 21명은 좌우를 뒤집었습니다. 무릎 펴짐 = 착지 때 굽힘 − 공을 놓을 때 굽힘. 관계 = 키와 몸무게 영향을 뺀 순위 상관. 착지할 때 몸이 어디에 있는지는 <a href="/pitching/lab/com" data-jhs-same-tab>무게중심</a>에서 볼 수 있습니다.<br>자료: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · 이 페이지의 3D 자료도 같은 라이선스입니다.</p>
+      </div>
+      <div class="en">
+        <h3>The push from the front foot</h3>
+        <p>Velocity was linked slightly more clearly to <b>how hard the front foot pushes on the ground</b>, typically peaking at 2.3 times body weight. With height and weight accounted for, the link to velocity was 0.39 for that force and 0.26 for knee straightening (closer to 1 = stronger).</p>
+        <h3>Look at the elbow, too</h3>
+        <p>Pitchers who straightened the knee more also tended to have <b>more load on the elbow</b> (0.36), and 0.29 remained after accounting for velocity. So it is hard to recommend forcing the knee straight.</p>
+        <h3>What about my front leg?</h3>
+        <ol>
+          <li>Set your phone to the side <b>your chest faces</b>: third-base side for right-handers, first-base side for left-handers. Waist height, and keep it still.</li>
+          <li>Grab two frames: <b>front foot planted</b> and <b>ball release</b>.</li>
+          <li>Connect hip, knee and ankle in both. Did the knee straighten, hold, or bend more?</li>
+          <li>Film several pitches and see whether it looks the same each time.</li>
+        </ol>
+        <p style="margin-top:10px">If the front foot points toward or away from the camera, the angle can look different. Compare the two frames rather than reading exact numbers.</p>
+        <h3>What this data can't tell you</h3>
+        <ul>
+          <li>Whether straightening the knee adds velocity, or stronger pitchers simply do it more.</li>
+          <li>Whether practicing it raises velocity.</li>
+          <li>Most are college pitchers (72 of 94). Youth and recreational pitchers may differ.</li>
+        </ul>
+        <p style="margin-top:10px">A knee that stays bent is not necessarily something to fix. How about first checking whether your front leg takes your weight steadily after landing?</p>
+        <p class="lab-note">94 pitchers, the fastest pitch of each. 21 left-handers mirrored. Knee straightening = bend at landing − bend at release. Links are rank correlations with height and weight removed. See <a href="/pitching/lab/com" data-jhs-same-tab>Center of mass</a> for where the body is at landing.<br>Data: <a href="https://github.com/drivelineresearch/openbiomechanics" target="_blank" rel="noopener">Driveline OpenBiomechanics Project</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>) · the 3D data on this page is shared under the same license.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/js/nav.js?v=5d9f5b9c312c"></script>
+  <script src="/shared/js/body_style.js?v=f9bc4ec2f311"></script>
+  <script src="/shared/lab/lab3d.js?v=d0291e27ac18"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    let lang = LabUI.lang();
+    const MC = '#7ef0c0', LC = '#ff8fb1', KMH = 1.609344;
+    const T = {
+      ko: { doc: '투구 앞다리 버티기, 구속이 빨라질까? 투수 94명 3D 자료 | JHS Motion Lab', title: '피칭 랩', play: '▶ 재생', pause: '❚❚ 멈춤', speed: { .1: '0.1×', .25: '0.25×', 1: '실제' },
+        keys: { PKH: '다리 최고점', FP: '착지', BR: '공 놓기' }, phase: ['', '앞으로 나감', '착지 → 공 놓기', '공 놓은 뒤'], knee: '무릎 굽힘 ', x: '착지 → 공 놓기에 무릎이 펴진 각도 →', y: '구속 (km/h)', v: m => m * KMH, ticks: [120, 130, 140, 150], err: '자료를 못 불러왔습니다' },
+      en: { doc: 'Does bracing the front leg add velocity? 3D data from 94 pitchers | JHS Motion Lab', title: 'Pitching Lab', play: '▶ Play', pause: '❚❚ Pause', speed: { .1: '0.1×', .25: '0.25×', 1: 'Real' },
+        keys: { PKH: 'Leg lift', FP: 'Landing', BR: 'Release' }, phase: ['', 'Stride', 'Landing → release', 'After release'], knee: 'Knee bend ', x: 'Knee straightening, landing → release →', y: 'Velocity (mph)', v: m => m, ticks: [75, 80, 85, 90, 95], err: 'Could not load the data' } };
+    const t = () => T[lang], KEYS = ['PKH', 'FP', 'BR'];
+    const OR = { ortho: true };
+    const G = Lab3D.create($('cv'), OR), { ctx } = G, GA = Lab3D.create($('cvA'), OR), GB = Lab3D.create($('cvB'), OR), cP = $('cvP'), px = cP.getContext('2d');
+    let D = null, f = 0, end = 0, playing = false, speed = .1, wall0 = 0, f0 = 0, key = 'BR', PW = 0, PH = 0, top0 = 0;
+    const mix = (A_, x) => { const a = Math.max(0, Math.min(A_.length - 1, Math.floor(x))), b = Math.min(A_.length - 1, a + 1); return [A_[a], A_[b], x - a]; };
+    const pose = (Q, x) => { const [p, q, w] = mix(Q.body, x); return p.map((j, i) => j.map((v, k) => v + (q[i][k] - v) * w)); };
+    const num = (A_, x) => { const [p, q, w] = mix(A_, x); return p + (q - p) * w; };
+    const phaseText = () => { const i = Math.round(f), e = D.ev; for (const k of KEYS) if (i === e[k]) return t().keys[k]; return t().phase[f < e.PKH ? 0 : f < e.FP ? 1 : f < e.BR ? 2 : 3]; };
+    function leg(F, col) {
+      const P = [3, 4, 5].map(j => G.proj(F[j]));
+      ctx.lineCap = ctx.lineJoin = 'round';
+      for (const [c, w] of [['#18203a', 7], [col, 3.5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+      for (const p of P) { ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, 7); ctx.fillStyle = col; ctx.strokeStyle = '#18203a'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke(); }
+    }
+    function draw() {
+      if (!D) return;
+      for (const g of [G, GA, GB]) { const v = g.V; v.target = [-.56, 0, .86]; v.yaw = Math.PI / 2; v.pitch = 0; v.dist = 3.85; v.FK = 1.3; g.setCam(); g.ctx.clearRect(0, 0, v.W, v.H); }
+      GB.ctx.strokeStyle = GB.C.grid; GB.ctx.lineWidth = 1.5; GB.line([-3, 0, top0], [-1.55, 0, top0]); GB.line([-1.55, 0, top0], [-.15, 0, -.09]); GB.line([-.15, 0, -.09], [2, 0, -.09]);   // 마운드 (대략)
+      const A = pose(D.more, f), B = pose(D.less, f);
+      GB.drawBody(B, { color: '#b9768f', arm: '#b9768f', torso: '#dcb9c6' }); GA.drawBody(A, { color: '#5aa88c', arm: '#5aa88c', torso: '#abd5c5' });
+      leg(B, LC); leg(A, MC);
+      $('hPhase').textContent = phaseText();
+      $('hKnee').innerHTML = `${t().knee}<b style="color:${MC}">${Math.round(num(D.more.knee, f))}°</b> · <b style="color:${LC}">${Math.round(num(D.less.knee, f))}°</b>`;
+      const sv = Math.round(f / end * 1000); $('scrub').value = sv; $('scrub').style.background = `linear-gradient(to right, #ffd23f ${sv / 10}%, #3a4256 ${sv / 10}%)`;
+    }
+    function plot() {
+      if (!D) return;
+      const l = 40, r = 14, tp = 26, b = 44, x0 = -22, x1 = 46, ys = D.pts.map(p => t().v(p[1])), y0 = Math.min(t().ticks[0], ...ys) - 1, y1 = Math.max(...ys) + 2;
+      const X = v => l + (v - x0) / (x1 - x0) * (PW - l - r), Y = v => PH - b - (v - y0) / (y1 - y0) * (PH - tp - b);
+      px.clearRect(0, 0, PW, PH); px.font = '12px Pretendard, sans-serif'; px.lineWidth = 1; px.fillStyle = '#9aa7c2';
+      px.textAlign = 'right'; px.textBaseline = 'middle'; for (const v of t().ticks) { if (v < y0 || v > y1) continue; px.strokeStyle = '#2a3658'; px.beginPath(); px.moveTo(l, Y(v)); px.lineTo(PW - r, Y(v)); px.stroke(); px.fillText(v, l - 7, Y(v)); }
+      px.textAlign = 'center'; for (const v of [-20, 0, 20, 40]) px.fillText(v + '°', X(v), PH - b + 13);
+      px.strokeStyle = '#4a5a86'; px.setLineDash([4, 4]); px.beginPath(); px.moveTo(X(0), tp); px.lineTo(X(0), PH - b); px.stroke(); px.setLineDash([]);
+      px.fillText(t().x, (l + PW - r) / 2, PH - 12); px.textAlign = 'left'; px.fillText(t().y, 10, 13);
+      const o = D.pts.map((p, i) => i).sort((a, c) => D.pts[a][0] - D.pts[c][0]);
+      o.forEach((i, k) => { px.beginPath(); px.arc(X(D.pts[i][0]), Y(t().v(D.pts[i][1])), 4.5, 0, 7); px.fillStyle = k < D.g ? LC : k >= D.n - D.g ? MC : '#8b98b8'; px.strokeStyle = '#18203a'; px.lineWidth = 1.5; px.fill(); px.stroke(); });
+    }
+    function size() { G.size(); GA.size(); GB.size(); const d = devicePixelRatio || 1; PW = cP.clientWidth; PH = cP.clientHeight; cP.width = PW * d; cP.height = PH * d; px.setTransform(d, 0, 0, d, 0, 0); }
+    function seg(id) {
+      const S = { segSpeed: [.1, .25, 1].map(v => [t().speed[v], speed === v, () => { speed = v; seg('segSpeed'); if (playing) { wall0 = performance.now(); f0 = f; } }]),
+        segKey: KEYS.map(k => [t().keys[k], key === k && !playing, () => setKey(k)]) }[id], el = $(id); el.textContent = '';
+      S.forEach(([lab, on, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; el.appendChild(b); });
+    }
+    function setKey(k) { key = k; stop(); f = D.ev[k]; seg('segKey'); draw(); }
+    function stop() { playing = false; $('btnPlay').textContent = t().play; }
+    function play() { if (!D) return; if (f >= D.ev.BR - .01) f = 0; playing = true; key = null; wall0 = performance.now(); f0 = f; $('btnPlay').textContent = t().pause; seg('segKey'); requestAnimationFrame(loop); }
+    function loop(now) { if (!playing) return; f = Math.max(0, f0 + (now - wall0) / 1000 * speed * D.fps); if (f >= D.ev.BR) { f = D.ev.BR; key = 'BR'; stop(); seg('segKey'); draw(); return; } draw(); requestAnimationFrame(loop); }   // 공 놓기에서 멈춤 = 볼 장면
+    $('btnPlay').onclick = () => playing ? stop() : play();
+    $('scrub').oninput = e => { if (!D) return; stop(); f = e.target.value / 1000 * end; key = null; seg('segKey'); draw(); };
+    function texts() { document.documentElement.lang = lang; document.title = t().doc; $('tTitle').textContent = t().title; $('btnPlay').textContent = playing ? t().pause : t().play; LabUI.mark(lang); seg('segSpeed'); seg('segKey'); draw(); plot(); }
+    LabUI.onLang(l => { lang = l; texts(); });
+    addEventListener('resize', () => { size(); draw(); plot(); });
+    texts();
+    fetch($('preD').href).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+      D = m; end = m.more.body.length - 1; top0 = (m.more.body[m.ev.PKH][0][2] + m.less.body[m.ev.PKH][0][2]) / 2 - .09; size(); plot();
+      const q = new URLSearchParams(location.search).get('key'); setKey(KEYS.includes(q) ? q : 'BR');
+    }).catch(() => { $('hKnee').textContent = t().err; });
+  })();
+  </script>
+</body>
+</html>
